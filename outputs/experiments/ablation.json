@@ -1,0 +1,31 @@
+{
+ "results": {
+  "all": 0.29955030108321845,
+  "no_macro": 0.2958886021831316,
+  "no_sku_code": 0.2868436333607079,
+  "no_customer": 0.29842397787135166,
+  "no_phase": 0.30060841652258047,
+  "no_group": 0.29492061952263443,
+  "uncapped_target": 0.29955030108321845
+ },
+ "drop": [
+  "mac_ism0",
+  "mac_ism0_d",
+  "mac_auto1",
+  "mac_auto1_d",
+  "mac_vehicle2",
+  "mac_vehicle2_d",
+  "mac_new3",
+  "mac_new3_d",
+  "mac_industrial4",
+  "mac_industrial4_d",
+  "mac_ev5",
+  "mac_ev5_d",
+  "sku_code",
+  "customer",
+  "cust_change",
+  "grp_tr12",
+  "grp_tr3",
+  "grp_seas"
+ ]
+}

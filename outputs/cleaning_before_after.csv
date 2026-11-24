@@ -1,0 +1,14 @@
+metric,before,after
+rows,248248.0,244564.0
+duplicate Record_ID,3682.0,0.0
+non-ISO date strings,9967.0,0.0
+distinct region labels,29.0,6.0
+distinct channel labels,17.0,4.0
+distinct customer labels,220.0,12.0
+distinct SKU labels,2659.0,598.0
+missing region,952.0,0.0
+missing family,1252.0,0.0
+missing units,3624.0,332.0
+negative units,497.0,0.0
+units x price != revenue (>1%),1575.0,0.0
+total units,12035221.0,11729144.0

@@ -1,0 +1,54 @@
+{
+ "l1": {
+  "num_leaves": 127,
+  "min_data_in_leaf": 100,
+  "feature_fraction": 0.4,
+  "bagging_fraction": 0.8,
+  "lambda_l2": 20.0,
+  "min_sum_hessian_in_leaf": 0.001
+ },
+ "l2": {
+  "num_leaves": 63,
+  "min_data_in_leaf": 100,
+  "feature_fraction": 0.5,
+  "bagging_fraction": 0.7,
+  "lambda_l2": 5.0,
+  "min_sum_hessian_in_leaf": 0.1
+ },
+ "huber": {
+  "alpha": 0.9,
+  "num_leaves": 63,
+  "min_data_in_leaf": 200,
+  "feature_fraction": 0.4,
+  "bagging_fraction": 0.8,
+  "lambda_l2": 5.0,
+  "min_sum_hessian_in_leaf": 0.001
+ },
+ "tweedie": {
+  "tweedie_variance_power": 1.3,
+  "num_leaves": 63,
+  "min_data_in_leaf": 50,
+  "feature_fraction": 0.4,
+  "bagging_fraction": 0.9,
+  "lambda_l2": 20.0,
+  "min_sum_hessian_in_leaf": 0.001
+ },
+ "l1_deep": {
+  "num_leaves": 511,
+  "min_data_in_leaf": 200,
+  "feature_fraction": 0.4,
+  "learning_rate": 0.02,
+  "bagging_fraction": 0.8,
+  "lambda_l2": 20.0,
+  "min_sum_hessian_in_leaf": 1.0
+ },
+ "fair": {
+  "fair_c": 0.5,
+  "num_leaves": 63,
+  "min_data_in_leaf": 400,
+  "feature_fraction": 0.4,
+  "bagging_fraction": 0.6,
+  "lambda_l2": 5.0,
+  "min_sum_hessian_in_leaf": 1.0
+ }
+}

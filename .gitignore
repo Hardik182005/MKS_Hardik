@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+outputs/cache/
+outputs/experiments_run.out
+# hackathon source material (not redistributed)
+*.ogg
+*.zip
+*.pdf
+*_SCAN.md
+# local run logs and scripts
+outputs/*.out
+outputs/post_run.sh

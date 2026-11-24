@@ -1,0 +1,412 @@
+
+##### experiments start Mon Nov 23 20:10:12 2026
+
+=== Stage 1: feature ablations (TUNE 2023-09, stride 3, l1 fast) ===
+  all          WAPE 0.2972 (83s)
+  no_macro     WAPE 0.2943 (75s)
+  no_sku_code  WAPE 0.2868 (91s)
+  no_customer  WAPE 0.2974 (75s)
+  no_phase     WAPE 0.3011 (78s)
+  no_group     WAPE 0.2946 (79s)
+  uncapped     WAPE 0.2972 (84s)
+  -> dropping: ['mac_ism0', 'mac_ism0_d', 'mac_auto1', 'mac_auto1_d', 'mac_vehicle2', 'mac_vehicle2_d', 'mac_new3', 'mac_new3_d', 'mac_industrial4', 'mac_industrial4_d', 'mac_ev5', 'mac_ev5_d', 'sku_code', 'grp_tr12', 'grp_tr3', 'grp_seas']
+
+=== Stage 2: per-member random search (8 trials each, TUNE 2023-09, stride 3) ===
+  l1       0.2802 (115s) {}
+  l1       0.2806 (94s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2800 (84s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2823 (106s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2798 (117s) {'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2796 (119s) {'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+
+##### experiments start Mon Nov 23 20:34:50 2026  stages=12v34
+
+=== Stage 1: feature ablations (TUNE 2023-09, stride 3, l1 fast) ===
+  all          WAPE 0.2996 (79s)
+  no_macro     WAPE 0.2959 (70s)
+  no_sku_code  WAPE 0.2868 (73s)
+
+##### experiments start Mon Nov 23 20:39:13 2026  stages=12v34
+
+=== Stage 1: feature ablations (TUNE 2023-09, stride 3, l1 fast) ===
+  all          WAPE 0.2996 (105s)
+  no_macro     WAPE 0.2959 (68s)
+  no_sku_code  WAPE 0.2868 (75s)
+  no_customer  WAPE 0.2984 (73s)
+  no_phase     WAPE 0.3006 (75s)
+  no_group     WAPE 0.2949 (70s)
+  uncapped     WAPE 0.2996 (70s)
+  -> dropping: ['mac_ism0', 'mac_ism0_d', 'mac_auto1', 'mac_auto1_d', 'mac_vehicle2', 'mac_vehicle2_d', 'mac_new3', 'mac_new3_d', 'mac_industrial4', 'mac_industrial4_d', 'mac_ev5', 'mac_ev5_d', 'sku_code', 'customer', 'cust_change', 'grp_tr12', 'grp_tr3', 'grp_seas']
+
+=== Stage 2: per-member random search (20 trials each, TUNE 2023-09, stride 3) ===
+  l1       0.2809 (99s) {}
+  l1       0.2814 (96s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2813 (89s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2812 (120s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2813 (106s) {'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2810 (105s) {'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1       0.2781 (122s) {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2805 (80s) {'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.5, 'bagging_fraction': 0.8, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2784 (132s) {'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2827 (75s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1       0.2812 (102s) {'num_leaves': 127, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2804 (104s) {'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2797 (114s) {'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2811 (116s) {'num_leaves': 127, 'min_data_in_leaf': 50, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2845 (98s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2789 (96s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.4, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1       0.2838 (149s) {'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2807 (146s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1       0.2811 (357s) {'num_leaves': 511, 'min_data_in_leaf': 50, 'feature_fraction': 0.7, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1       0.2789 (135s) {'num_leaves': 127, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  -> l1 best 0.2781 {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2835 (25s) {}
+  l2       0.2828 (53s) {'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2845 (34s) {'num_leaves': 127, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2821 (28s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.6, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2830 (18s) {'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2861 (28s) {'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2843 (44s) {'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2884 (49s) {'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2811 (29s) {'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2823 (37s) {'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2806 (34s) {'num_leaves': 127, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  l2       0.2859 (39s) {'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2865 (118s) {'num_leaves': 511, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.8, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2804 (36s) {'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2860 (36s) {'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2833 (47s) {'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  l2       0.2840 (84s) {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.7, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  l2       0.2833 (31s) {'num_leaves': 127, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l2       0.2812 (25s) {'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  l2       0.2844 (35s) {'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  -> l2 best 0.2804 {'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2828 (89s) {'alpha': 0.9}
+  huber    0.2815 (79s) {'alpha': 0.9, 'num_leaves': 255, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2831 (60s) {'alpha': 0.9, 'num_leaves': 127, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2789 (38s) {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  huber    0.2853 (72s) {'alpha': 0.9, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2812 (34s) {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  huber    0.2822 (36s) {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2836 (77s) {'alpha': 0.9, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2797 (46s) {'alpha': 0.9, 'num_leaves': 127, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2814 (70s) {'alpha': 0.9, 'num_leaves': 127, 'min_data_in_leaf': 400, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2821 (126s) {'alpha': 0.9, 'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2847 (111s) {'alpha': 0.9, 'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  huber    0.2848 (99s) {'alpha': 0.9, 'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  huber    0.2811 (56s) {'alpha': 0.9, 'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  huber    0.2813 (51s) {'alpha': 0.9, 'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2798 (29s) {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2849 (111s) {'alpha': 0.9, 'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2830 (83s) {'alpha': 0.9, 'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  huber    0.2813 (66s) {'alpha': 0.9, 'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 1.0}
+  huber    0.2817 (85s) {'alpha': 0.9, 'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  -> huber best 0.2789 {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2830 (39s) {'tweedie_variance_power': 1.3}
+  tweedie  0.2854 (53s) {'tweedie_variance_power': 1.3, 'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2800 (31s) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  tweedie  0.2850 (99s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2867 (130s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  tweedie  0.2818 (58s) {'tweedie_variance_power': 1.3, 'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  tweedie  0.2824 (38s) {'tweedie_variance_power': 1.3, 'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2811 (39s) {'tweedie_variance_power': 1.3, 'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2793 (36s) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2852 (51s) {'tweedie_variance_power': 1.3, 'num_leaves': 255, 'min_data_in_leaf': 50, 'feature_fraction': 0.5, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2809 (40s) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.5, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2828 (48s) {'tweedie_variance_power': 1.3, 'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'bagging_fraction': 0.8, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2898 (58s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2813 (27s) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  tweedie  0.2882 (64s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.8, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2846 (52s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2884 (70s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  tweedie  0.2808 (22s) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.85, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  tweedie  0.2838 (56s) {'tweedie_variance_power': 1.3, 'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  tweedie  0.2862 (83s) {'tweedie_variance_power': 1.3, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  -> tweedie best 0.2793 {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2799 (180s) {'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'learning_rate': 0.02}
+  l1_deep  0.2826 (180s) {'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.85, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2783 (238s) {'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'learning_rate': 0.02, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1_deep  0.2810 (170s) {'num_leaves': 63, 'min_data_in_leaf': 800, 'feature_fraction': 0.7, 'learning_rate': 0.02, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1_deep  0.2846 (132s) {'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.85, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2813 (232s) {'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.5, 'learning_rate': 0.02, 'bagging_fraction': 0.9, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2812 (187s) {'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1_deep  0.2807 (176s) {'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.5, 'learning_rate': 0.02, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1_deep  0.2780 (249s) {'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1_deep  0.2809 (135s) {'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2828 (251s) {'num_leaves': 511, 'min_data_in_leaf': 400, 'feature_fraction': 0.85, 'learning_rate': 0.02, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2813 (210s) {'num_leaves': 511, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2811 (146s) {'num_leaves': 63, 'min_data_in_leaf': 800, 'feature_fraction': 0.5, 'learning_rate': 0.02, 'bagging_fraction': 0.7, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2834 (108s) {'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2809 (164s) {'num_leaves': 255, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2801 (160s) {'num_leaves': 255, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2804 (182s) {'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  l1_deep  0.2828 (221s) {'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.85, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  l1_deep  0.2835 (132s) {'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.001}
+  l1_deep  0.2812 (218s) {'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'learning_rate': 0.02, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  -> l1_deep best 0.2780 {'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2822 (52s) {'fair_c': 0.5}
+  fair     0.2830 (117s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+
+##### experiments start Tue Nov 24 09:34:27 2026  stages=b
+
+##### experiments start Tue Nov 24 10:32:05 2026  stages=2v34
+
+=== Stage 2: per-member random search (20 trials each, TUNE 2023-09, stride 3) ===
+  -> l1 best (resumed) {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  -> l2 best (resumed) {'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  -> huber best (resumed) {'alpha': 0.9, 'num_leaves': 63, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  -> tweedie best (resumed) {'tweedie_variance_power': 1.3, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.4, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001}
+  -> l1_deep best (resumed) {'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.4, 'learning_rate': 0.02, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2822 (19s) {'fair_c': 0.5}
+  fair     0.2830 (54s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.5, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2868 (57s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2801 (24s) {'fair_c': 0.5, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  fair     0.2875 (59s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.85, 'bagging_fraction': 0.9, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2829 (28s) {'fair_c': 0.5, 'num_leaves': 127, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2846 (34s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 400, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2843 (29s) {'fair_c': 0.5, 'num_leaves': 127, 'min_data_in_leaf': 200, 'feature_fraction': 0.85, 'bagging_fraction': 0.9, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2846 (44s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 100, 'feature_fraction': 0.7, 'bagging_fraction': 0.8, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.001}
+  fair     0.2807 (22s) {'fair_c': 0.5, 'num_leaves': 63, 'min_data_in_leaf': 50, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2807 (31s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.5, 'bagging_fraction': 0.7, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2827 (34s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 100, 'feature_fraction': 0.6, 'bagging_fraction': 0.7, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2818 (15s) {'fair_c': 0.5, 'num_leaves': 63, 'min_data_in_leaf': 100, 'feature_fraction': 0.7, 'bagging_fraction': 0.9, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2842 (45s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.7, 'lambda_l2': 1.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2851 (56s) {'fair_c': 0.5, 'num_leaves': 511, 'min_data_in_leaf': 800, 'feature_fraction': 0.6, 'bagging_fraction': 0.8, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2832 (27s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 200, 'feature_fraction': 0.7, 'bagging_fraction': 0.8, 'lambda_l2': 0.0, 'min_sum_hessian_in_leaf': 0.001}
+  fair     0.2790 (20s) {'fair_c': 0.5, 'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+  fair     0.2873 (40s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 800, 'feature_fraction': 0.85, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.1}
+  fair     0.2831 (30s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 50, 'feature_fraction': 0.7, 'bagging_fraction': 0.8, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 0.001}
+  fair     0.2857 (45s) {'fair_c': 0.5, 'num_leaves': 255, 'min_data_in_leaf': 800, 'feature_fraction': 0.7, 'bagging_fraction': 0.6, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 1.0}
+  -> fair best 0.2790 {'fair_c': 0.5, 'num_leaves': 63, 'min_data_in_leaf': 400, 'feature_fraction': 0.4, 'bagging_fraction': 0.6, 'lambda_l2': 5.0, 'min_sum_hessian_in_leaf': 1.0}
+
+=== Stage 2b: training variants (TUNE 2023-09, l1, lr 0.06) ===
+  stride 2 seeds 1: WAPE 0.2773 (185s)
+  stride 2 seeds 3: WAPE 0.2769 (686s)
+  stride 1 seeds 1: WAPE 0.2775 (432s)
+  -> stride 2, 1 seed(s)
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 1 seed(s)) ===
+  l1       400:0.2764 700:0.2765 1000:0.2766 1400:0.2770 1900:0.2773 2500:0.2776 -> 400 (771s)
+  l2       400:0.2782 700:0.2789 1000:0.2795 1400:0.2801 1900:0.2809 2500:0.2815 -> 400 (181s)
+  huber    400:0.2774 700:0.2777 1000:0.2783 1400:0.2787 1900:0.2794 2500:0.2800 -> 400 (127s)
+  tweedie  400:0.2794 700:0.2778 1000:0.2778 1400:0.2781 1900:0.2786 2500:0.2795 -> 1000 (206s)
+  l1_deep  400:0.2767 700:0.2773 1000:0.2776 1400:0.2777 1900:0.2780 2500:0.2783 -> 400 (773s)
+  fair     400:0.2759 700:0.2763 1000:0.2768 1400:0.2775 1900:0.2779 2500:0.2787 -> 400 (157s)
+  blend on TUNE: WAPE 0.2738 weights {"l1": 0.269, "l2": 0.0, "huber": 0.0, "tweedie": 0.227, "l1_deep": 0.193, "fair": 0.34}
+  baseline seasonal_naive: 0.3787
+  baseline ma12: 0.5009
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2999 bias +0.0759 (131s)
+  l2       WAPE 0.3219 bias +0.1305 (35s)
+  huber    WAPE 0.3128 bias +0.1104 (35s)
+  tweedie  WAPE 0.3125 bias +0.1194 (85s)
+  l1_deep  WAPE 0.3009 bias +0.0790 (117s)
+  fair     WAPE 0.3094 bias +0.1012 (35s)
+  BLEND    WAPE 0.3156 bias +0.1271
+  baseline seasonal_naive: 0.3677
+  baseline ma12: 0.5065
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2744 bias -0.0411 (137s)
+  l2       WAPE 0.2808 bias +0.0049 (39s)
+  huber    WAPE 0.2777 bias -0.0119 (40s)
+  tweedie  WAPE 0.2768 bias -0.0142 (100s)
+  l1_deep  WAPE 0.2746 bias -0.0384 (136s)
+  fair     WAPE 0.2771 bias -0.0191 (40s)
+  BLEND    WAPE 0.2769 bias +0.0016
+  baseline seasonal_naive: 0.3583
+  baseline ma12: 0.5003
+##### done in 1.44 h
+
+##### experiments start Tue Nov 24 11:58:46 2026  stages=b
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2871 (60s)
+  l2       WAPE 0.2906 (29s)
+  huber    WAPE 0.2900 (19s)
+  tweedie  WAPE 0.2889 (44s)
+  l1_deep  WAPE 0.2870 (62s)
+  fair     WAPE 0.2877 (19s)
+  TUNE-1 weights    WAPE 2023-09 0.2739 | 2023-03 0.2862 | both 0.2801
+  2-origin weights  WAPE 2023-09 0.2742 | 2023-03 0.2852 | both 0.2797
+  baseline seasonal_naive at 2023-03: 0.3873
+  baseline ma12 at 2023-03: 0.5081
+  -> blend weights (2 origins) {"l1": 0.309, "l2": 0.0, "huber": 0.001, "tweedie": 0.321, "l1_deep": 0.329, "fair": 0.057}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2862 | fit 03->score 09: 0.2749 | mean 0.2806
+  equal      fit 09->score 03: 0.2862 | fit 03->score 09: 0.2752 | mean 0.2807
+  per_h      fit 09->score 03: 0.2891 | fit 03->score 09: 0.2761 | mean 0.2826
+  shrink0.25 fit 09->score 03: 0.2865 | fit 03->score 09: 0.2749 | mean 0.2807
+  shrink0.5  fit 09->score 03: 0.2869 | fit 03->score 09: 0.2749 | mean 0.2809
+  shrink0.75 fit 09->score 03: 0.2873 | fit 03->score 09: 0.2750 | mean 0.2811
+  -> blend scheme: fitted  (TUNE both origins 0.2797)
+##### done in 0.07 h
+
+##### experiments start Tue Nov 24 12:13:39 2026  stages=d
+
+=== Stage d: recency weighting / recent window / per-family models (l1, both TUNE origins) ===
+  [2023-09] plain        WAPE 0.2764  (119s)
+
+=== Stage r: post-hoc research tests (cross-origin, TUNE only) ===
+  09->03: ref 0.2862  levelmult 0.2871  robust 0.2862  robust_pick None@qNone
+  03->09: ref 0.2749  levelmult 0.2752  robust 0.2749  robust_pick None@qNone
+  -> robust: fail (needs >= 0.0005 in both directions)
+  -> levelmult: fail (needs >= 0.0005 in both directions)
+  [2023-09] plain_2seed  WAPE 0.2773  (95s)
+  [2023-09] decay_hl12   WAPE 0.2764  (71s)
+  [2023-09] decay_hl24   WAPE 0.2756  (69s)
+  [2023-09] decay_hl36   WAPE 0.2763  (69s)
+  [2023-09] recent24     WAPE 0.2815  (37s)
+  [2023-09] full+recent  WAPE 0.2776  (0s)
+  [2023-09] per_family   WAPE 0.2859  (75s)
+  [2023-09] global+family WAPE 0.2791  (0s)
+  [2023-09] l2_plain     WAPE 0.2785  (22s)
+  [2023-09] l2_hier1     WAPE 0.2801  (38s)
+  [2023-09] l2_hier4     WAPE 0.2836  (38s)
+  [2023-03] plain        WAPE 0.2871  (55s)
+  [2023-03] plain_2seed  WAPE 0.2879  (63s)
+  [2023-03] decay_hl12   WAPE 0.2853  (56s)
+  [2023-03] decay_hl24   WAPE 0.2858  (56s)
+  [2023-03] decay_hl36   WAPE 0.2866  (55s)
+  [2023-03] recent24     WAPE 0.2874  (33s)
+  [2023-03] full+recent  WAPE 0.2851  (0s)
+  [2023-03] per_family   WAPE 0.2991  (61s)
+  [2023-03] global+family WAPE 0.2909  (0s)
+  [2023-03] l2_plain     WAPE 0.2906  (19s)
+  [2023-03] l2_hier1     WAPE 0.2906  (31s)
+  [2023-03] l2_hier4     WAPE 0.2958  (31s)
+  plain          09: 0.2764  03: 0.2871  base  (vs plain)
+  plain_2seed    09: 0.2773  03: 0.2879  base  (vs plain)
+  decay_hl12     09: 0.2764  03: 0.2853  fail  (vs plain)
+  decay_hl24     09: 0.2756  03: 0.2858  PASS  (vs plain)
+  decay_hl36     09: 0.2763  03: 0.2866  fail  (vs plain)
+  recent24       09: 0.2815  03: 0.2874  fail  (vs plain)
+  full+recent    09: 0.2776  03: 0.2851  fail  (vs plain_2seed)
+  per_family     09: 0.2859  03: 0.2991  fail  (vs plain)
+  global+family  09: 0.2791  03: 0.2909  fail  (vs plain_2seed)
+  l2_plain       09: 0.2785  03: 0.2906  base  (vs l2_plain)
+  l2_hier1       09: 0.2801  03: 0.2906  fail  (vs l2_plain)
+  l2_hier4       09: 0.2836  03: 0.2958  fail  (vs l2_plain)
+  -> stage d pick: l1 side decay_hl24 | l2 side none  (only decay_hl variants are adoptable without new code)
+##### done in 0.31 h
+
+=== Stage d confirm: decay_hl24 vs plain l1, second seed (SEED+7), both TUNE origins ===
+  [2023-09] plain 0.2767  decay_hl24 0.2767  gain -0.0001
+  [2023-03] plain 0.2878  decay_hl24 0.2873  gain +0.0005
+  -> decay_hl24 confirmed with second seed: False
+
+##### experiments start Tue Nov 24 12:37:42 2026  stages=e
+
+=== Stage e: research round 2 (linear leaves, hurdle member; both TUNE origins) ===
+  [2023-09] huber_plain  WAPE 0.2776  (23s)
+  [2023-09] huber_lin0   WAPE 0.2776  (30s)
+  [2023-09] huber_lin1   WAPE 0.2773  (31s)
+  [2023-09] hurdle       WAPE 0.2757  (103s)
+  [2023-09] l1_r150      WAPE 0.2800  (82s)
+  [2023-09] l1_r250      WAPE 0.2770  (83s)
+  [2023-09] l1_r400      WAPE 0.2764  (83s)
+  [2023-09] l2_r150      WAPE 0.2802  (29s)
+  [2023-09] l2_r250      WAPE 0.2787  (29s)
+  [2023-09] l2_r400      WAPE 0.2785  (30s)
+  [2023-09] huber_r150   WAPE 0.2825  (28s)
+  [2023-09] huber_r250   WAPE 0.2785  (29s)
+  [2023-09] huber_r400   WAPE 0.2776  (29s)
+  [2023-03] huber_plain  WAPE 0.2900  (25s)
+  [2023-03] huber_lin0   WAPE 0.2910  (35s)
+  [2023-03] huber_lin1   WAPE 0.2908  (41s)
+  [2023-03] hurdle       WAPE 0.2859  (127s)
+  [2023-03] l1_r150      WAPE 0.2924  (80s)
+  [2023-03] l1_r250      WAPE 0.2887  (81s)
+  [2023-03] l1_r400      WAPE 0.2871  (82s)
+  [2023-03] l2_r150      WAPE 0.2930  (29s)
+  [2023-03] l2_r250      WAPE 0.2915  (30s)
+  [2023-03] l2_r400      WAPE 0.2906  (31s)
+  [2023-03] huber_r150   WAPE 0.2962  (26s)
+  [2023-03] huber_r250   WAPE 0.2923  (27s)
+  [2023-03] huber_r400   WAPE 0.2900  (27s)
+  huber_plain  09: 0.2776  03: 0.2900  
+  huber_lin0   09: 0.2776  03: 0.2910  
+  huber_lin1   09: 0.2773  03: 0.2908  
+  hurdle       09: 0.2757  03: 0.2859  
+  l1_r150      09: 0.2800  03: 0.2924  
+  l1_r250      09: 0.2770  03: 0.2887  
+  l1_r400      09: 0.2764  03: 0.2871  
+  l2_r150      09: 0.2802  03: 0.2930  
+  l2_r250      09: 0.2787  03: 0.2915  
+  l2_r400      09: 0.2785  03: 0.2906  
+  huber_r150   09: 0.2825  03: 0.2962  
+  huber_r250   09: 0.2785  03: 0.2923  
+  huber_r400   09: 0.2776  03: 0.2900  
+  -> fewer rounds: fail
+  -> linear leaves: fail  | hurdle: decided by `python -m celeris.research hurdle7`
+##### done in 0.20 h
+
+=== Stage r: post-hoc research tests (cross-origin, TUNE only) ===
+  local member alone   09: 0.4089  03: 0.4111
+  09->03: ref 0.2862  local7 0.2871  local7_weight 0.0000  hurdle7 0.2858  hurdle7_weight 0.4035
+  03->09: ref 0.2749  local7 0.2750  local7_weight 0.0000  hurdle7 0.2745  hurdle7_weight 0.3807
+  rundown rule @ 2023-09: {'rows': 36, 'rundown': 0.48531535869041886, 'model': 0.477138850658881, 'rule': 0.5769210690191903}
+  rundown rule @ 2023-03: {'rows': 36, 'rundown': 0.5127702262397489, 'model': 0.4501024071853309, 'rule': 0.5199078383334204}
+  -> local7: fail (needs >= 0.0005 in both directions)
+  -> hurdle7: fail (needs >= 0.0005 in both directions)
+  -> rundown: fail (needs >= 0.0005 in both directions)
+
+##### experiments start Tue Nov 24 12:59:58 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 1 seed(s)) ===
+  l1       400:0.2808 700:0.2808 1000:0.2809 1400:0.2814 1900:0.2821 2500:0.2827 -> 400 (915s)
+  l2       400:0.2836 700:0.2851 1000:0.2861 1400:0.2866 1900:0.2877 2500:0.2889 -> 400 (200s)
+  huber    400:0.2814 700:0.2830 1000:0.2836 1400:0.2843 1900:0.2858 2500:0.2868 -> 400 (162s)
+  tweedie  400:0.2848 700:0.2846 1000:0.2851 1400:0.2856 1900:0.2863 2500:0.2874 -> 700 (126s)
+  l1_deep  400:0.2805 700:0.2812 1000:0.2817 1400:0.2823 1900:0.2826 2500:0.2830 -> 400 (620s)
+  fair     400:0.2810 700:0.2824 1000:0.2832 1400:0.2841 1900:0.2855 2500:0.2865 -> 400 (123s)
+  blend on TUNE: WAPE 0.2784 weights {"l1": 0.314, "l2": 0.0, "huber": 0.039, "tweedie": 0.008, "l1_deep": 0.457, "fair": 0.219}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2886 (57s)
+  l2       WAPE 0.2911 (18s)
+  huber    WAPE 0.2914 (19s)
+  tweedie  WAPE 0.2910 (32s)
+  l1_deep  WAPE 0.2888 (72s)
+  fair     WAPE 0.2888 (20s)
+  TUNE-1 weights    WAPE 2023-09 0.2784 | 2023-03 0.2873 | both 0.2829
+  2-origin weights  WAPE 2023-09 0.2784 | 2023-03 0.2868 | both 0.2826
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.394, "l2": 0.0, "huber": 0.0, "tweedie": 0.143, "l1_deep": 0.427, "fair": 0.066}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2873 | fit 03->score 09: 0.2789 | mean 0.2831
+  equal      fit 09->score 03: 0.2878 | fit 03->score 09: 0.2800 | mean 0.2839
+  per_h      fit 09->score 03: 0.2905 | fit 03->score 09: 0.2810 | mean 0.2858
+  shrink0.25 fit 09->score 03: 0.2874 | fit 03->score 09: 0.2790 | mean 0.2832
+  shrink0.5  fit 09->score 03: 0.2876 | fit 03->score 09: 0.2791 | mean 0.2834
+  shrink0.75 fit 09->score 03: 0.2880 | fit 03->score 09: 0.2793 | mean 0.2836
+  -> blend scheme: fitted  (TUNE both origins 0.2826)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2987 bias +0.0746 (118s)
+  l2       WAPE 0.3227 bias +0.1315 (35s)
+  huber    WAPE 0.3125 bias +0.1099 (36s)
+  tweedie  WAPE 0.3112 bias +0.1190 (62s)
+  l1_deep  WAPE 0.2999 bias +0.0778 (148s)
+  fair     WAPE 0.3097 bias +0.1022 (34s)
+  BLEND    WAPE 0.3110 bias +0.1170
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2739 bias -0.0408 (138s)
+  l2       WAPE 0.2804 bias +0.0060 (39s)
+  huber    WAPE 0.2775 bias -0.0077 (41s)
+  tweedie  WAPE 0.2767 bias -0.0117 (73s)
+  l1_deep  WAPE 0.2741 bias -0.0399 (133s)
+  fair     WAPE 0.2763 bias -0.0198 (40s)
+  BLEND    WAPE 0.2753 bias -0.0056
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 0.91 h
