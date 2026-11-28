@@ -8,56 +8,49 @@ The pipeline cleans a deliberately messy ERP extract and rebuilds *unconstrained
 
 ```mermaid
 flowchart TB
-    subgraph RAW["data/raw (ERP extract)"]
-        TR["train.csv"]
-        TE["test.csv"]
-        SKU["sku_master.csv"]
-        INV["inventory_stockouts.csv"]
-        EVT["events_calendar.csv"]
-        MAC["macro_indicators.csv"]
+    RAW[("Raw ERP data<br/>6 CSV files")]
+
+    subgraph PREP["① Data preparation"]
+        direction LR
+        CL["Clean<br/>fix errors, log every change"] --> DM["Rebuild true demand<br/>stockouts + anomalies"] --> DR["Find drivers<br/>macro lead/lag, EV shift"]
     end
 
-    subgraph PIPE["run_pipeline.py"]
-        CL["1 clean.py<br/>dedupe, unit/currency fixes,<br/>trailing-only checks"]
-        DM["2 demand.py<br/>unconstrained demand,<br/>anomaly register"]
-        DR["3 drivers.py<br/>macro lead/lag, EV shift,<br/>intermittency"]
-        FE["features.py + structural.py<br/>history up to T only,<br/>events_asof(T)"]
-        MO["models.py<br/>6 LightGBM members<br/>L1, L2, Huber, Fair, deep L1, Tweedie"]
-        BL["blend<br/>non-negative weights,<br/>3-seed average"]
-        GR["guardrail.py<br/>OOD guards"]
-        RU["forecast.py<br/>business rules,<br/>P10/P50/P90 bands"]
-        RP["6 report.py<br/>dashboard tables"]
+    subgraph ENGINE["② Forecast engine"]
+        direction LR
+        FE["Features<br/>past data only"] --> MO["6 LightGBM<br/>models"] --> BL["Blend"] --> GR["Guardrails<br/>+ business rules"] --> BD["P10 / P50 / P90"]
     end
 
-    subgraph SEL["Model selection (run_pipeline.py --select, run once)"]
-        EX["experiments.py, lab.py,<br/>research.py, blendsel.py<br/>TUNE origins only"]
-        FZ[("outputs/experiments/*.json<br/>frozen config")]
+    subgraph DELIVER["③ Delivery"]
+        direction LR
+        OUT[("submission.csv<br/>forecast + registers")] --> APP["Control tower<br/>12 views"] --> PG["GitHub Pages<br/>demo"]
     end
 
-    subgraph OUT["outputs/"]
-        SUB["submission.csv"]
-        DET["forecast_detail.csv"]
-        REG["dq_issues.csv<br/>anomaly_register.csv"]
-        BT["backtest_metrics.csv"]
+    subgraph SELECT["Model selection · run once"]
+        direction TB
+        EX["Experiments on<br/>tuning periods only"] --> FZ[("Frozen settings")]
     end
 
-    subgraph UI["Control tower"]
-        APP["dashboard/app.py<br/>Flask + Plotly, 12 views"]
-        PG["scripts/build_pages.py<br/>static GitHub Pages copy"]
-    end
+    RAW --> PREP --> ENGINE --> DELIVER
+    SELECT -. "settings" .-> ENGINE
 
-    RAW --> CL --> DM --> DR --> FE --> MO --> BL --> GR --> RU
-    EX --> FZ
-    FZ -. "params, rounds,<br/>weights, guard strengths" .-> MO
-    FZ -.-> BL
-    FZ -.-> GR
-    RU --> SUB
-    RU --> DET
-    CL --> REG
-    DM --> REG
-    RU --> RP --> BT
-    OUT --> APP --> PG
+    classDef data fill:#e8f1fb,stroke:#257de0,color:#0b2e55
+    classDef step fill:#ffffff,stroke:#8a8a8a,color:#111111
+    classDef guard fill:#fff4dc,stroke:#d99a00,color:#4a3300
+    class RAW,OUT,FZ data
+    class CL,DM,DR,FE,MO,BL,BD,APP,PG,EX step
+    class GR guard
+    style PREP fill:#fafafa,stroke:#c9c9c9,color:#111111
+    style ENGINE fill:#fafafa,stroke:#257de0,color:#111111
+    style DELIVER fill:#fafafa,stroke:#c9c9c9,color:#111111
+    style SELECT fill:#f5f5f5,stroke:#8a8a8a,color:#111111,stroke-dasharray:4 3
 ```
+
+| Stage | Code |
+|---|---|
+| ① Data preparation | `clean.py` → `demand.py` → `drivers.py` |
+| ② Forecast engine | `features.py`, `structural.py` → `models.py` → `guardrail.py` → `forecast.py` |
+| ③ Delivery | `report.py`, `dashboard/app.py`, `scripts/build_pages.py` |
+| Model selection | `experiments.py`, `lab.py`, `research.py`, `blendsel.py` → `outputs/experiments/*.json` |
 
 The default run reads the frozen choices in `outputs/experiments/*.json` and does not repeat the search. `--select` re-runs the whole selection first. The dashboard only reads files; it never writes back into the pipeline.
 
@@ -240,16 +233,11 @@ The cost is wider bands: the range is 1.27× demand instead of 1.10×. The inter
 Each guardrail below is enforced in code or by a test. None of them rely on someone remembering a rule. Section 4 has the details.
 
 ```mermaid
-flowchart TB
-    A["Raw data"] --> G1{{"1 Data guardrails<br/>every fix logged, trailing-only checks"}}
-    G1 --> B["Features at origin T"]
-    B --> G2{{"2 Leakage guardrails<br/>events_asof(T), leakage + provenance tests,<br/>HoldoutLeak runtime guard"}}
-    G2 --> C["Model selection"]
-    C --> G3{{"3 Selection guardrails<br/>TUNE origins only, must win at each origin,<br/>holdout scored once"}}
-    G3 --> D["LightGBM blend"]
-    D --> G4{{"4 Forecast guardrails<br/>OOD guards, business rules"}}
-    G4 --> G5{{"5 Output guardrails<br/>row and key checks, integers ≥ 0,<br/>calibrated P10–P90"}}
-    G5 --> E["submission.csv + dashboard"]
+flowchart LR
+    G1["① Data<br/>every fix logged<br/>look-back checks only"] --> G2["② Leakage<br/>no future data<br/>tests + runtime guard"] --> G3["③ Selection<br/>tuning periods only<br/>holdout scored once"] --> G4["④ Forecast<br/>out-of-range guards<br/>business rules"] --> G5["⑤ Output<br/>valid submission<br/>honest P10–P90"]
+
+    classDef guard fill:#fff4dc,stroke:#d99a00,color:#4a3300
+    class G1,G2,G3,G4,G5 guard
 ```
 
 | # | Guardrail | What it does | Where |
