@@ -2,6 +2,8 @@
 
 The pipeline cleans a deliberately messy ERP extract and rebuilds *unconstrained* demand. Anomalies are flagged and explained. A blend of six LightGBM models predicts `Units_Sold_Forecast` for every `test.csv` row (Nov-2026 → May-2028), with P10/P50/P90 ranges. The results are served in a local web control tower (Flask + interactive Plotly charts, white background) with 12 views and shared filters.
 
+**Live demo (static snapshot):** https://hardik182005.github.io/MKS_Hardik/
+
 ```
 data/raw/*.csv ──► clean ──► demand (unconstrained + anomaly register) ──► drivers (macro lead/lag, EV, intermittency)
                                                                        └─► experiments (model selection, run once)
@@ -214,7 +216,7 @@ The intermittent-demand baselines are our own implementations of the published f
 
 ## 6 · Dashboard (`dashboard/app.py`)
 
-`python dashboard/app.py` starts a small local Flask server and opens a plain white page in the browser at http://127.0.0.1:8050. The page has black text, a few colour highlights, and charts drawn with matplotlib + seaborn. Nothing is deployed and nothing leaves the machine. Options: `--port 8060`, `--no-browser`. The dashboard reads only pipeline outputs. The filter bar at the top (family, SKU, region, channel, customer) applies to every view, and the current selection can be downloaded as CSV. History and forecast sit on one timeline with a dashed forecast marker and a P10–P90 band.
+`python dashboard/app.py` starts a small local Flask server and opens a plain white page in the browser at http://127.0.0.1:8050. The page has black text, a few colour highlights, and interactive Plotly charts. The local server sends nothing off the machine. Options: `--port 8060`, `--no-browser`. The dashboard reads only pipeline outputs. The filter bar at the top (family, SKU, region, channel, customer) applies to every view, and the current selection can be downloaded as CSV. History and forecast sit on one timeline with a dashed forecast marker and a P10–P90 band.
 
 | Required views | Additional views |
 |---|---|
@@ -224,12 +226,15 @@ The intermittent-demand baselines are our own implementations of the published f
 | Anomaly monitor: flagged points on the series + register | Lifecycle: launch / replacement / EOL curves |
 | Forecast & accuracy: backtest WAPE and bias by family, region, channel and horizon | Stockouts & lost sales; Early warning (bias alarm, model risk, big moves → Critical / Serious / Warning); data download |
 
+**Static version (GitHub Pages).** `python scripts/build_pages.py` freezes the dashboard into `site/`: every view unfiltered and with each single family, region, channel or customer filter, and each view's toggles in the unfiltered state. The dropdowns jump between the saved pages. SKU-level and combined filters need the local server. The `gh-pages` branch holds the built site.
+
 ## Repository layout
 
 ```
 run_pipeline.py          one-command pipeline
 src/celeris/             clean · demand · drivers · features · models · experiments · forecast · report
-dashboard/app.py         local web control tower (Flask + matplotlib/seaborn)
+dashboard/app.py         local web control tower (Flask + Plotly)
+scripts/build_pages.py   static export of the dashboard for GitHub Pages
 tests/                   pytest checks
 outputs/                 submission.csv, forecast_detail.csv, dq_issues.csv, anomaly_register.csv,
                          backtest_metrics.csv, macro_*.csv, experiments/ (selection log + frozen config)

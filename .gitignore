@@ -19,3 +19,4 @@ outputs/experiments_v*/
 .DS_Store
 image.png
 .claude/
+site/
