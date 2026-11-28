@@ -4,11 +4,62 @@ The pipeline cleans a deliberately messy ERP extract and rebuilds *unconstrained
 
 **Live demo (static snapshot):** https://hardik182005.github.io/MKS_Hardik/
 
+## System architecture
+
+```mermaid
+flowchart LR
+    subgraph RAW["data/raw (ERP extract)"]
+        TR["train.csv"]
+        TE["test.csv"]
+        SKU["sku_master.csv"]
+        INV["inventory_stockouts.csv"]
+        EVT["events_calendar.csv"]
+        MAC["macro_indicators.csv"]
+    end
+
+    subgraph PIPE["run_pipeline.py"]
+        CL["1 clean.py<br/>dedupe, unit/currency fixes,<br/>trailing-only checks"]
+        DM["2 demand.py<br/>unconstrained demand,<br/>anomaly register"]
+        DR["3 drivers.py<br/>macro lead/lag, EV shift,<br/>intermittency"]
+        FE["features.py + structural.py<br/>history up to T only,<br/>events_asof(T)"]
+        MO["models.py<br/>6 LightGBM members<br/>L1, L2, Huber, Fair, deep L1, Tweedie"]
+        BL["blend<br/>non-negative weights,<br/>3-seed average"]
+        GR["guardrail.py<br/>OOD guards"]
+        RU["forecast.py<br/>business rules,<br/>P10/P50/P90 bands"]
+        RP["6 report.py<br/>dashboard tables"]
+    end
+
+    subgraph SEL["Model selection (run_pipeline.py --select, run once)"]
+        EX["experiments.py, lab.py,<br/>research.py, blendsel.py<br/>TUNE origins only"]
+        FZ[("outputs/experiments/*.json<br/>frozen config")]
+    end
+
+    subgraph OUT["outputs/"]
+        SUB["submission.csv"]
+        DET["forecast_detail.csv"]
+        REG["dq_issues.csv<br/>anomaly_register.csv"]
+        BT["backtest_metrics.csv"]
+    end
+
+    subgraph UI["Control tower"]
+        APP["dashboard/app.py<br/>Flask + Plotly, 12 views"]
+        PG["scripts/build_pages.py<br/>static GitHub Pages copy"]
+    end
+
+    RAW --> CL --> DM --> DR --> FE --> MO --> BL --> GR --> RU
+    EX --> FZ
+    FZ -. "params, rounds,<br/>weights, guard strengths" .-> MO
+    FZ -.-> BL
+    FZ -.-> GR
+    RU --> SUB
+    RU --> DET
+    CL --> REG
+    DM --> REG
+    RU --> RP --> BT
+    OUT --> APP --> PG
 ```
-data/raw/*.csv ──► clean ──► demand (unconstrained + anomaly register) ──► drivers (macro lead/lag, EV, intermittency)
-                                                                       └─► experiments (model selection, run once)
-                                                                       └─► forecast (6-model LightGBM blend + rules) ──► report ──► dashboard
-```
+
+The default run reads the frozen choices in `outputs/experiments/*.json` and does not repeat the search. `--select` re-runs the whole selection first. The dashboard only reads files; it never writes back into the pipeline.
 
 ## Setup
 
@@ -21,7 +72,7 @@ python dashboard/app.py           # control tower opens at http://127.0.0.1:8050
 pytest -q                         # 60 tests: cleaning rules, leakage, submission format, EOL/launch rules, hierarchy sums
 ```
 
-Python 3.11+ (developed on 3.13), LightGBM 4.6. The raw files go in `data/raw/`. The submission is written to `outputs/submission.csv` (`Date,SKU_ID,Region,Units_Sold_Forecast`, 58,219 rows, non-negative integers).
+Python 3.11+ (tested on Linux with 3.12 and Windows 11 with 3.13), LightGBM 4.6. On macOS, LightGBM also needs OpenMP (`brew install libomp`). The raw files go in `data/raw/`. The submission is written to `outputs/submission.csv` (`Date,SKU_ID,Region,Units_Sold_Forecast`, 58,219 rows, non-negative integers).
 
 ## 1 · Cleaning (`src/celeris/clean.py`)
 
@@ -183,6 +234,40 @@ Bands fitted on one past origin cover *less* than their nominal 80% at the next 
 That gives **0.84** (quantiles 0.08 / 0.92). Cross-origin coverage is 81.2% and 85.1%. The level was frozen before the holdout was scored, and the holdout was then scored once: coverage **82.0%**.
 
 The cost is wider bands: the range is 1.27× demand instead of 1.10×. The interval score ([Gneiting & Raftery 2007](https://doi.org/10.1198/016214506000001437)) is about 2.5% worse, so the level was not chosen to optimise that score. It was chosen to make the stated 80% honest. `choose_band_level` in `forecast.py` records the choice and the full coverage curve in `outputs/experiments/coverage.json`.
+
+## Guardrails
+
+Each guardrail below is enforced in code or by a test. None of them rely on someone remembering a rule. Section 4 has the details.
+
+```mermaid
+flowchart TB
+    A["Raw data"] --> G1{{"1 Data guardrails<br/>every fix logged, trailing-only checks"}}
+    G1 --> B["Features at origin T"]
+    B --> G2{{"2 Leakage guardrails<br/>events_asof(T), leakage + provenance tests,<br/>HoldoutLeak runtime guard"}}
+    G2 --> C["Model selection"]
+    C --> G3{{"3 Selection guardrails<br/>TUNE origins only, must win at each origin,<br/>holdout scored once"}}
+    G3 --> D["LightGBM blend"]
+    D --> G4{{"4 Forecast guardrails<br/>OOD guards, business rules"}}
+    G4 --> G5{{"5 Output guardrails<br/>row and key checks, integers ≥ 0,<br/>calibrated P10–P90"}}
+    G5 --> E["submission.csv + dashboard"]
+```
+
+| # | Guardrail | What it does | Where |
+|---|---|---|---|
+| 1 | Data-quality log | Every cleaning fix is written to `dq_issues.csv` with the file, issue type, rows affected and action. Before-vs-after totals are in `cleaning_before_after.csv`. | `clean.py` |
+| 1 | Trailing-only cleaning | Outlier checks compare a month with the previous 12 months only; prices and macro gaps are forward-filled only; customer and channel are never back-filled. `test_cleaning_prefix.py` re-runs cleaning on data cut at 2023-09 and must match exactly. | `clean.py`, `demand.py` |
+| 2 | Events dated by when they became known | Unplanned events (COVID, chip shortage, strikes, outages) are visible only after they end. Features read them through `Panel.events_asof(T)`; there is no full-horizon table to misuse. | `clean.py`, `features.py` |
+| 2 | Leakage test with canaries | Every month after *T* is replaced with random numbers at 8 origins; features and training rows must stay bit-identical. Two planted leaks must be caught, which proves the test works. | `tests/test_leakage.py` |
+| 2 | Feature provenance | Each feature column declares which look-ahead inputs it may read. A new undeclared feature fails the suite. | `tests/test_feature_provenance.py` |
+| 2 | `HoldoutLeak` runtime guard | Any step that fits something (blend weights, guard strengths, band level) must be handed the target months it fits on, and raises if one is after `SELECT_LAST` (2025-03). | `models.py` |
+| 3 | Pre-registered selection rule | A change is adopted only if it improves WAPE by at least 0.05 points at each TUNE origin separately. The holdout is scored once, after everything is frozen, and never used to choose. | `experiments.py`, `lab.py`, `research.py` |
+| 4 | Out-of-distribution guards | Four guards for cases where trees extrapolate badly: cap at *k* × the 24-month max, shrink short histories, scale down dormant series, shrink rows whose history features fall outside the 0.5–99.5% training range. | `guardrail.py` |
+| 4 | Business rules | Lost accounts and post-EOL months are set to 0; launches start from the predecessor's level on a ramp curve; known future events are applied. The rule used is recorded per row in `forecast_detail.csv`. | `forecast.py` |
+| 5 | Submission checks | Missing values filled with 0, clipped at 0 and rounded to whole numbers. An assertion checks row count, no blanks and no negatives; the tests check the same keys and order as `test.csv`. | `forecast.py`, `tests/test_pipeline.py` |
+| 5 | Honest uncertainty bands | The P10–P90 level is chosen on the TUNE origins so that the stated 80% coverage holds out of sample (holdout coverage 82.0%). | `forecast.py` |
+| – | Read-only dashboard | The control tower only reads pipeline outputs. The local server sends nothing off the machine. | `dashboard/app.py` |
+
+**What the OOD guards did in the final model.** The guards are calibrated on every `--select` run, using the same rule as everything else: each must improve WAPE at both TUNE origins. In the final run none of the four passed that rule, so all of them stay neutral (`outputs/experiments/guardrail.json`: TUNE WAPE 26.88% with and without guards, 19-month holdout 26.02% with and without). They stay in the pipeline as a safety net: if a future data refresh produces series that the trees extrapolate badly on, the calibration switches the relevant guard on automatically.
 
 ## 5 · Results
 
