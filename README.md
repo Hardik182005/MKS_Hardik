@@ -7,7 +7,7 @@ The pipeline cleans a deliberately messy ERP extract and rebuilds *unconstrained
 ## System architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph RAW["data/raw (ERP extract)"]
         TR["train.csv"]
         TE["test.csv"]
