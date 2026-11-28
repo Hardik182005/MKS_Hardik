@@ -1,0 +1,37 @@
+{
+ "adopted": [
+  "macro_mom",
+  "long_lvl",
+  "struct",
+  "macro_lead",
+  "ev_core"
+ ],
+ "selected_on": "4 TUNE origins 2022-09/2023-03/2023-09/2024-03 (targets <= 2025-03), mean gain >= 0.0005 and wins >= 3/4",
+ "struct_choice": {
+  "struct": 0.27975,
+  "struct_core": 0.281175
+ },
+ "forward4b": {
+  "adopted": [
+   "macro_lead",
+   "decay24",
+   "ev_core"
+  ],
+  "groups": [
+   "macro_mom",
+   "long_lvl",
+   "struct",
+   "macro_lead",
+   "ev_core"
+  ],
+  "params": {
+   "decay_hl": 24
+  },
+  "wape": [
+   0.30363502369901374,
+   0.27573684739215343,
+   0.2638840842835722,
+   0.25569498646282407
+  ]
+ }
+}

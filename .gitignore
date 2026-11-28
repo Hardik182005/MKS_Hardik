@@ -13,3 +13,9 @@ outputs/experiments_run.out
 # local run logs and scripts
 outputs/*.out
 outputs/post_run.sh
+
+# duplicate experiment snapshots and OS/scratch files
+outputs/experiments_v*/
+.DS_Store
+image.png
+.claude/

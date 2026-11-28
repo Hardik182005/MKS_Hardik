@@ -11,6 +11,7 @@ from .config import CLEAN, OUT, RAW
 from .models import MEMBERS, intermittent_baselines
 
 EXP = OUT / "experiments"
+TS_ALARM = 3.0
 
 
 def profile():
@@ -96,8 +97,13 @@ def accuracy():
 
 
 def early_warning():
-    """Per SKU-region tracking signal on the 19-month holdout: cumulative error / mean
-    absolute error. |TS| > 4 is the usual alarm level for a biased forecast."""
+    """Per SKU-region tracking signal on the 19-month holdout.
+
+    The classic signal (cumulative error / MAD, alarm at |TS| > 4) is calibrated for a few
+    periods: summed over 19 months it fires on ~52% of perfectly unbiased series. We report it
+    as ts_raw and alarm on the length-normalised signal cum_err / (1.25 * MAD * sqrt(n))
+    (1.25 * MAD ~ sigma), which is ~N(0,1) for unbiased errors: |TS| > TS_ALARM (3) flags ~0.3%
+    of unbiased series."""
     from .features import Panel
     f = EXP / "holdout_19m.parquet"
     if not f.exists():
@@ -110,7 +116,8 @@ def early_warning():
     ew = pd.DataFrame({
         "actual": g["d"].sum(), "forecast": g[col].sum(), "abs_err": g["e"].apply(lambda x: x.abs().sum()),
         "cum_err": g["e"].sum(), "mad": g["e"].apply(lambda x: x.abs().mean()), "months": g.size()})
-    ew["tracking_signal"] = ew.cum_err / ew.mad.replace(0, np.nan)
+    ew["ts_raw"] = ew.cum_err / ew.mad.replace(0, np.nan)
+    ew["tracking_signal"] = ew.cum_err / (1.25 * ew.mad.replace(0, np.nan) * np.sqrt(ew.months))
     ew["WAPE"] = ew.abs_err / ew.actual.replace(0, np.nan)
     ew["bias"] = ew.cum_err / ew.actual.replace(0, np.nan)
     ew["SKU_ID"] = P.keys.SKU_ID.values[ew.index]
@@ -126,7 +133,8 @@ def run(log=print):
     a = accuracy()
     ew = early_warning()
     if ew is not None:
-        log(f"tracking-signal alarms (|TS|>4) on the 19-month holdout: {(ew.tracking_signal.abs() > 4).sum()} "
+        log(f"tracking-signal alarms (|TS|>{TS_ALARM}, length-normalised) on the 19-month holdout: "
+            f"{(ew.tracking_signal.abs() > TS_ALARM).sum()} "
             f"of {len(ew)} series")
     log(a[(a.dimension == "all")][["holdout", "model", "WAPE", "bias"]].to_string(index=False))
 

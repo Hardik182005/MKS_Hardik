@@ -1,11 +1,21 @@
 {
  "stride": 2,
  "seeds": [
-  42
+  42,
+  49,
+  55
  ],
  "results": {
   "2x1": 0.27732448772755586,
   "2x3": 0.2768848770335071,
   "1x1": 0.2775119609801784
- }
+ },
+ "seeds_evidence": "3-seed bag vs single seed on macro_mom l1: 09 0.2745->0.2739, 03 0.2861->0.2854 (celeris.lab seeds)",
+ "decay_hl": {
+  "l1": 24,
+  "l1_deep": 24,
+  "tweedie": 24,
+  "fair": 24
+ },
+ "decay_evidence": "celeris.lab forward4 (l1) and memdecay (l1_deep +0.0010, tweedie +0.0030, fair +0.0013; 4 TUNE origins)"
 }

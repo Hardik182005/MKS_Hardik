@@ -2,10 +2,11 @@
  "l1": {
   "num_leaves": 127,
   "min_data_in_leaf": 100,
-  "feature_fraction": 0.4,
+  "feature_fraction": 0.3,
   "bagging_fraction": 0.8,
   "lambda_l2": 20.0,
-  "min_sum_hessian_in_leaf": 0.001
+  "min_sum_hessian_in_leaf": 0.001,
+  "path_smooth": 5.0
  },
  "l2": {
   "num_leaves": 63,
@@ -36,7 +37,7 @@
  "l1_deep": {
   "num_leaves": 511,
   "min_data_in_leaf": 200,
-  "feature_fraction": 0.4,
+  "feature_fraction": 0.3,
   "learning_rate": 0.02,
   "bagging_fraction": 0.8,
   "lambda_l2": 20.0,

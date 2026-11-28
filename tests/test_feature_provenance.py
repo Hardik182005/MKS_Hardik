@@ -29,6 +29,13 @@ LOOKAHEAD = {
     "age": {"life"}, "to_eol": {"life"},
     "holiday": {"event"}, "disruption": {"event"}, "price_rise": {"event"}, "announce": {"event"},
     "post_buy": {"event"}, "cust_event": {"event", "assign"}, "export_dis": {"event", "assign"},
+    # the organiser's macro forecast path to the target month (macro_indicators.csv runs to 2028-05)
+    **{f"mp_{m}_{k}": {"macro_path"} for m in ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel")
+       for k in ("d", "yoy")},
+    "ev_path_d": {"macro_path"}, "ev_path_rel": {"macro_path"},
+    **{c: {"macro_path"} for c in ("st_mac", "st_ev")},
+    "st_pred": {"macro_path", "life"}, "st_flat": {"macro_path", "life"},   # launch ramp reads SKU launch dates
+    **{c: {"macro_path"} for c in [*[f"ml_{m}{L}_{k}" for m, L in (("ism", 1), ("ism", 2), ("new", 3), ("new", 4), ("auto", 3), ("auto", 4), ("industrial", 2)) for k in ("d", "yoy")]]},
 }
 HISTORY_ONLY = {
     "log_s", "m1", "m3", "m6", "m24", "std12", "nzmean12", "zero12", "zero36", "nobs", "tr6", "tr12",
@@ -36,6 +43,15 @@ HISTORY_ONLY = {
     "ph2_v", "ph2_nz", "ph3_v", "ph3_nz", "ph4_v", "ph4_nz", "ph6_v", "ph6_nz",
     "dist_last_nz", "phase_match", "grp_seas",
     *[f"mac_{m}{s}" for m in ("ism0", "auto1", "vehicle2", "new3", "industrial4", "ev5") for s in ("", "_d")],
+    # celeris.lab candidates (features.CANDIDATES): months <= T only; cus_* groups by the customer AT T
+    *[f"lag{k}" for k in range(2, 13)], "ewm5", "ewm2", "med12", "max12", "yoy3",
+    *[f"{g}_{k}" for g in ("fam", "sku", "cus") for k in ("yoy3", "yoy12", "mom3")],
+    *[f"mx_{m}_{k}" for m in ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel") for k in ("yoy", "d3")],
+    "seas2", "seas_nb", "sku_seas", "fam_seas",
+    *[f"ph{g}_{k}" for g in (2, 3, 4, 6) for k in ("va", "vmed")],
+    *[f"cc{g}" for g in (1, 2, 3, 4, 6, 12)], "cc_best",
+    "ev_mom12", "m36", "m48", "st_seas", "st_acc",
+    "sba", "tsb", "tsb_prob", "cro_size", "cro_int", "adida3", "adida6",
 }
 CALENDAR_STATIC_META = {"h", "month", "region", "family", "size", "power", "sku_code", "row", "T", "tau", "s"}
 ORIGINS = ["2023-09", "2025-03"]

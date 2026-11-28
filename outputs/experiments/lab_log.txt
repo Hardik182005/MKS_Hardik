@@ -1,0 +1,740 @@
+
+=== lab: candidate groups one at a time (Fri Nov 27 18:41:37 2026) ===
+  [2023-09] base                         WAPE 0.2808 bias -0.0919 feats 44 (115s)
+  [2023-03] base                         WAPE 0.2886 bias -0.0884 feats 44 (101s)
+  [2023-09] +lags                        WAPE 0.2814 bias -0.0951 feats 55 (97s)
+  [2023-03] +lags                        WAPE 0.2897 bias -0.0925 feats 55 (51s)
+  +lags                          09 0.2814 (-0.0006)  03 0.2897 (-0.0011)  fail
+  [2023-09] +ewm                         WAPE 0.2797 bias -0.0917 feats 46 (64s)
+  [2023-03] +ewm                         WAPE 0.2891 bias -0.0880 feats 46 (50s)
+  +ewm                           09 0.2797 (+0.0011)  03 0.2891 (-0.0005)  fail
+  [2023-09] +qstats                      WAPE 0.2807 bias -0.0944 feats 47 (57s)
+  [2023-03] +qstats                      WAPE 0.2889 bias -0.0908 feats 47 (47s)
+  +qstats                        09 0.2807 (+0.0000)  03 0.2889 (-0.0004)  fail
+  [2023-09] +fam_agg                     WAPE 0.2830 bias -0.1174 feats 47 (60s)
+  [2023-03] +fam_agg                     WAPE 0.2884 bias -0.1038 feats 47 (55s)
+  +fam_agg                       09 0.2830 (-0.0022)  03 0.2884 (+0.0002)  fail
+  [2023-09] +sku_agg                     WAPE 0.2829 bias -0.1081 feats 47 (63s)
+  [2023-03] +sku_agg                     WAPE 0.2902 bias -0.1204 feats 47 (48s)
+  +sku_agg                       09 0.2829 (-0.0021)  03 0.2902 (-0.0016)  fail
+  [2023-09] +cus_agg                     WAPE 0.2828 bias -0.1041 feats 47 (57s)
+  [2023-03] +cus_agg                     WAPE 0.2886 bias -0.1010 feats 47 (48s)
+  +cus_agg                       09 0.2828 (-0.0021)  03 0.2886 (-0.0001)  fail
+  [2023-09] +macro_mom                   WAPE 0.2741 bias -0.0703 feats 60 (62s)
+  [2023-03] +macro_mom                   WAPE 0.2869 bias -0.0699 feats 60 (46s)
+  +macro_mom                     09 0.2741 (+0.0067)  03 0.2869 (+0.0017)  PASS
+
+=== lab: macro path + recency (Fri Nov 27 18:59:27 2026) ===
+  [2023-09] +seas_more                   WAPE 0.2812 bias -0.1024 feats 48 (65s)
+  [2023-09] base                         WAPE 0.2808 bias -0.0919 feats 44 (74s)
+  [2023-03] +seas_more                   WAPE 0.2899 bias -0.0883 feats 48 (60s)
+  +seas_more                     09 0.2812 (-0.0005)  03 0.2899 (-0.0014)  fail
+
+=== lab: candidate groups one at a time (Fri Nov 27 19:01:18 2026) ===
+  [2023-03] base                         WAPE 0.2886 bias -0.0884 feats 44 (58s)
+  [2023-09] base                         WAPE 0.2808 bias -0.0919 feats 44 (77s)
+  [2023-09] +macro_mom                   WAPE 0.2741 bias -0.0703 feats 60 (81s)
+  [2023-03] base                         WAPE 0.2886 bias -0.0884 feats 44 (62s)
+  [2023-03] +macro_mom                   WAPE 0.2869 bias -0.0699 feats 60 (58s)
+  +macro_mom                     09 0.2741 (+0.0067)  03 0.2869 (+0.0017)  PASS
+  [2023-09] +phase_more                  WAPE 0.2821 bias -0.0992 feats 52 (66s)
+  [2023-09] +macro_mom+macro_path        WAPE 0.2817 bias -0.1153 feats 76 (68s)
+  [2023-03] +phase_more                  WAPE 0.2902 bias -0.0939 feats 52 (55s)
+  +phase_more                    09 0.2821 (-0.0013)  03 0.2902 (-0.0017)  fail
+  [2023-03] +macro_mom+macro_path        WAPE 0.2889 bias -0.1221 feats 76 (58s)
+  +macro_path (vs macro_mom)     09 0.2817 (-0.0076)  03 0.2889 (-0.0020)  fail
+  [2023-09] +intermittent                WAPE 0.2824 bias -0.0948 feats 51 (71s)
+  [2023-09] +macro_path                  WAPE 0.2819 bias -0.1020 feats 60 (85s)
+  [2023-03] +intermittent                WAPE 0.2893 bias -0.0984 feats 51 (77s)
+  +intermittent                  09 0.2824 (-0.0016)  03 0.2893 (-0.0007)  fail
+  [2023-03] +macro_path                  WAPE 0.2886 bias -0.1152 feats 60 (68s)
+  +macro_path alone (vs base)    09 0.2819 (-0.0011)  03 0.2886 (-0.0000)  fail
+  -> best macro set: mom
+  [2023-09] macro_mom|decay_hl12         WAPE 0.2763 bias -0.0721 feats 60 (61s)
+  [2023-03] macro_mom|decay_hl12         WAPE 0.2834 bias -0.0670 feats 60 (48s)
+  mom + decay_hl12               09 0.2763 (-0.0022)  03 0.2834 (+0.0035)  fail
+  [2023-09] macro_mom|decay_hl24         WAPE 0.2742 bias -0.0772 feats 60 (73s)
+  [2023-09] save:mom                     WAPE 0.2741 bias -0.0703 feats 60 (67s)
+  [2023-03] macro_mom|decay_hl24         WAPE 0.2844 bias -0.0637 feats 60 (65s)
+  mom + decay_hl24               09 0.2742 (-0.0001)  03 0.2844 (+0.0025)  fail
+  [2023-03] save:mom                     WAPE 0.2869 bias -0.0699 feats 60 (65s)
+
+=== macro_adjust on 'mom' predictions (fit one TUNE origin, score the other) ===
+  unadjusted  09 0.2741  03 0.2869
+  ism2             fit 2023-09 -> score 2023-03: 0.2887 (base 0.2869)  b=[0.0032]
+  ism2             fit 2023-03 -> score 2023-09: 0.2747 (base 0.2741)  b=[-0.0011]
+  -> ism2: fail
+  ism1             fit 2023-09 -> score 2023-03: 0.2884 (base 0.2869)  b=[0.0027]
+  ism1             fit 2023-03 -> score 2023-09: 0.2746 (base 0.2741)  b=[-0.0011]
+  -> ism1: fail
+  ism2+new4        fit 2023-09 -> score 2023-03: 0.2896 (base 0.2869)  b=[-0.0017, 0.0066]
+  ism2+new4        fit 2023-03 -> score 2023-09: 0.2770 (base 0.2741)  b=[0.0058, -0.0105]
+  -> ism2+new4: fail
+  ism2+new4+auto3  fit 2023-09 -> score 2023-03: 0.2876 (base 0.2869)  b=[-0.0013, 0.0063, 0.0033]
+  ism2+new4+auto3  fit 2023-03 -> score 2023-09: 0.2777 (base 0.2741)  b=[0.0191, -0.0134, 0.009]
+  -> ism2+new4+auto3: fail
+  ism2+util2       fit 2023-09 -> score 2023-03: 0.2864 (base 0.2869)  b=[-0.0022, 0.0128]
+  ism2+util2       fit 2023-03 -> score 2023-09: 0.2730 (base 0.2741)  b=[-0.0018, 0.0112]
+  -> ism2+util2: fail
+  ism2_fam         fit 2023-09 -> score 2023-03: 0.2912 (base 0.2869)  b={0: -0.009, 1: 0.0051, 2: 0.0075, 3: 0.0127, 4: -0.0013, 5: 0.0086, 6: 0.0074}
+  ism2_fam         fit 2023-03 -> score 2023-09: 0.2739 (base 0.2741)  b={0: -0.0066, 1: 0.0081, 2: -0.0042, 3: -0.0026, 4: -0.0037, 5: -0.0017, 6: 0.0044}
+  -> ism2_fam: fail
+
+=== macro_adjust on 'mom' predictions (fit one TUNE origin, score the other) ===
+  unadjusted  09 0.2741  03 0.2869
+  ism2             fit 2023-09 -> score 2023-03: 0.2887 (base 0.2869)  b=[0.0032]
+  ism2             fit 2023-03 -> score 2023-09: 0.2747 (base 0.2741)  b=[-0.0011]
+  -> ism2: fail
+  ism1             fit 2023-09 -> score 2023-03: 0.2884 (base 0.2869)  b=[0.0027]
+  ism1             fit 2023-03 -> score 2023-09: 0.2746 (base 0.2741)  b=[-0.0011]
+  -> ism1: fail
+  ism2+new4        fit 2023-09 -> score 2023-03: 0.2896 (base 0.2869)  b=[-0.0017, 0.0066]
+  ism2+new4        fit 2023-03 -> score 2023-09: 0.2770 (base 0.2741)  b=[0.0058, -0.0105]
+  -> ism2+new4: fail
+  ism2+new4+auto3  fit 2023-09 -> score 2023-03: 0.2876 (base 0.2869)  b=[-0.0013, 0.0063, 0.0033]
+  ism2+new4+auto3  fit 2023-03 -> score 2023-09: 0.2777 (base 0.2741)  b=[0.0191, -0.0134, 0.009]
+  -> ism2+new4+auto3: fail
+  ism2+util2       fit 2023-09 -> score 2023-03: 0.2864 (base 0.2869)  b=[-0.0022, 0.0128]
+  ism2+util2       fit 2023-03 -> score 2023-09: 0.2730 (base 0.2741)  b=[-0.0018, 0.0112]
+  -> ism2+util2: fail
+  ism2_fam         fit 2023-09 -> score 2023-03: 0.2912 (base 0.2869)  b={0: -0.009, 1: 0.0051, 2: 0.0075, 3: 0.0127, 4: -0.0013, 5: 0.0086, 6: 0.0074}
+  ism2_fam         fit 2023-03 -> score 2023-09: 0.2739 (base 0.2741)  b={0: -0.0066, 1: 0.0081, 2: -0.0042, 3: -0.0026, 4: -0.0037, 5: -0.0017, 6: 0.0044}
+  -> ism2_fam: fail
+  util0            fit 2023-09 -> score 2023-03: 0.2874 (base 0.2869)  b=[0.0066]
+  util0            fit 2023-03 -> score 2023-09: 0.2756 (base 0.2741)  b=[-0.0052]
+  -> util0: fail
+  util1            fit 2023-09 -> score 2023-03: 0.2871 (base 0.2869)  b=[0.0076]
+  util1            fit 2023-03 -> score 2023-09: 0.2739 (base 0.2741)  b=[0.0011]
+  -> util1: fail
+  util2            fit 2023-09 -> score 2023-03: 0.2867 (base 0.2869)  b=[0.0084]
+  util2            fit 2023-03 -> score 2023-09: 0.2730 (base 0.2741)  b=[0.008]
+  -> util2: fail
+  util3            fit 2023-09 -> score 2023-03: 0.2865 (base 0.2869)  b=[0.0082]
+  util3            fit 2023-03 -> score 2023-09: 0.2737 (base 0.2741)  b=[0.0142]
+  -> util3: fail
+  util4            fit 2023-09 -> score 2023-03: 0.2863 (base 0.2869)  b=[0.0092]
+  util4            fit 2023-03 -> score 2023-09: 0.2747 (base 0.2741)  b=[0.0205]
+  -> util4: fail
+  util6            fit 2023-09 -> score 2023-03: 0.2855 (base 0.2869)  b=[0.0109]
+  util6            fit 2023-03 -> score 2023-09: 0.2790 (base 0.2741)  b=[0.038]
+  -> util6: fail
+
+=== lab: hurdle (P(order) x size) on groups ['macro_mom'] (Fri Nov 27 19:13:34 2026) ===
+  [2023-09] macro_mom|decay_hl36         WAPE 0.2741 bias -0.0701 feats 60 (91s)
+  [2023-09] base+macro_mom               WAPE 0.2741 bias -0.0703 feats 60 (83s)
+  [2023-03] macro_mom|decay_hl36         WAPE 0.2855 bias -0.0726 feats 60 (65s)
+  mom + decay_hl36               09 0.2741 (-0.0000)  03 0.2855 (+0.0014)  fail
+
+=== lab: forward selection over ['macro_mom', 'macro_lead', 'ev_shift', 'cus_cal'] (Fri Nov 27 19:15:58 2026) ===
+  [2023-03] base+macro_mom               WAPE 0.2869 bias -0.0699 feats 60 (65s)
+  [2023-09] base                         WAPE 0.2808 bias -0.0919 feats 44 (85s)
+  [2023-09] hurdle mean 0.2747  median 0.2742  mix 0.2740  (103s)
+  [2023-03] base                         WAPE 0.2886 bias -0.0884 feats 44 (56s)
+  [2023-03] hurdle mean 0.2861  median 0.2856  mix 0.2861  (74s)
+  hurdle_mean                    09 0.2747 (-0.0006)  03 0.2861 (+0.0008)  fail
+  hurdle_median                  09 0.2742 (-0.0001)  03 0.2856 (+0.0013)  fail
+  mix_l1_hurdle                  09 0.2740 (+0.0001)  03 0.2861 (+0.0008)  fail
+  [2023-09] base+macro_mom               WAPE 0.2741 bias -0.0703 feats 60 (62s)
+
+=== lab: recency half-lives, 3 seeds each, groups ['macro_mom'] (Fri Nov 27 19:19:26 2026) ===
+  [2023-03] base+macro_mom               WAPE 0.2869 bias -0.0699 feats 60 (53s)
+  [2023-09] macro_mom|hl0|s42            WAPE 0.2741 bias -0.0703 feats 60 (65s)
+  [2023-09] base+macro_lead              WAPE 0.2759 bias -0.0740 feats 58 (65s)
+  [2023-03] macro_mom|hl0|s42            WAPE 0.2869 bias -0.0699 feats 60 (55s)
+  [2023-03] base+macro_lead              WAPE 0.2924 bias -0.1081 feats 58 (60s)
+  [2023-09] macro_mom|hl0|s49            WAPE 0.2742 bias -0.0597 feats 60 (66s)
+  [2023-09] base+ev_shift                WAPE 0.2796 bias -0.0743 feats 49 (63s)
+  [2023-03] macro_mom|hl0|s49            WAPE 0.2868 bias -0.0616 feats 60 (55s)
+  [2023-03] base+ev_shift                WAPE 0.2869 bias -0.0922 feats 49 (55s)
+  [2023-09] macro_mom|hl0|s55            WAPE 0.2751 bias -0.0749 feats 60 (67s)
+  [2023-03] macro_mom|hl0|s55            WAPE 0.2846 bias -0.0790 feats 60 (53s)
+  hl0   mean of 3 seeds 09 0.2745 03 0.2861 | 3-seed bag 09 0.2739 03 0.2854
+  [2023-09] base+cus_cal                 WAPE 0.2816 bias -0.0961 feats 51 (71s)
+  [2023-03] base+cus_cal                 WAPE 0.2896 bias -0.0949 feats 51 (55s)
+  macro_mom                      09 0.2741 (+0.0067)  03 0.2869 (+0.0017)  PASS
+  macro_lead                     09 0.2759 (+0.0049)  03 0.2924 (-0.0038)  fail
+  ev_shift                       09 0.2796 (+0.0012)  03 0.2869 (+0.0017)  PASS
+  cus_cal                        09 0.2816 (-0.0008)  03 0.2896 (-0.0011)  fail
+  -> adopt macro_mom: ['macro_mom']  09 0.2741  03 0.2869
+  [2023-09] macro_mom|hl24|s42           WAPE 0.2742 bias -0.0772 feats 60 (74s)
+  [2023-09] base+macro_mom+macro_lead    WAPE 0.2765 bias -0.0829 feats 74 (66s)
+  [2023-03] macro_mom|hl24|s42           WAPE 0.2844 bias -0.0637 feats 60 (56s)
+  [2023-03] base+macro_mom+macro_lead    WAPE 0.2906 bias -0.1001 feats 74 (56s)
+  [2023-09] macro_mom|hl24|s49           WAPE 0.2752 bias -0.0660 feats 60 (67s)
+  [2023-09] base+macro_mom+ev_shift      WAPE 0.2772 bias -0.0579 feats 65 (69s)
+  [2023-03] macro_mom|hl24|s49           WAPE 0.2848 bias -0.0671 feats 60 (61s)
+  [2023-03] base+macro_mom+ev_shift      WAPE 0.2856 bias -0.0832 feats 65 (59s)
+  [2023-09] macro_mom|hl24|s55           WAPE 0.2750 bias -0.0747 feats 60 (66s)
+  [2023-03] macro_mom|hl24|s55           WAPE 0.2844 bias -0.0735 feats 60 (52s)
+  hl24  mean of 3 seeds 09 0.2748 03 0.2846 | 3-seed bag 09 0.2742 03 0.2839
+  [2023-09] base+macro_mom+cus_cal       WAPE 0.2750 bias -0.0669 feats 67 (67s)
+  [2023-03] base+macro_mom+cus_cal       WAPE 0.2862 bias -0.0713 feats 67 (54s)
+  macro_mom+macro_lead           09 0.2765 (-0.0024)  03 0.2906 (-0.0037)  fail
+  macro_mom+ev_shift             09 0.2772 (-0.0031)  03 0.2856 (+0.0013)  fail
+  macro_mom+cus_cal              09 0.2750 (-0.0009)  03 0.2862 (+0.0007)  fail
+  => forward selection result: ['macro_mom']
+  [2023-09] macro_mom|hl36|s42           WAPE 0.2741 bias -0.0701 feats 60 (67s)
+
+=== lab: forward selection over ['macro_mom', 'ev_core', 'ev_mom', 'long_lvl'] (Fri Nov 27 19:33:01 2026) ===
+  [2023-03] macro_mom|hl36|s42           WAPE 0.2855 bias -0.0726 feats 60 (53s)
+  [2023-09] base                         WAPE 0.2808 bias -0.0919 feats 44 (67s)
+  [2023-09] macro_mom|hl36|s49           WAPE 0.2756 bias -0.0682 feats 60 (67s)
+  [2023-03] base                         WAPE 0.2886 bias -0.0884 feats 44 (51s)
+  [2023-03] macro_mom|hl36|s49           WAPE 0.2857 bias -0.0600 feats 60 (50s)
+  [2023-09] base+macro_mom               WAPE 0.2741 bias -0.0703 feats 60 (64s)
+  [2023-09] macro_mom|hl36|s55           WAPE 0.2748 bias -0.0753 feats 60 (62s)
+  [2023-03] base+macro_mom               WAPE 0.2869 bias -0.0699 feats 60 (54s)
+  [2023-03] macro_mom|hl36|s55           WAPE 0.2835 bias -0.0732 feats 60 (54s)
+  hl36  mean of 3 seeds 09 0.2749 03 0.2849 | 3-seed bag 09 0.2742 03 0.2842
+  decay_hl24 (3-seed mean)       09 0.2748 (-0.0004)  03 0.2846 (+0.0015)  fail
+  decay_hl24 (3-seed bag)        09 0.2742 (-0.0003)  03 0.2839 (+0.0015)  fail
+  decay_hl36 (3-seed mean)       09 0.2749 (-0.0004)  03 0.2849 (+0.0012)  fail
+  decay_hl36 (3-seed bag)        09 0.2742 (-0.0003)  03 0.2842 (+0.0012)  fail
+  [2023-09] base+ev_core                 WAPE 0.2808 bias -0.0962 feats 46 (65s)
+
+=== lab: l1 param / row variants on groups ['macro_mom'] (Fri Nov 27 19:38:11 2026) ===
+  [2023-03] base+ev_core                 WAPE 0.2894 bias -0.0897 feats 46 (54s)
+  [2023-09] base+macro_mom               WAPE 0.2741 bias -0.0703 feats 60 (66s)
+  [2023-09] base+ev_mom                  WAPE 0.2862 bias -0.0970 feats 45 (63s)
+  [2023-03] base+macro_mom               WAPE 0.2869 bias -0.0699 feats 60 (50s)
+  [2023-03] base+ev_mom                  WAPE 0.2885 bias -0.0919 feats 45 (52s)
+  [2023-09] macro_mom|no_covid_target    WAPE 0.2796 bias -0.0850 feats 60 (57s)
+  [2023-03] macro_mom|no_covid_target    WAPE 0.2848 bias -0.0481 feats 60 (42s)
+  no_covid_target                09 0.2796 (-0.0055)  03 0.2848 (+0.0021)  fail
+  [2023-09] base+long_lvl                WAPE 0.2776 bias -0.0692 feats 46 (61s)
+  [2023-09] macro_mom|no_covid_any       WAPE 0.2828 bias -0.0707 feats 60 (42s)
+  [2023-03] base+long_lvl                WAPE 0.2889 bias -0.0912 feats 46 (54s)
+  macro_mom                      09 0.2741 (+0.0067)  03 0.2869 (+0.0017)  PASS
+  ev_core                        09 0.2808 (-0.0000)  03 0.2894 (-0.0009)  fail
+  ev_mom                         09 0.2862 (-0.0055)  03 0.2885 (+0.0001)  fail
+  long_lvl                       09 0.2776 (+0.0032)  03 0.2889 (-0.0004)  fail
+  -> adopt macro_mom: ['macro_mom']  09 0.2741  03 0.2869
+  [2023-03] macro_mom|no_covid_any       WAPE 0.2859 bias -0.0646 feats 60 (31s)
+  no_covid_any                   09 0.2828 (-0.0087)  03 0.2859 (+0.0010)  fail
+  [2023-09] base+macro_mom+ev_core       WAPE 0.2754 bias -0.0737 feats 62 (68s)
+  [2023-09] macro_mom|extra_trees        WAPE 0.2756 bias -0.0798 feats 60 (59s)
+  [2023-03] macro_mom|extra_trees        WAPE 0.2861 bias -0.0436 feats 60 (48s)
+  extra_trees                    09 0.2756 (-0.0015)  03 0.2861 (+0.0008)  fail
+  [2023-03] base+macro_mom+ev_core       WAPE 0.2848 bias -0.0732 feats 62 (55s)
+  [2023-09] macro_mom|min_leaf300        WAPE 0.2738 bias -0.0645 feats 60 (61s)
+  [2023-09] base+macro_mom+ev_mom        WAPE 0.2780 bias -0.0705 feats 61 (64s)
+  [2023-03] macro_mom|min_leaf300        WAPE 0.2882 bias -0.0711 feats 60 (50s)
+  min_leaf300                    09 0.2738 (+0.0003)  03 0.2882 (-0.0013)  fail
+  [2023-03] base+macro_mom+ev_mom        WAPE 0.2857 bias -0.0771 feats 61 (54s)
+  [2023-09] macro_mom|lambda_l2_50       WAPE 0.2739 bias -0.0682 feats 60 (63s)
+  [2023-09] base+macro_mom+long_lvl      WAPE 0.2752 bias -0.0524 feats 62 (62s)
+  [2023-03] macro_mom|lambda_l2_50       WAPE 0.2881 bias -0.0729 feats 60 (51s)
+  lambda_l2_50                   09 0.2739 (+0.0002)  03 0.2881 (-0.0012)  fail
+  [2023-03] base+macro_mom+long_lvl      WAPE 0.2849 bias -0.0770 feats 62 (54s)
+  macro_mom+ev_core              09 0.2754 (-0.0013)  03 0.2848 (+0.0020)  fail
+  macro_mom+ev_mom               09 0.2780 (-0.0039)  03 0.2857 (+0.0012)  fail
+  macro_mom+long_lvl             09 0.2752 (-0.0011)  03 0.2849 (+0.0020)  fail
+  => forward selection result: ['macro_mom']
+
+=== lab: candidate blend members ['l1_r24', 'l1_r12', 'l1_ev', 'l1_long', 'l1_cal', 'tw_r24', 'deep_r24', 'hurdle'] (Fri Nov 27 21:44:41 2026) ===
+  [2023-09] cand:l1_r24                  WAPE 0.2741 bias -0.0767 feats 60 (63s)
+  [2023-03] cand:l1_r24                  WAPE 0.2842 bias -0.0631 feats 60 (52s)
+  [2023-09] cand:l1_r12                  WAPE 0.2765 bias -0.0719 feats 60 (67s)
+  [2023-03] cand:l1_r12                  WAPE 0.2831 bias -0.0651 feats 60 (61s)
+  [2023-09] cand:l1_ev                   WAPE 0.2773 bias -0.0579 feats 65 (81s)
+  [2023-03] cand:l1_ev                   WAPE 0.2850 bias -0.0807 feats 65 (66s)
+  [2023-09] cand:l1_long                 WAPE 0.2752 bias -0.0532 feats 62 (77s)
+  [2023-03] cand:l1_long                 WAPE 0.2843 bias -0.0736 feats 62 (60s)
+
+=== lab: candidate blend members ['huber_r24', 'fair_r24', 'l1_long_r24', 'l1_ev_r24', 'tw_ev', 'tw_long'] (Fri Nov 27 21:54:10 2026) ===
+  [2023-09] cand:huber_r24               WAPE 0.2784 bias -0.0331 feats 60 (31s)
+  [2023-03] cand:huber_r24               WAPE 0.2852 bias -0.0306 feats 60 (27s)
+  [2023-09] cand:l1_cal                  WAPE 0.2748 bias -0.0666 feats 67 (105s)
+  [2023-09] cand:fair_r24                WAPE 0.2766 bias -0.0545 feats 60 (17s)
+  [2023-03] cand:fair_r24                WAPE 0.2842 bias -0.0350 feats 60 (14s)
+  [2023-03] cand:l1_cal                  WAPE 0.2861 bias -0.0685 feats 67 (85s)
+  [2023-09] cand:tw_r24                  WAPE 0.2777 bias -0.0452 feats 60 (32s)
+  [2023-09] cand:l1_long_r24             WAPE 0.2756 bias -0.0675 feats 62 (100s)
+  [2023-03] cand:tw_r24                  WAPE 0.2863 bias -0.0147 feats 60 (32s)
+  [2023-03] cand:l1_long_r24             WAPE 0.2845 bias -0.0683 feats 62 (90s)
+  [2023-09] cand:deep_r24                WAPE 0.2745 bias -0.0748 feats 60 (67s)
+  [2023-03] cand:deep_r24                WAPE 0.2857 bias -0.0656 feats 60 (69s)
+  [2023-09] cand:l1_ev_r24               WAPE 0.2769 bias -0.0640 feats 65 (124s)
+
+=== lab4: 4 TUNE origins ('2022-09', '2023-03', '2023-09', '2024-03'), rule: mean gain >= 0.0005 and wins >= 3/4 (Fri Nov 27 22:01:18 2026) ===
+  [2023-09] hurdle WAPE 0.2746
+  [2023-03] cand:l1_ev_r24               WAPE 0.2834 bias -0.0733 feats 65 (109s)
+  [2022-09] 4|macro_mom                  WAPE 0.3215 bias -0.0765 feats 60 (87s)
+  [2023-09] cand:tw_ev                   WAPE 0.2844 bias -0.0168 feats 65 (60s)
+  [2023-03] hurdle WAPE 0.2852
+  [2023-03] cand:tw_ev                   WAPE 0.2844 bias -0.0299 feats 65 (42s)
+  [2023-03] 4|macro_mom                  WAPE 0.2866 bias -0.0671 feats 60 (110s)
+  [2023-09] cand:tw_long                 WAPE 0.2803 bias -0.0226 feats 62 (38s)
+  [2023-03] cand:tw_long                 WAPE 0.2870 bias -0.0229 feats 62 (31s)
+  [2023-09] 4|macro_mom                  WAPE 0.2738 bias -0.0686 feats 60 (89s)
+  [2024-03] 4|macro_mom                  WAPE 0.2696 bias -0.1290 feats 60 (80s)
+  base 2022-09 0.3215  2023-03 0.2866  2023-09 0.2738  2024-03 0.2696
+  [2022-09] 4|+macro_path                WAPE 0.3221 bias -0.1494 feats 76 (44s)
+  [2023-03] 4|+macro_path                WAPE 0.2885 bias -0.1210 feats 76 (57s)
+  [2023-09] 4|+macro_path                WAPE 0.2819 bias -0.1158 feats 76 (69s)
+  [2024-03] 4|+macro_path                WAPE 0.2769 bias -0.1349 feats 76 (82s)
+  +macro_path                        22-09 0.3221 (-0.0006)  23-03 0.2885 (-0.0019)  23-09 0.2819 (-0.0081)  24-03 0.2769 (-0.0073)  mean -0.0045  fail
+  [2022-09] 4|+macro_lead                WAPE 0.3198 bias -0.1140 feats 74 (44s)
+  [2023-03] 4|+macro_lead                WAPE 0.2901 bias -0.0997 feats 74 (58s)
+  [2023-09] 4|+macro_lead                WAPE 0.2762 bias -0.0820 feats 74 (69s)
+  [2024-03] 4|+macro_lead                WAPE 0.2668 bias -0.1004 feats 74 (84s)
+  +macro_lead                        22-09 0.3198 (+0.0017)  23-03 0.2901 (-0.0035)  23-09 0.2762 (-0.0024)  24-03 0.2668 (+0.0029)  mean -0.0003  fail
+  [2022-09] 4|+ev_shift                  WAPE 0.3186 bias -0.1146 feats 65 (44s)
+  [2023-03] 4|+ev_shift                  WAPE 0.2850 bias -0.0807 feats 65 (59s)
+  [2023-09] 4|+ev_shift                  WAPE 0.2773 bias -0.0579 feats 65 (72s)
+  [2024-03] 4|+ev_shift                  WAPE 0.2653 bias -0.1062 feats 65 (87s)
+  +ev_shift                          22-09 0.3186 (+0.0029)  23-03 0.2850 (+0.0016)  23-09 0.2773 (-0.0035)  24-03 0.2653 (+0.0043)  mean +0.0013  PASS
+  [2022-09] 4|+ev_core                   WAPE 0.3196 bias -0.0688 feats 62 (44s)
+  [2023-03] 4|+ev_core                   WAPE 0.2845 bias -0.0695 feats 62 (59s)
+  [2023-09] 4|+ev_core                   WAPE 0.2756 bias -0.0739 feats 62 (72s)
+  [2024-03] 4|+ev_core                   WAPE 0.2696 bias -0.1213 feats 62 (85s)
+  +ev_core                           22-09 0.3196 (+0.0019)  23-03 0.2845 (+0.0021)  23-09 0.2756 (-0.0018)  24-03 0.2696 (+0.0000)  mean +0.0006  PASS
+  [2022-09] 4|+long_lvl                  WAPE 0.3188 bias -0.0899 feats 62 (43s)
+  [2023-03] 4|+long_lvl                  WAPE 0.2843 bias -0.0736 feats 62 (54s)
+  [2023-09] 4|+long_lvl                  WAPE 0.2752 bias -0.0532 feats 62 (68s)
+  [2024-03] 4|+long_lvl                  WAPE 0.2667 bias -0.1142 feats 62 (80s)
+  +long_lvl                          22-09 0.3188 (+0.0027)  23-03 0.2843 (+0.0023)  23-09 0.2752 (-0.0014)  24-03 0.2667 (+0.0029)  mean +0.0016  PASS
+  [2022-09] 4|decay_hl24                 WAPE 0.3212 bias -0.0778 feats 60 (44s)
+  [2023-03] 4|decay_hl24                 WAPE 0.2842 bias -0.0631 feats 60 (57s)
+  [2023-09] 4|decay_hl24                 WAPE 0.2741 bias -0.0767 feats 60 (69s)
+  [2024-03] 4|decay_hl24                 WAPE 0.2692 bias -0.1225 feats 60 (81s)
+  decay_hl24                         22-09 0.3212 (+0.0002)  23-03 0.2842 (+0.0024)  23-09 0.2741 (-0.0003)  24-03 0.2692 (+0.0004)  mean +0.0007  PASS
+  [2022-09] 4|decay_hl36                 WAPE 0.3212 bias -0.0708 feats 60 (43s)
+  [2023-03] 4|decay_hl36                 WAPE 0.2853 bias -0.0718 feats 60 (57s)
+  [2023-09] 4|decay_hl36                 WAPE 0.2742 bias -0.0700 feats 60 (68s)
+  [2024-03] 4|decay_hl36                 WAPE 0.2677 bias -0.1132 feats 60 (79s)
+  decay_hl36                         22-09 0.3212 (+0.0003)  23-03 0.2853 (+0.0013)  23-09 0.2742 (-0.0004)  24-03 0.2677 (+0.0019)  mean +0.0008  PASS
+
+=== lab4: forward selection over ['long_lvl', 'ev_core', 'ev_mom', 'decay24', 'decay36', 'cus_cal'] (Fri Nov 27 22:37:18 2026) ===
+  [2022-09] 4|macro_mom                  WAPE 0.3215 bias -0.0765 feats 60 (41s)
+  [2023-03] 4|macro_mom                  WAPE 0.2866 bias -0.0671 feats 60 (51s)
+  [2023-09] 4|macro_mom                  WAPE 0.2738 bias -0.0686 feats 60 (68s)
+  [2024-03] 4|macro_mom                  WAPE 0.2696 bias -0.1290 feats 60 (80s)
+  [2022-09] 4|long_lvl                   WAPE 0.3188 bias -0.0899 feats 62 (43s)
+  [2023-03] 4|long_lvl                   WAPE 0.2843 bias -0.0736 feats 62 (53s)
+  [2023-09] 4|long_lvl                   WAPE 0.2752 bias -0.0532 feats 62 (68s)
+  [2024-03] 4|long_lvl                   WAPE 0.2667 bias -0.1142 feats 62 (79s)
+  long_lvl                           22-09 0.3188 (+0.0027)  23-03 0.2843 (+0.0023)  23-09 0.2752 (-0.0014)  24-03 0.2667 (+0.0029)  mean +0.0016  PASS
+  [2022-09] 4|ev_core                    WAPE 0.3196 bias -0.0688 feats 62 (43s)
+  [2023-03] 4|ev_core                    WAPE 0.2845 bias -0.0695 feats 62 (58s)
+  [2023-09] 4|ev_core                    WAPE 0.2756 bias -0.0739 feats 62 (71s)
+  [2024-03] 4|ev_core                    WAPE 0.2696 bias -0.1213 feats 62 (85s)
+  ev_core                            22-09 0.3196 (+0.0019)  23-03 0.2845 (+0.0021)  23-09 0.2756 (-0.0018)  24-03 0.2696 (+0.0000)  mean +0.0006  PASS
+  [2022-09] 4|ev_mom                     WAPE 0.3213 bias -0.1007 feats 61 (44s)
+  [2023-03] 4|ev_mom                     WAPE 0.2856 bias -0.0751 feats 61 (57s)
+  [2023-09] 4|ev_mom                     WAPE 0.2781 bias -0.0691 feats 61 (71s)
+  [2024-03] 4|ev_mom                     WAPE 0.2679 bias -0.1124 feats 61 (82s)
+  ev_mom                             22-09 0.3213 (+0.0002)  23-03 0.2856 (+0.0010)  23-09 0.2781 (-0.0043)  24-03 0.2679 (+0.0017)  mean -0.0003  fail
+  [2022-09] 4|decay24                    WAPE 0.3212 bias -0.0778 feats 60 (43s)
+  [2023-03] 4|decay24                    WAPE 0.2842 bias -0.0631 feats 60 (57s)
+  [2023-09] 4|decay24                    WAPE 0.2741 bias -0.0767 feats 60 (69s)
+  [2024-03] 4|decay24                    WAPE 0.2692 bias -0.1225 feats 60 (81s)
+  decay24                            22-09 0.3212 (+0.0002)  23-03 0.2842 (+0.0024)  23-09 0.2741 (-0.0003)  24-03 0.2692 (+0.0004)  mean +0.0007  PASS
+  [2022-09] 4|decay36                    WAPE 0.3212 bias -0.0708 feats 60 (43s)
+  [2023-03] 4|decay36                    WAPE 0.2853 bias -0.0718 feats 60 (57s)
+  [2023-09] 4|decay36                    WAPE 0.2742 bias -0.0700 feats 60 (69s)
+
+=== blendsel: members ['l1', 'l2', 'huber', 'tweedie', 'l1_deep', 'fair'] -> fit 09 score 03 0.2839 | fit 03 score 09 0.2742 ===
+  single l1_r24     09 0.2741  03 0.2842
+  single l1_r12     09 0.2765  03 0.2831
+  single l1_ev      09 0.2773  03 0.2850
+  single l1_long    09 0.2752  03 0.2843
+  single l1_cal     09 0.2748  03 0.2861
+  single tw_r24     09 0.2777  03 0.2863
+  single deep_r24   09 0.2745  03 0.2857
+  single hurdle     09 0.2746  03 0.2852
+  single huber_r24  09 0.2784  03 0.2852
+  single fair_r24   09 0.2766  03 0.2842
+  single l1_long_r24 09 0.2756  03 0.2845
+  single l1_ev_r24  09 0.2769  03 0.2834
+  single tw_ev      09 0.2844  03 0.2844
+  single tw_long    09 0.2803  03 0.2870
+  + l1_r24     ->03 0.2838 (+0.0000)  ->09 0.2737 (+0.0005)  fail
+  + l1_r12     ->03 0.2840 (-0.0002)  ->09 0.2748 (-0.0006)  fail
+  + l1_ev      ->03 0.2840 (-0.0001)  ->09 0.2749 (-0.0007)  fail
+  + l1_long    ->03 0.2830 (+0.0009)  ->09 0.2743 (-0.0001)  fail
+  + l1_cal     ->03 0.2838 (+0.0000)  ->09 0.2744 (-0.0002)  fail
+  + tw_r24     ->03 0.2834 (+0.0004)  ->09 0.2745 (-0.0003)  fail
+  + deep_r24   ->03 0.2836 (+0.0003)  ->09 0.2741 (+0.0001)  fail
+  + hurdle     ->03 0.2841 (-0.0002)  ->09 0.2744 (-0.0002)  fail
+  + huber_r24  ->03 0.2837 (+0.0002)  ->09 0.2743 (-0.0001)  fail
+  + fair_r24   ->03 0.2839 (-0.0000)  ->09 0.2748 (-0.0006)  fail
+  + l1_long_r24 ->03 0.2840 (-0.0001)  ->09 0.2738 (+0.0004)  fail
+  + l1_ev_r24  ->03 0.2837 (+0.0002)  ->09 0.2748 (-0.0006)  fail
+  + tw_ev      ->03 0.2836 (+0.0003)  ->09 0.2761 (-0.0019)  fail
+  + tw_long    ->03 0.2835 (+0.0004)  ->09 0.2741 (+0.0001)  fail
+  => members ['l1', 'l2', 'huber', 'tweedie', 'l1_deep', 'fair']; weights on both origins {"l1": 0.392, "l2": 0.0, "huber": 0.0, "tweedie": 0.351, "l1_deep": 0.163, "fair": 0.087} (in-sample 0.2781)
+
+=== lab: horizon-band models [(1, 3), (4, 6), (7, 12), (13, 19)] on ['macro_mom'] (Fri Nov 27 23:01:25 2026) ===
+  [2024-03] 4|decay36                    WAPE 0.2677 bias -0.1132 feats 60 (106s)
+  decay36                            22-09 0.3212 (+0.0003)  23-03 0.2853 (+0.0013)  23-09 0.2742 (-0.0004)  24-03 0.2677 (+0.0019)  mean +0.0008  PASS
+  [2023-09] base+macro_mom               WAPE 0.2738 bias -0.0686 feats 60 (92s)
+  [2022-09] 4|cus_cal                    WAPE 0.3243 bias -0.0852 feats 67 (61s)
+  [2023-03] base+macro_mom               WAPE 0.2866 bias -0.0671 feats 60 (76s)
+  [2023-03] 4|cus_cal                    WAPE 0.2861 bias -0.0685 feats 67 (76s)
+  [2023-09] hband WAPE 0.2760  50/50 with global 0.2735  (132s)
+  [2023-09] 4|cus_cal                    WAPE 0.2748 bias -0.0666 feats 67 (99s)
+  [2023-03] hband WAPE 0.2881  50/50 with global 0.2858  (119s)
+  hband (replacing global l1)    09 0.2760 (-0.0022)  03 0.2881 (-0.0015)  fail
+  [2024-03] 4|cus_cal                    WAPE 0.2661 bias -0.1011 feats 67 (113s)
+  cus_cal                            22-09 0.3243 (-0.0028)  23-03 0.2861 (+0.0005)  23-09 0.2748 (-0.0010)  24-03 0.2661 (+0.0035)  mean +0.0000  fail
+  -> adopt long_lvl: ['long_lvl']  mean WAPE 0.2863
+
+=== blendsel: members ['l1', 'l2', 'huber', 'tweedie', 'l1_deep', 'fair'] -> fit 09 score 03 0.2839 | fit 03 score 09 0.2742 ===
+  single l1_hband   09 0.2760  03 0.2881
+  single l1_r24     09 0.2741  03 0.2842
+  single l1_long    09 0.2752  03 0.2843
+  single deep_r24   09 0.2745  03 0.2857
+  single tw_long    09 0.2803  03 0.2870
+  + l1_hband   ->03 0.2834 (+0.0004)  ->09 0.2738 (+0.0004)  fail
+  + l1_r24     ->03 0.2838 (+0.0000)  ->09 0.2737 (+0.0005)  fail
+  + l1_long    ->03 0.2830 (+0.0009)  ->09 0.2743 (-0.0001)  fail
+  + deep_r24   ->03 0.2836 (+0.0003)  ->09 0.2741 (+0.0001)  fail
+  + tw_long    ->03 0.2835 (+0.0004)  ->09 0.2741 (+0.0001)  fail
+  => members ['l1', 'l2', 'huber', 'tweedie', 'l1_deep', 'fair']; weights on both origins {"l1": 0.392, "l2": 0.0, "huber": 0.0, "tweedie": 0.351, "l1_deep": 0.163, "fair": 0.087} (in-sample 0.2781)
+  [2022-09] 4|long_lvl+ev_core           WAPE 0.3180 bias -0.0991 feats 64 (43s)
+  [2023-03] 4|long_lvl+ev_core           WAPE 0.2849 bias -0.0712 feats 64 (57s)
+  [2023-09] 4|long_lvl+ev_core           WAPE 0.2757 bias -0.0468 feats 64 (71s)
+  [2024-03] 4|long_lvl+ev_core           WAPE 0.2659 bias -0.1074 feats 64 (84s)
+  long_lvl+ev_core                   22-09 0.3180 (+0.0008)  23-03 0.2849 (-0.0006)  23-09 0.2757 (-0.0005)  24-03 0.2659 (+0.0009)  mean +0.0001  fail
+  [2022-09] 4|long_lvl+ev_mom            WAPE 0.3183 bias -0.1002 feats 63 (43s)
+  [2023-03] 4|long_lvl+ev_mom            WAPE 0.2846 bias -0.0753 feats 63 (53s)
+  [2023-09] 4|long_lvl+ev_mom            WAPE 0.2786 bias -0.0564 feats 63 (69s)
+  [2024-03] 4|long_lvl+ev_mom            WAPE 0.2655 bias -0.1037 feats 63 (78s)
+  long_lvl+ev_mom                    22-09 0.3183 (+0.0005)  23-03 0.2846 (-0.0003)  23-09 0.2786 (-0.0034)  24-03 0.2655 (+0.0012)  mean -0.0005  fail
+  [2022-09] 4|long_lvl+decay24           WAPE 0.3143 bias -0.0869 feats 62 (43s)
+  [2023-03] 4|long_lvl+decay24           WAPE 0.2845 bias -0.0683 feats 62 (56s)
+  [2023-09] 4|long_lvl+decay24           WAPE 0.2756 bias -0.0675 feats 62 (68s)
+  [2024-03] 4|long_lvl+decay24           WAPE 0.2676 bias -0.1162 feats 62 (80s)
+  long_lvl+decay24                   22-09 0.3143 (+0.0045)  23-03 0.2845 (-0.0002)  23-09 0.2756 (-0.0004)  24-03 0.2676 (-0.0009)  mean +0.0008  fail
+  [2022-09] 4|long_lvl+decay36           WAPE 0.3162 bias -0.0880 feats 62 (43s)
+  [2023-03] 4|long_lvl+decay36           WAPE 0.2844 bias -0.0656 feats 62 (56s)
+  [2023-09] 4|long_lvl+decay36           WAPE 0.2757 bias -0.0645 feats 62 (68s)
+  [2024-03] 4|long_lvl+decay36           WAPE 0.2672 bias -0.1167 feats 62 (79s)
+  long_lvl+decay36                   22-09 0.3162 (+0.0025)  23-03 0.2844 (-0.0000)  23-09 0.2757 (-0.0006)  24-03 0.2672 (-0.0004)  mean +0.0004  fail
+  [2022-09] 4|long_lvl+cus_cal           WAPE 0.3196 bias -0.0940 feats 69 (45s)
+
+=== lab4: l1 hyper-parameters one at a time on ['macro_mom', 'long_lvl'] (Fri Nov 27 23:26:27 2026) ===
+  [2023-03] 4|long_lvl+cus_cal           WAPE 0.2865 bias -0.0708 feats 69 (70s)
+  [2022-09] 4|macro_mom+long_lvl         WAPE 0.3188 bias -0.0899 feats 62 (63s)
+  [2023-09] 4|long_lvl+cus_cal           WAPE 0.2755 bias -0.0460 feats 69 (93s)
+  [2023-03] 4|macro_mom+long_lvl         WAPE 0.2843 bias -0.0736 feats 62 (74s)
+  [2024-03] 4|long_lvl+cus_cal           WAPE 0.2636 bias -0.0979 feats 69 (108s)
+  long_lvl+cus_cal                   22-09 0.3196 (-0.0008)  23-03 0.2865 (-0.0022)  23-09 0.2755 (-0.0003)  24-03 0.2636 (+0.0032)  mean -0.0000  fail
+  => 4-origin forward result: ['long_lvl']  groups ['macro_mom', 'long_lvl']  params {}
+  [2023-09] 4|macro_mom+long_lvl         WAPE 0.2752 bias -0.0532 feats 62 (93s)
+  [2024-03] 4|macro_mom+long_lvl         WAPE 0.2667 bias -0.1142 feats 62 (108s)
+  l1 tuned params now: {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.4, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001, 'learning_rate': 0.03}
+  [2022-09] 4|macro_mom+long_lvl|leaves63 WAPE 0.3178 bias -0.0960 feats 62 (51s)
+  [2023-03] 4|macro_mom+long_lvl|leaves63 WAPE 0.2860 bias -0.0756 feats 62 (73s)
+  [2023-09] 4|macro_mom+long_lvl|leaves63 WAPE 0.2761 bias -0.0580 feats 62 (83s)
+  [2024-03] 4|macro_mom+long_lvl|leaves63 WAPE 0.2675 bias -0.1210 feats 62 (98s)
+  leaves63                           22-09 0.3178 (+0.0009)  23-03 0.2860 (-0.0016)  23-09 0.2761 (-0.0009)  24-03 0.2675 (-0.0008)  mean -0.0006  fail
+  [2022-09] 4|macro_mom+long_lvl|leaves255 WAPE 0.3177 bias -0.0788 feats 62 (75s)
+  [2023-03] 4|macro_mom+long_lvl|leaves255 WAPE 0.2869 bias -0.0709 feats 62 (82s)
+  [2023-09] 4|macro_mom+long_lvl|leaves255 WAPE 0.2756 bias -0.0452 feats 62 (112s)
+  [2024-03] 4|macro_mom+long_lvl|leaves255 WAPE 0.2668 bias -0.1155 feats 62 (154s)
+  leaves255                          22-09 0.3177 (+0.0011)  23-03 0.2869 (-0.0025)  23-09 0.2756 (-0.0004)  24-03 0.2668 (-0.0001)  mean -0.0005  fail
+  [2022-09] 4|macro_mom+long_lvl|minleaf50 WAPE 0.3175 bias -0.0824 feats 62 (74s)
+  [2023-03] 4|macro_mom+long_lvl|minleaf50 WAPE 0.2859 bias -0.0740 feats 62 (96s)
+  [2023-09] 4|macro_mom+long_lvl|minleaf50 WAPE 0.2753 bias -0.0561 feats 62 (111s)
+  [2024-03] 4|macro_mom+long_lvl|minleaf50 WAPE 0.2669 bias -0.1163 feats 62 (122s)
+  minleaf50                          22-09 0.3175 (+0.0012)  23-03 0.2859 (-0.0015)  23-09 0.2753 (-0.0001)  24-03 0.2669 (-0.0002)  mean -0.0002  fail
+  [2022-09] 4|macro_mom+long_lvl|minleaf200 WAPE 0.3180 bias -0.0886 feats 62 (66s)
+  [2023-03] 4|macro_mom+long_lvl|minleaf200 WAPE 0.2832 bias -0.0727 feats 62 (88s)
+  [2023-09] 4|macro_mom+long_lvl|minleaf200 WAPE 0.2755 bias -0.0474 feats 62 (109s)
+  [2024-03] 4|macro_mom+long_lvl|minleaf200 WAPE 0.2666 bias -0.1158 feats 62 (120s)
+  minleaf200                         22-09 0.3180 (+0.0008)  23-03 0.2832 (+0.0011)  23-09 0.2755 (-0.0003)  24-03 0.2666 (+0.0001)  mean +0.0004  fail
+  [2022-09] 4|macro_mom+long_lvl|ff0.3   WAPE 0.3160 bias -0.0855 feats 62 (70s)
+  [2023-03] 4|macro_mom+long_lvl|ff0.3   WAPE 0.2857 bias -0.0630 feats 62 (88s)
+  [2023-09] 4|macro_mom+long_lvl|ff0.3   WAPE 0.2747 bias -0.0380 feats 62 (98s)
+  [2024-03] 4|macro_mom+long_lvl|ff0.3   WAPE 0.2653 bias -0.1041 feats 62 (119s)
+  ff0.3                              22-09 0.3160 (+0.0028)  23-03 0.2857 (-0.0013)  23-09 0.2747 (+0.0005)  24-03 0.2653 (+0.0014)  mean +0.0008  PASS
+  [2022-09] 4|macro_mom+long_lvl|ff0.6   WAPE 0.3150 bias -0.1002 feats 62 (82s)
+  [2023-03] 4|macro_mom+long_lvl|ff0.6   WAPE 0.2839 bias -0.0766 feats 62 (97s)
+  [2023-09] 4|macro_mom+long_lvl|ff0.6   WAPE 0.2760 bias -0.0508 feats 62 (112s)
+  [2024-03] 4|macro_mom+long_lvl|ff0.6   WAPE 0.2667 bias -0.1165 feats 62 (134s)
+  ff0.6                              22-09 0.3150 (+0.0038)  23-03 0.2839 (+0.0005)  23-09 0.2760 (-0.0008)  24-03 0.2667 (-0.0000)  mean +0.0009  fail
+  [2022-09] 4|macro_mom+long_lvl|l2_5    WAPE 0.3176 bias -0.0898 feats 62 (78s)
+  [2023-03] 4|macro_mom+long_lvl|l2_5    WAPE 0.2850 bias -0.0741 feats 62 (98s)
+  [2023-09] 4|macro_mom+long_lvl|l2_5    WAPE 0.2757 bias -0.0536 feats 62 (127s)
+  [2024-03] 4|macro_mom+long_lvl|l2_5    WAPE 0.2668 bias -0.1149 feats 62 (133s)
+  l2_5                               22-09 0.3176 (+0.0012)  23-03 0.2850 (-0.0006)  23-09 0.2757 (-0.0005)  24-03 0.2668 (-0.0001)  mean -0.0000  fail
+  [2022-09] 4|macro_mom+long_lvl|l2_60   WAPE 0.3186 bias -0.0912 feats 62 (74s)
+  [2023-03] 4|macro_mom+long_lvl|l2_60   WAPE 0.2841 bias -0.0744 feats 62 (91s)
+  [2023-09] 4|macro_mom+long_lvl|l2_60   WAPE 0.2757 bias -0.0541 feats 62 (99s)
+  [2024-03] 4|macro_mom+long_lvl|l2_60   WAPE 0.2671 bias -0.1154 feats 62 (126s)
+  l2_60                              22-09 0.3186 (+0.0002)  23-03 0.2841 (+0.0003)  23-09 0.2757 (-0.0005)  24-03 0.2671 (-0.0003)  mean -0.0001  fail
+  [2022-09] 4|macro_mom+long_lvl|bag0.6  WAPE 0.3178 bias -0.0908 feats 62 (53s)
+  [2023-03] 4|macro_mom+long_lvl|bag0.6  WAPE 0.2852 bias -0.0770 feats 62 (67s)
+  [2023-09] 4|macro_mom+long_lvl|bag0.6  WAPE 0.2761 bias -0.0511 feats 62 (77s)
+  [2024-03] 4|macro_mom+long_lvl|bag0.6  WAPE 0.2669 bias -0.1154 feats 62 (126s)
+  bag0.6                             22-09 0.3178 (+0.0010)  23-03 0.2852 (-0.0009)  23-09 0.2761 (-0.0009)  24-03 0.2669 (-0.0002)  mean -0.0002  fail
+  [2022-09] 4|macro_mom+long_lvl|bag0.95 WAPE 0.3179 bias -0.0819 feats 62 (97s)
+  [2023-03] 4|macro_mom+long_lvl|bag0.95 WAPE 0.2854 bias -0.0768 feats 62 (123s)
+  [2023-09] 4|macro_mom+long_lvl|bag0.95 WAPE 0.2756 bias -0.0506 feats 62 (156s)
+  [2024-03] 4|macro_mom+long_lvl|bag0.95 WAPE 0.2671 bias -0.1156 feats 62 (165s)
+  bag0.95                            22-09 0.3179 (+0.0008)  23-03 0.2854 (-0.0011)  23-09 0.2756 (-0.0004)  24-03 0.2671 (-0.0004)  mean -0.0003  fail
+  [2022-09] 4|macro_mom+long_lvl|pathsmooth5 WAPE 0.3182 bias -0.0871 feats 62 (74s)
+  [2023-03] 4|macro_mom+long_lvl|pathsmooth5 WAPE 0.2839 bias -0.0738 feats 62 (94s)
+  [2023-09] 4|macro_mom+long_lvl|pathsmooth5 WAPE 0.2752 bias -0.0508 feats 62 (119s)
+  [2024-03] 4|macro_mom+long_lvl|pathsmooth5 WAPE 0.2663 bias -0.1161 feats 62 (113s)
+  pathsmooth5                        22-09 0.3182 (+0.0005)  23-03 0.2839 (+0.0005)  23-09 0.2752 (+0.0000)  24-03 0.2663 (+0.0004)  mean +0.0004  fail
+  [2022-09] 4|macro_mom+long_lvl|maxbin127 WAPE 0.3173 bias -0.0850 feats 62 (71s)
+  [2023-03] 4|macro_mom+long_lvl|maxbin127 WAPE 0.2851 bias -0.0691 feats 62 (75s)
+  [2023-09] 4|macro_mom+long_lvl|maxbin127 WAPE 0.2755 bias -0.0472 feats 62 (105s)
+  [2024-03] 4|macro_mom+long_lvl|maxbin127 WAPE 0.2669 bias -0.1169 feats 62 (112s)
+  maxbin127                          22-09 0.3173 (+0.0015)  23-03 0.2851 (-0.0007)  23-09 0.2755 (-0.0003)  24-03 0.2669 (-0.0002)  mean +0.0001  fail
+
+=== lab4: feature_fraction 0.3 on other members, + path smoothing (Sat Nov 28 00:57:09 2026) ===
+  [2022-09] 4|l1|macro_mom+long_lvl      WAPE 0.3188 bias -0.0899 feats 62 (94s)
+  [2023-03] 4|l1|macro_mom+long_lvl      WAPE 0.2843 bias -0.0736 feats 62 (107s)
+  [2023-09] 4|l1|macro_mom+long_lvl      WAPE 0.2752 bias -0.0532 feats 62 (123s)
+  [2024-03] 4|l1|macro_mom+long_lvl      WAPE 0.2667 bias -0.1142 feats 62 (146s)
+  [2022-09] 4|l1|macro_mom+long_lvl|ff0.3+ps5 WAPE 0.3164 bias -0.0778 feats 62 (75s)
+  [2023-03] 4|l1|macro_mom+long_lvl|ff0.3+ps5 WAPE 0.2854 bias -0.0633 feats 62 (94s)
+  [2023-09] 4|l1|macro_mom+long_lvl|ff0.3+ps5 WAPE 0.2752 bias -0.0395 feats 62 (107s)
+
+=== lab4: 4 TUNE origins ('2022-09', '2023-03', '2023-09', '2024-03') on ['macro_mom', 'long_lvl'], rule: mean gain >= 0.0005 and wins >= 3/4 (Sat Nov 28 01:11:35 2026) ===
+  [2024-03] 4|l1|macro_mom+long_lvl|ff0.3+ps5 WAPE 0.2654 bias -0.1044 feats 62 (129s)
+  l1 ff0.3+ps5                       22-09 0.3164 (+0.0023)  23-03 0.2854 (-0.0010)  23-09 0.2752 (+0.0000)  24-03 0.2654 (+0.0013)  mean +0.0006  PASS
+  [2022-09] 4|macro_mom+long_lvl         WAPE 0.3188 bias -0.0899 feats 62 (110s)
+  [2022-09] 4|l1_deep|macro_mom+long_lvl WAPE 0.3178 bias -0.0763 feats 62 (103s)
+  [2023-03] 4|l1_deep|macro_mom+long_lvl WAPE 0.2855 bias -0.0750 feats 62 (96s)
+  [2023-03] 4|macro_mom+long_lvl         WAPE 0.2843 bias -0.0736 feats 62 (113s)
+  [2023-09] 4|l1_deep|macro_mom+long_lvl WAPE 0.2763 bias -0.0479 feats 62 (112s)
+  [2023-09] 4|macro_mom+long_lvl         WAPE 0.2752 bias -0.0532 feats 62 (141s)
+  [2024-03] 4|l1_deep|macro_mom+long_lvl WAPE 0.2665 bias -0.1127 feats 62 (113s)
+  l1_deep base 0.3178  0.2855  0.2763  0.2665
+
+=== lab4: 4 TUNE origins ('2022-09', '2023-03', '2023-09', '2024-03') on ['macro_mom', 'long_lvl'], rule: mean gain >= 0.0005 and wins >= 3/4 (Sat Nov 28 01:18:49 2026) ===
+  [2022-09] 4|l1_deep|macro_mom+long_lvl|ff0.3 WAPE 0.3172 bias -0.0698 feats 62 (83s)
+  [2022-09] 4|macro_mom+long_lvl         WAPE 0.3188 bias -0.0899 feats 62 (89s)
+  [2023-03] 4|l1_deep|macro_mom+long_lvl|ff0.3 WAPE 0.2857 bias -0.0620 feats 62 (85s)
+  [2023-03] 4|macro_mom+long_lvl         WAPE 0.2843 bias -0.0736 feats 62 (102s)
+  [2023-09] 4|l1_deep|macro_mom+long_lvl|ff0.3 WAPE 0.2755 bias -0.0331 feats 62 (96s)
+  [2023-09] 4|macro_mom+long_lvl         WAPE 0.2752 bias -0.0532 feats 62 (150s)
+  [2024-03] 4|l1_deep|macro_mom+long_lvl|ff0.3 WAPE 0.2656 bias -0.1086 feats 62 (128s)
+  l1_deep ff0.3                      22-09 0.3172 (+0.0006)  23-03 0.2857 (-0.0001)  23-09 0.2755 (+0.0008)  24-03 0.2656 (+0.0009)  mean +0.0006  PASS
+  [2022-09] 4|tweedie|macro_mom+long_lvl WAPE 0.3249 bias -0.0674 feats 62 (61s)
+  [2024-03] 4|macro_mom+long_lvl         WAPE 0.2667 bias -0.1142 feats 62 (189s)
+  base 2022-09 0.3188  2023-03 0.2843  2023-09 0.2752  2024-03 0.2667
+  [2023-03] 4|tweedie|macro_mom+long_lvl WAPE 0.2868 bias -0.0222 feats 62 (90s)
+  [2023-09] 4|tweedie|macro_mom+long_lvl WAPE 0.2798 bias -0.0260 feats 62 (78s)
+  [2022-09] 4|macro_mom+long_lvl+struct  WAPE 0.3139 bias -0.0895 feats 68 (112s)
+  [2024-03] 4|tweedie|macro_mom+long_lvl WAPE 0.2641 bias -0.0706 feats 62 (88s)
+  tweedie base 0.3249  0.2868  0.2798  0.2641
+  [2022-09] 4|tweedie|macro_mom+long_lvl|ff0.3 WAPE 0.3229 bias -0.0678 feats 62 (59s)
+  [2023-03] 4|macro_mom+long_lvl+struct  WAPE 0.2781 bias -0.0562 feats 68 (130s)
+  [2023-03] 4|tweedie|macro_mom+long_lvl|ff0.3 WAPE 0.2873 bias -0.0234 feats 62 (69s)
+  [2023-09] 4|tweedie|macro_mom+long_lvl|ff0.3 WAPE 0.2805 bias -0.0134 feats 62 (73s)
+  [2023-09] 4|macro_mom+long_lvl+struct  WAPE 0.2686 bias -0.0476 feats 68 (169s)
+  [2024-03] 4|tweedie|macro_mom+long_lvl|ff0.3 WAPE 0.2640 bias -0.0713 feats 62 (84s)
+  tweedie ff0.3                      22-09 0.3229 (+0.0021)  23-03 0.2873 (-0.0005)  23-09 0.2805 (-0.0007)  24-03 0.2640 (+0.0001)  mean +0.0002  fail
+  [2024-03] 4|macro_mom+long_lvl+struct  WAPE 0.2584 bias -0.0924 feats 68 (172s)
+  +struct                            22-09 0.3139 (+0.0049)  23-03 0.2781 (+0.0063)  23-09 0.2686 (+0.0066)  24-03 0.2584 (+0.0083)  mean +0.0065  PASS
+  [2022-09] 4|macro_mom+long_lvl+struct_core WAPE 0.3150 bias -0.0896 feats 65 (78s)
+  [2023-03] 4|macro_mom+long_lvl+struct_core WAPE 0.2799 bias -0.0466 feats 65 (99s)
+  [2023-09] 4|macro_mom+long_lvl+struct_core WAPE 0.2694 bias -0.0424 feats 65 (128s)
+  [2024-03] 4|macro_mom+long_lvl+struct_core WAPE 0.2604 bias -0.0853 feats 65 (145s)
+  +struct_core                       22-09 0.3150 (+0.0037)  23-03 0.2799 (+0.0044)  23-09 0.2694 (+0.0058)  24-03 0.2604 (+0.0063)  mean +0.0051  PASS
+
+=== lab4: forward selection over ['ev_core', 'ev_mom', 'decay24', 'cus_cal', 'macro_lead'] from ['macro_mom', 'long_lvl', 'struct'] (Sat Nov 28 01:46:47 2026) ===
+  [2022-09] 4|macro_mom+long_lvl+struct  WAPE 0.3126 bias -0.0953 feats 68 (55s)
+  [2023-03] 4|macro_mom+long_lvl+struct  WAPE 0.2778 bias -0.0602 feats 68 (73s)
+  [2023-09] 4|macro_mom+long_lvl+struct  WAPE 0.2698 bias -0.0393 feats 68 (99s)
+  [2024-03] 4|macro_mom+long_lvl+struct  WAPE 0.2577 bias -0.0834 feats 68 (106s)
+  [2022-09] 4|ev_core                    WAPE 0.3100 bias -0.1115 feats 70 (64s)
+  [2023-03] 4|ev_core                    WAPE 0.2772 bias -0.0618 feats 70 (86s)
+  [2023-09] 4|ev_core                    WAPE 0.2680 bias -0.0341 feats 70 (100s)
+  [2024-03] 4|ev_core                    WAPE 0.2565 bias -0.0837 feats 70 (144s)
+  ev_core                            22-09 0.3100 (+0.0025)  23-03 0.2772 (+0.0007)  23-09 0.2680 (+0.0018)  24-03 0.2565 (+0.0012)  mean +0.0015  PASS
+  [2022-09] 4|ev_mom                     WAPE 0.3117 bias -0.0971 feats 69 (82s)
+  [2023-03] 4|ev_mom                     WAPE 0.2786 bias -0.0588 feats 69 (105s)
+  [2023-09] 4|ev_mom                     WAPE 0.2680 bias -0.0372 feats 69 (130s)
+  [2024-03] 4|ev_mom                     WAPE 0.2567 bias -0.0768 feats 69 (127s)
+  ev_mom                             22-09 0.3117 (+0.0009)  23-03 0.2786 (-0.0008)  23-09 0.2680 (+0.0018)  24-03 0.2567 (+0.0010)  mean +0.0007  PASS
+  [2022-09] 4|decay24                    WAPE 0.3106 bias -0.1087 feats 68 (64s)
+  [2023-03] 4|decay24                    WAPE 0.2768 bias -0.0587 feats 68 (78s)
+  [2023-09] 4|decay24                    WAPE 0.2704 bias -0.0404 feats 68 (107s)
+  [2024-03] 4|decay24                    WAPE 0.2589 bias -0.0949 feats 68 (115s)
+  decay24                            22-09 0.3106 (+0.0020)  23-03 0.2768 (+0.0011)  23-09 0.2704 (-0.0007)  24-03 0.2589 (-0.0013)  mean +0.0003  fail
+  [2022-09] 4|cus_cal                    WAPE 0.3118 bias -0.1001 feats 75 (63s)
+  [2023-03] 4|cus_cal                    WAPE 0.2796 bias -0.0566 feats 75 (87s)
+  [2023-09] 4|cus_cal                    WAPE 0.2697 bias -0.0372 feats 75 (100s)
+  [2024-03] 4|cus_cal                    WAPE 0.2562 bias -0.0728 feats 75 (114s)
+  cus_cal                            22-09 0.3118 (+0.0008)  23-03 0.2796 (-0.0017)  23-09 0.2697 (+0.0001)  24-03 0.2562 (+0.0014)  mean +0.0002  fail
+  [2022-09] 4|macro_lead                 WAPE 0.3091 bias -0.1394 feats 82 (80s)
+  [2023-03] 4|macro_lead                 WAPE 0.2775 bias -0.0727 feats 82 (97s)
+  [2023-09] 4|macro_lead                 WAPE 0.2640 bias -0.0468 feats 82 (109s)
+  [2024-03] 4|macro_lead                 WAPE 0.2554 bias -0.0613 feats 82 (140s)
+  macro_lead                         22-09 0.3091 (+0.0035)  23-03 0.2775 (+0.0003)  23-09 0.2640 (+0.0058)  24-03 0.2554 (+0.0023)  mean +0.0030  PASS
+  -> adopt macro_lead: ['macro_lead']  mean WAPE 0.2765
+  [2022-09] 4|macro_lead+ev_core         WAPE 0.3069 bias -0.1330 feats 84 (75s)
+  [2023-03] 4|macro_lead+ev_core         WAPE 0.2771 bias -0.0838 feats 84 (93s)
+  [2023-09] 4|macro_lead+ev_core         WAPE 0.2641 bias -0.0429 feats 84 (111s)
+  [2024-03] 4|macro_lead+ev_core         WAPE 0.2556 bias -0.0612 feats 84 (122s)
+  macro_lead+ev_core                 22-09 0.3069 (+0.0022)  23-03 0.2771 (+0.0004)  23-09 0.2641 (-0.0001)  24-03 0.2556 (-0.0002)  mean +0.0006  fail
+  [2022-09] 4|macro_lead+ev_mom          WAPE 0.3071 bias -0.1379 feats 83 (66s)
+  [2023-03] 4|macro_lead+ev_mom          WAPE 0.2768 bias -0.0714 feats 83 (102s)
+  [2023-09] 4|macro_lead+ev_mom          WAPE 0.2651 bias -0.0480 feats 83 (141s)
+  [2024-03] 4|macro_lead+ev_mom          WAPE 0.2569 bias -0.0608 feats 83 (139s)
+  macro_lead+ev_mom                  22-09 0.3071 (+0.0019)  23-03 0.2768 (+0.0007)  23-09 0.2651 (-0.0010)  24-03 0.2569 (-0.0015)  mean +0.0000  fail
+  [2022-09] 4|macro_lead+decay24         WAPE 0.3074 bias -0.1328 feats 82 (73s)
+  [2023-03] 4|macro_lead+decay24         WAPE 0.2768 bias -0.0709 feats 82 (88s)
+  [2023-09] 4|macro_lead+decay24         WAPE 0.2638 bias -0.0449 feats 82 (111s)
+  [2024-03] 4|macro_lead+decay24         WAPE 0.2558 bias -0.0687 feats 82 (127s)
+  macro_lead+decay24                 22-09 0.3074 (+0.0016)  23-03 0.2768 (+0.0007)  23-09 0.2638 (+0.0002)  24-03 0.2558 (-0.0004)  mean +0.0005  PASS
+  [2022-09] 4|macro_lead+cus_cal         WAPE 0.3125 bias -0.1536 feats 89 (65s)
+  [2023-03] 4|macro_lead+cus_cal         WAPE 0.2788 bias -0.0807 feats 89 (87s)
+  [2023-09] 4|macro_lead+cus_cal         WAPE 0.2643 bias -0.0454 feats 89 (128s)
+  [2024-03] 4|macro_lead+cus_cal         WAPE 0.2552 bias -0.0635 feats 89 (150s)
+  macro_lead+cus_cal                 22-09 0.3125 (-0.0035)  23-03 0.2788 (-0.0013)  23-09 0.2643 (-0.0003)  24-03 0.2552 (+0.0001)  mean -0.0012  fail
+  -> adopt decay24: ['macro_lead', 'decay24']  mean WAPE 0.2760
+  [2022-09] 4|macro_lead+decay24+ev_core WAPE 0.3036 bias -0.1175 feats 84 (78s)
+  [2023-03] 4|macro_lead+decay24+ev_core WAPE 0.2757 bias -0.0678 feats 84 (94s)
+  [2023-09] 4|macro_lead+decay24+ev_core WAPE 0.2639 bias -0.0454 feats 84 (116s)
+  [2024-03] 4|macro_lead+decay24+ev_core WAPE 0.2557 bias -0.0698 feats 84 (133s)
+  macro_lead+decay24+ev_core         22-09 0.3036 (+0.0038)  23-03 0.2757 (+0.0011)  23-09 0.2639 (-0.0000)  24-03 0.2557 (+0.0001)  mean +0.0012  PASS
+  [2022-09] 4|macro_lead+decay24+ev_mom  WAPE 0.3059 bias -0.1333 feats 83 (71s)
+  [2023-03] 4|macro_lead+decay24+ev_mom  WAPE 0.2761 bias -0.0660 feats 83 (86s)
+  [2023-09] 4|macro_lead+decay24+ev_mom  WAPE 0.2641 bias -0.0530 feats 83 (107s)
+  [2024-03] 4|macro_lead+decay24+ev_mom  WAPE 0.2569 bias -0.0742 feats 83 (123s)
+  macro_lead+decay24+ev_mom          22-09 0.3059 (+0.0015)  23-03 0.2761 (+0.0007)  23-09 0.2641 (-0.0002)  24-03 0.2569 (-0.0011)  mean +0.0002  fail
+  [2022-09] 4|macro_lead+decay24+cus_cal WAPE 0.3112 bias -0.1428 feats 89 (86s)
+  [2023-03] 4|macro_lead+decay24+cus_cal WAPE 0.2787 bias -0.0770 feats 89 (108s)
+  [2023-09] 4|macro_lead+decay24+cus_cal WAPE 0.2648 bias -0.0472 feats 89 (127s)
+  [2024-03] 4|macro_lead+decay24+cus_cal WAPE 0.2556 bias -0.0689 feats 89 (128s)
+  macro_lead+decay24+cus_cal         22-09 0.3112 (-0.0037)  23-03 0.2787 (-0.0019)  23-09 0.2648 (-0.0010)  24-03 0.2556 (+0.0002)  mean -0.0016  fail
+  -> adopt ev_core: ['macro_lead', 'decay24', 'ev_core']  mean WAPE 0.2747
+  [2022-09] 4|macro_lead+decay24+ev_core+ev_mom WAPE 0.3053 bias -0.1262 feats 85 (75s)
+  [2023-03] 4|macro_lead+decay24+ev_core+ev_mom WAPE 0.2765 bias -0.0771 feats 85 (95s)
+  [2023-09] 4|macro_lead+decay24+ev_core+ev_mom WAPE 0.2644 bias -0.0528 feats 85 (115s)
+  [2024-03] 4|macro_lead+decay24+ev_core+ev_mom WAPE 0.2574 bias -0.0783 feats 85 (100s)
+  macro_lead+decay24+ev_core+ev_mom  22-09 0.3053 (-0.0017)  23-03 0.2765 (-0.0008)  23-09 0.2644 (-0.0005)  24-03 0.2574 (-0.0017)  mean -0.0012  fail
+  [2022-09] 4|macro_lead+decay24+ev_core+cus_cal WAPE 0.3080 bias -0.1471 feats 91 (46s)
+  [2023-03] 4|macro_lead+decay24+ev_core+cus_cal WAPE 0.2750 bias -0.0690 feats 91 (58s)
+  [2023-09] 4|macro_lead+decay24+ev_core+cus_cal WAPE 0.2637 bias -0.0501 feats 91 (68s)
+  [2024-03] 4|macro_lead+decay24+ev_core+cus_cal WAPE 0.2565 bias -0.0788 feats 91 (82s)
+  macro_lead+decay24+ev_core+cus_cal 22-09 0.3080 (-0.0044)  23-03 0.2750 (+0.0008)  23-09 0.2637 (+0.0002)  24-03 0.2565 (-0.0008)  mean -0.0011  fail
+  => 4-origin forward result: ['macro_lead', 'decay24', 'ev_core']  groups ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core']  params {'decay_hl': 24}
+
+=== lab4: residual (structural-ratio) members on ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core'] (Sat Nov 28 03:47:38 2026) ===
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.3040 bias -0.1168 feats 84 (32s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2759 bias -0.0682 feats 84 (44s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2642 bias -0.0462 feats 84 (56s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2559 bias -0.0704 feats 84 (66s)
+
+=== lab4: residual (structural-ratio) members on ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core'] (Sat Nov 28 03:51:39 2026) ===
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.3040 bias -0.1168 feats 84 (30s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2759 bias -0.0682 feats 84 (41s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2642 bias -0.0462 feats 84 (47s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1 WAPE 0.2559 bias -0.0704 feats 84 (57s)
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1_sr WAPE 0.3078 bias -0.1336 feats 84 (66s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1_sr WAPE 0.2743 bias -0.0596 feats 84 (97s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1_sr WAPE 0.2810 bias +0.0182 feats 84 (117s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|l1_sr WAPE 0.2567 bias -0.0457 feats 84 (134s)
+  l1_sr vs l1                        22-09 0.3078 (-0.0038)  23-03 0.2743 (+0.0016)  23-09 0.2810 (-0.0168)  24-03 0.2567 (-0.0008)  mean -0.0050  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|deep_sr WAPE 0.3073 bias -0.1364 feats 84 (64s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|deep_sr WAPE 0.2764 bias -0.0477 feats 84 (72s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|deep_sr WAPE 0.2802 bias +0.0148 feats 84 (78s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|deep_sr WAPE 0.2589 bias -0.0442 feats 84 (80s)
+  deep_sr vs l1                      22-09 0.3073 (-0.0033)  23-03 0.2764 (-0.0005)  23-09 0.2802 (-0.0160)  24-03 0.2589 (-0.0030)  mean -0.0057  fail
+
+=== lab4: l1 hyper-parameters one at a time on ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core'] {'decay_hl': 24} (Sat Nov 28 04:11:52 2026) ===
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24} WAPE 0.3036 bias -0.1175 feats 84 (81s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24} WAPE 0.2757 bias -0.0678 feats 84 (105s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24} WAPE 0.2639 bias -0.0454 feats 84 (127s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24} WAPE 0.2557 bias -0.0698 feats 84 (148s)
+  l1 tuned params now: {'num_leaves': 127, 'min_data_in_leaf': 100, 'feature_fraction': 0.3, 'bagging_fraction': 0.8, 'lambda_l2': 20.0, 'min_sum_hessian_in_leaf': 0.001, 'path_smooth': 5.0, 'learning_rate': 0.03}
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.2 WAPE 0.3036 bias -0.1221 feats 84 (64s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.2 WAPE 0.2772 bias -0.0843 feats 84 (81s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.2 WAPE 0.2659 bias -0.0364 feats 84 (92s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.2 WAPE 0.2577 bias -0.0735 feats 84 (110s)
+  ff0.2                              22-09 0.3036 (+0.0000)  23-03 0.2772 (-0.0015)  23-09 0.2659 (-0.0020)  24-03 0.2577 (-0.0020)  mean -0.0014  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|pathsmooth20 WAPE 0.3044 bias -0.1194 feats 84 (69s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|pathsmooth20 WAPE 0.2748 bias -0.0633 feats 84 (74s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|pathsmooth20 WAPE 0.2638 bias -0.0423 feats 84 (97s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|pathsmooth20 WAPE 0.2555 bias -0.0694 feats 84 (109s)
+  pathsmooth20                       22-09 0.3044 (-0.0008)  23-03 0.2748 (+0.0009)  23-09 0.2638 (+0.0000)  24-03 0.2555 (+0.0002)  mean +0.0001  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf400 WAPE 0.3030 bias -0.1113 feats 84 (62s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf400 WAPE 0.2754 bias -0.0611 feats 84 (69s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf400 WAPE 0.2642 bias -0.0405 feats 84 (90s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf400 WAPE 0.2558 bias -0.0697 feats 84 (137s)
+  minleaf400                         22-09 0.3030 (+0.0006)  23-03 0.2754 (+0.0003)  23-09 0.2642 (-0.0004)  24-03 0.2558 (-0.0001)  mean +0.0001  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|l2_100 WAPE 0.3044 bias -0.1170 feats 84 (83s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|l2_100 WAPE 0.2754 bias -0.0658 feats 84 (105s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|l2_100 WAPE 0.2644 bias -0.0453 feats 84 (126s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|l2_100 WAPE 0.2558 bias -0.0744 feats 84 (142s)
+  l2_100                             22-09 0.3044 (-0.0008)  23-03 0.2754 (+0.0003)  23-09 0.2644 (-0.0005)  24-03 0.2558 (-0.0002)  mean -0.0003  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|leaves255 WAPE 0.3021 bias -0.1097 feats 84 (88s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|leaves255 WAPE 0.2755 bias -0.0750 feats 84 (101s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|leaves255 WAPE 0.2634 bias -0.0478 feats 84 (127s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|leaves255 WAPE 0.2564 bias -0.0718 feats 84 (131s)
+  leaves255                          22-09 0.3021 (+0.0016)  23-03 0.2755 (+0.0002)  23-09 0.2634 (+0.0005)  24-03 0.2564 (-0.0007)  mean +0.0004  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf200 WAPE 0.3046 bias -0.1178 feats 84 (57s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf200 WAPE 0.2755 bias -0.0706 feats 84 (71s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf200 WAPE 0.2637 bias -0.0451 feats 84 (99s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|minleaf200 WAPE 0.2560 bias -0.0721 feats 84 (105s)
+  minleaf200                         22-09 0.3046 (-0.0010)  23-03 0.2755 (+0.0002)  23-09 0.2637 (+0.0002)  24-03 0.2560 (-0.0003)  mean -0.0002  fail
+  [2022-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.6 WAPE 0.3065 bias -0.1361 feats 84 (67s)
+  [2023-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.6 WAPE 0.2762 bias -0.0562 feats 84 (89s)
+  [2023-09] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.6 WAPE 0.2646 bias -0.0398 feats 84 (105s)
+  [2024-03] 4|macro_mom+long_lvl+struct+macro_lead+ev_core|{'decay_hl': 24}|ff0.6 WAPE 0.2563 bias -0.0650 feats 84 (161s)
+  ff0.6                              22-09 0.3065 (-0.0028)  23-03 0.2762 (-0.0004)  23-09 0.2646 (-0.0007)  24-03 0.2563 (-0.0006)  mean -0.0012  fail
+
+=== lab4: structural variants judged in LightGBM on ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core'] (Sat Nov 28 05:12:15 2026) ===
+  [2022-09] 4|sv|base                    WAPE 0.3036 bias -0.1175 feats 84 (70s)
+  [2023-03] 4|sv|base                    WAPE 0.2757 bias -0.0678 feats 84 (87s)
+  [2023-09] 4|sv|base                    WAPE 0.2639 bias -0.0454 feats 84 (111s)
+  [2024-03] 4|sv|base                    WAPE 0.2557 bias -0.0698 feats 84 (128s)
+  base 0.3036  0.2757  0.2639  0.2557
+  [2022-09] 4|sv|level24                 WAPE 0.3052 bias -0.1134 feats 84 (54s)
+  [2023-03] 4|sv|level24                 WAPE 0.2770 bias -0.0752 feats 84 (58s)
+  [2023-09] 4|sv|level24                 WAPE 0.2640 bias -0.0531 feats 84 (68s)
+  [2024-03] 4|sv|level24                 WAPE 0.2564 bias -0.0759 feats 84 (81s)
+  level24                            22-09 0.3052 (-0.0016)  23-03 0.2770 (-0.0013)  23-09 0.2640 (-0.0001)  24-03 0.2564 (-0.0007)  mean -0.0009  fail
+  [2022-09] 4|sv|sku_terms1              WAPE 0.3036 bias -0.1175 feats 84 (44s)
+  [2023-03] 4|sv|sku_terms1              WAPE 0.2765 bias -0.0733 feats 84 (58s)
+  [2023-09] 4|sv|sku_terms1              WAPE 0.2645 bias -0.0409 feats 84 (69s)
+  [2024-03] 4|sv|sku_terms1              WAPE 0.2563 bias -0.0704 feats 84 (81s)
+  sku_terms1                         22-09 0.3036 (+0.0000)  23-03 0.2765 (-0.0008)  23-09 0.2645 (-0.0006)  24-03 0.2563 (-0.0006)  mean -0.0005  fail
+  [2022-09] 4|sv|no_oneoff_cap           WAPE 0.3069 bias -0.1186 feats 84 (45s)
+  [2023-03] 4|sv|no_oneoff_cap           WAPE 0.2765 bias -0.0703 feats 84 (58s)
+  [2023-09] 4|sv|no_oneoff_cap           WAPE 0.2649 bias -0.0488 feats 84 (70s)
+  [2024-03] 4|sv|no_oneoff_cap           WAPE 0.2563 bias -0.0746 feats 84 (82s)
+  no_oneoff_cap                      22-09 0.3069 (-0.0033)  23-03 0.2765 (-0.0008)  23-09 0.2649 (-0.0010)  24-03 0.2563 (-0.0006)  mean -0.0014  fail
+  [2022-09] 4|sv|fam_macro               WAPE 0.3036 bias -0.1175 feats 84 (44s)
+  [2023-03] 4|sv|fam_macro               WAPE 0.2768 bias -0.0755 feats 84 (58s)
+  [2023-09] 4|sv|fam_macro               WAPE 0.2638 bias -0.0469 feats 84 (70s)
+  [2024-03] 4|sv|fam_macro               WAPE 0.2560 bias -0.0701 feats 84 (81s)
+  fam_macro                          22-09 0.3036 (+0.0000)  23-03 0.2768 (-0.0010)  23-09 0.2638 (+0.0001)  24-03 0.2560 (-0.0003)  mean -0.0003  fail
+
+=== lab4: recency on other members, groups ['macro_mom', 'long_lvl', 'struct', 'macro_lead', 'ev_core'] (Sat Nov 28 05:42:10 2026) ===
+  [2022-09] 4|l1_deep|v5                 WAPE 0.3076 bias -0.1382 feats 84 (36s)
+  [2023-03] 4|l1_deep|v5                 WAPE 0.2769 bias -0.0850 feats 84 (40s)
+  [2023-09] 4|l1_deep|v5                 WAPE 0.2652 bias -0.0462 feats 84 (44s)
+  [2024-03] 4|l1_deep|v5                 WAPE 0.2557 bias -0.0662 feats 84 (49s)
+  [2022-09] 4|l1_deep|v5|decay24         WAPE 0.3053 bias -0.1272 feats 84 (38s)
+  [2023-03] 4|l1_deep|v5|decay24         WAPE 0.2753 bias -0.0714 feats 84 (45s)
+  [2023-09] 4|l1_deep|v5|decay24         WAPE 0.2643 bias -0.0466 feats 84 (49s)
+  [2024-03] 4|l1_deep|v5|decay24         WAPE 0.2566 bias -0.0725 feats 84 (54s)
+  l1_deep decay24                    22-09 0.3053 (+0.0023)  23-03 0.2753 (+0.0016)  23-09 0.2643 (+0.0008)  24-03 0.2566 (-0.0009)  mean +0.0010  PASS
+  [2022-09] 4|tweedie|v5                 WAPE 0.3183 bias -0.1492 feats 84 (27s)
+  [2023-03] 4|tweedie|v5                 WAPE 0.2816 bias -0.0698 feats 84 (32s)
+  [2023-09] 4|tweedie|v5                 WAPE 0.2705 bias -0.0258 feats 84 (36s)
+  [2024-03] 4|tweedie|v5                 WAPE 0.2598 bias -0.0300 feats 84 (41s)
+  [2022-09] 4|tweedie|v5|decay24         WAPE 0.3080 bias -0.1004 feats 84 (27s)
+  [2023-03] 4|tweedie|v5|decay24         WAPE 0.2804 bias -0.0572 feats 84 (32s)
+  [2023-09] 4|tweedie|v5|decay24         WAPE 0.2701 bias -0.0270 feats 84 (37s)
+  [2024-03] 4|tweedie|v5|decay24         WAPE 0.2596 bias -0.0339 feats 84 (42s)
+  tweedie decay24                    22-09 0.3080 (+0.0103)  23-03 0.2804 (+0.0012)  23-09 0.2701 (+0.0003)  24-03 0.2596 (+0.0002)  mean +0.0030  PASS
+  [2022-09] 4|fair|v5                    WAPE 0.3071 bias -0.1296 feats 84 (8s)
+  [2023-03] 4|fair|v5                    WAPE 0.2772 bias -0.0532 feats 84 (10s)
+  [2023-09] 4|fair|v5                    WAPE 0.2704 bias +0.0062 feats 84 (11s)
+  [2024-03] 4|fair|v5                    WAPE 0.2572 bias -0.0531 feats 84 (12s)
+  [2022-09] 4|fair|v5|decay24            WAPE 0.3055 bias -0.1169 feats 84 (8s)
+  [2023-03] 4|fair|v5|decay24            WAPE 0.2753 bias -0.0435 feats 84 (9s)
+  [2023-09] 4|fair|v5|decay24            WAPE 0.2693 bias +0.0020 feats 84 (11s)
+  [2024-03] 4|fair|v5|decay24            WAPE 0.2566 bias -0.0602 feats 84 (12s)
+  fair decay24                       22-09 0.3055 (+0.0016)  23-03 0.2753 (+0.0018)  23-09 0.2693 (+0.0011)  24-03 0.2566 (+0.0007)  mean +0.0013  PASS

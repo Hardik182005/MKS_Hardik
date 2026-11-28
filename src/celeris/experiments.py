@@ -165,16 +165,18 @@ def stage_rounds(P, drop, best, var):
         y, w = _prep(X, feats, kind)
         mp = member_params(best, name, var)
         w = decay_weights(X, w, mp.pop("decay_hl", None))   # same weighting as tune2 / holdout / forecast
-        ds = lgb.Dataset(X[feats], y, weight=w, categorical_feature=[c for c in CAT_COLS if c in feats],
+        from .models import member_feats
+        fm = member_feats(name, feats)
+        ds = lgb.Dataset(X[fm], y, weight=w, categorical_feature=[c for c in CAT_COLS if c in fm],
                          free_raw_data=False)
-        grid = [400, 700, 1000, 1400, 1900, 2500]
+        grid = [int(g) for g in os.environ.get("CELERIS_ROUND_GRID", "400,700,1000,1400,1900,2500").split(",")]
         t = time.time()
         acc = {g: 0.0 for g in grid}
         for sd in var["seeds"]:
             p = {**BASE, **params, **mp, "seed": int(sd)}
             m = lgb.train(p, ds, num_boost_round=grid[-1])
             for g in grid:
-                pr = m.predict(V[feats], num_iteration=g, num_threads=8)
+                pr = m.predict(V[fm], num_iteration=g, num_threads=8)
                 acc[g] = acc[g] + np.clip(pr if kind == "raw" else pr * V["s"].values, 0, None) / len(var["seeds"])
         sc = {g: wape(V["d"], acc[g]) for g in grid}
         g = min(sc, key=sc.get)

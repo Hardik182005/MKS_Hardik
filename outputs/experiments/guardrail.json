@@ -4,7 +4,8 @@
   "n_short": 0,
   "a_short": 1.0,
   "b_dorm": 1.0,
-  "a_ood": 1.0
+  "a_ood": 1.0,
+  "bias_k": 1.0
  },
  "ranges": {
   "m1": [
@@ -28,11 +29,12 @@
    6.700625000000096
   ]
  },
- "tune_wape_raw": 0.28263958615690066,
- "tune_wape_guarded": 0.28263958615690066,
+ "tune_wape_raw": 0.2687925729430364,
+ "tune_wape_guarded": 0.2687925729430364,
  "tune_origins": 2,
- "holdout_19m_raw": 0.31103609156781337,
- "holdout_19m_guarded": 0.31103609156781337,
- "holdout_12m_raw": 0.27525600241600223,
- "holdout_12m_guarded": 0.27525600241600223
+ "bias_k_fitted": 1.052251560311176,
+ "holdout_19m_raw": 0.260243294577164,
+ "holdout_19m_guarded": 0.260243294577164,
+ "holdout_12m_raw": 0.2569209639334604,
+ "holdout_12m_guarded": 0.2569209639334604
 }

@@ -410,3 +410,293 @@
   baseline seasonal_naive: 0.3580
   baseline ma12: 0.5000
 ##### done in 0.91 h
+
+##### experiments start Fri Nov 27 19:49:15 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 3 seed(s)) ===
+  l1       400:0.2739 700:0.2737 1000:0.2738 -> 700 (453s)
+  l2       400:0.2817 700:0.2814 1000:0.2814 -> 1000 (103s)
+  huber    400:0.2782 700:0.2777 1000:0.2774 -> 1000 (104s)
+  tweedie  400:0.2818 700:0.2790 1000:0.2780 -> 1000 (112s)
+  l1_deep  400:0.2735 700:0.2737 1000:0.2739 -> 400 (627s)
+  fair     400:0.2762 700:0.2765 1000:0.2767 -> 400 (96s)
+  blend on TUNE: WAPE 0.2730 weights {"l1": 0.542, "l2": 0.0, "huber": 0.0, "tweedie": 0.145, "l1_deep": 0.296, "fair": 0.025}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2850 (227s)
+  l2       WAPE 0.2895 (90s)
+  huber    WAPE 0.2859 (77s)
+  tweedie  WAPE 0.2859 (78s)
+  l1_deep  WAPE 0.2858 (129s)
+  fair     WAPE 0.2851 (42s)
+  TUNE-1 weights    WAPE 2023-09 0.2730 | 2023-03 0.2839 | both 0.2785
+  2-origin weights  WAPE 2023-09 0.2734 | 2023-03 0.2828 | both 0.2781
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.392, "l2": 0.0, "huber": 0.0, "tweedie": 0.351, "l1_deep": 0.163, "fair": 0.087}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2839 | fit 03->score 09: 0.2742 | mean 0.2790
+  equal      fit 09->score 03: 0.2838 | fit 03->score 09: 0.2746 | mean 0.2792
+  per_h      fit 09->score 03: 0.2867 | fit 03->score 09: 0.2796 | mean 0.2831
+  shrink0.25 fit 09->score 03: 0.2838 | fit 03->score 09: 0.2741 | mean 0.2789
+  shrink0.5  fit 09->score 03: 0.2838 | fit 03->score 09: 0.2742 | mean 0.2790
+  shrink0.75 fit 09->score 03: 0.2840 | fit 03->score 09: 0.2742 | mean 0.2791
+  -> blend scheme: fitted  (TUNE both origins 0.2781)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2963 bias +0.0252 (452s)
+  l2       WAPE 0.3138 bias +0.0763 (129s)
+  huber    WAPE 0.3065 bias +0.0603 (107s)
+  tweedie  WAPE 0.3073 bias +0.0344 (98s)
+  l1_deep  WAPE 0.2950 bias +0.0328 (191s)
+  fair     WAPE 0.3036 bias +0.0505 (39s)
+  BLEND    WAPE 0.2972 bias +0.0248
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2659 bias -0.0404 (352s)
+  l2       WAPE 0.2689 bias -0.0064 (99s)
+  huber    WAPE 0.2676 bias -0.0134 (95s)
+  tweedie  WAPE 0.2662 bias -0.0139 (107s)
+  l1_deep  WAPE 0.2657 bias -0.0331 (210s)
+  fair     WAPE 0.2671 bias -0.0274 (45s)
+  BLEND    WAPE 0.2648 bias -0.0354
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 1.14 h
+
+##### experiments start Fri Nov 27 23:30:28 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 3 seed(s)) ===
+  l1       400:0.2745 700:0.2744 1000:0.2744 1400:0.2746 -> 700 (629s)
+  l2       400:0.2819 700:0.2816 1000:0.2816 1400:0.2817 -> 1000 (134s)
+  huber    400:0.2791 700:0.2784 1000:0.2784 1400:0.2784 -> 1400 (127s)
+  tweedie  400:0.2828 700:0.2804 1000:0.2793 1400:0.2789 -> 1400 (143s)
+  l1_deep  400:0.2740 700:0.2742 1000:0.2743 1400:0.2744 -> 400 (919s)
+  fair     400:0.2777 700:0.2778 1000:0.2780 1400:0.2782 -> 400 (149s)
+  blend on TUNE: WAPE 0.2738 weights {"l1": 0.118, "l2": 0.046, "huber": 0.0, "tweedie": 0.216, "l1_deep": 0.568, "fair": 0.04}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2835 (249s)
+  l2       WAPE 0.2878 (89s)
+  huber    WAPE 0.2841 (122s)
+  tweedie  WAPE 0.2854 (128s)
+  l1_deep  WAPE 0.2842 (200s)
+  fair     WAPE 0.2845 (41s)
+  TUNE-1 weights    WAPE 2023-09 0.2738 | 2023-03 0.2824 | both 0.2781
+  2-origin weights  WAPE 2023-09 0.2741 | 2023-03 0.2817 | both 0.2779
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.446, "l2": 0.0, "huber": 0.057, "tweedie": 0.323, "l1_deep": 0.167, "fair": 0.0}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2824 | fit 03->score 09: 0.2746 | mean 0.2785
+  equal      fit 09->score 03: 0.2825 | fit 03->score 09: 0.2756 | mean 0.2790
+  per_h      fit 09->score 03: 0.2845 | fit 03->score 09: 0.2799 | mean 0.2822
+  shrink0.25 fit 09->score 03: 0.2823 | fit 03->score 09: 0.2746 | mean 0.2784
+  shrink0.5  fit 09->score 03: 0.2822 | fit 03->score 09: 0.2747 | mean 0.2784
+  shrink0.75 fit 09->score 03: 0.2822 | fit 03->score 09: 0.2748 | mean 0.2785
+  -> blend scheme: fitted  (TUNE both origins 0.2779)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2935 bias +0.0241 (483s)
+  l2       WAPE 0.3087 bias +0.0651 (140s)
+  huber    WAPE 0.3021 bias +0.0532 (179s)
+  tweedie  WAPE 0.3035 bias +0.0228 (199s)
+  l1_deep  WAPE 0.2923 bias +0.0299 (287s)
+  fair     WAPE 0.2973 bias +0.0380 (63s)
+  BLEND    WAPE 0.2938 bias +0.0191
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2653 bias -0.0434 (556s)
+  l2       WAPE 0.2690 bias -0.0099 (115s)
+  huber    WAPE 0.2687 bias -0.0131 (155s)
+  tweedie  WAPE 0.2652 bias -0.0204 (239s)
+  l1_deep  WAPE 0.2640 bias -0.0406 (332s)
+  fair     WAPE 0.2670 bias -0.0246 (71s)
+  BLEND    WAPE 0.2638 bias -0.0406
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 1.61 h
+
+##### experiments start Sat Nov 28 01:45:55 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 3 seed(s)) ===
+  l1       400:0.2682 700:0.2683 1000:0.2688 1400:0.2693 -> 400 (643s)
+  l2       400:0.2808 700:0.2819 1000:0.2830 1400:0.2839 -> 400 (143s)
+  huber    400:0.2755 700:0.2769 1000:0.2778 1400:0.2786 -> 400 (141s)
+  tweedie  400:0.2765 700:0.2761 1000:0.2761 1400:0.2763 -> 1000 (151s)
+  l1_deep  400:0.2676 700:0.2680 1000:0.2683 1400:0.2687 -> 400 (873s)
+  fair     400:0.2737 700:0.2753 1000:0.2761 1400:0.2772 -> 400 (138s)
+  blend on TUNE: WAPE 0.2677 weights {"l1": 0.402, "l2": 0.0, "huber": 0.0, "tweedie": 0.0, "l1_deep": 0.44, "fair": 0.142}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2778 (115s)
+  l2       WAPE 0.2857 (42s)
+  huber    WAPE 0.2817 (40s)
+  tweedie  WAPE 0.2828 (93s)
+  l1_deep  WAPE 0.2777 (194s)
+  fair     WAPE 0.2796 (36s)
+  TUNE-1 weights    WAPE 2023-09 0.2677 | 2023-03 0.2776 | both 0.2727
+  2-origin weights  WAPE 2023-09 0.2679 | 2023-03 0.2771 | both 0.2725
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.136, "l2": 0.0, "huber": 0.0, "tweedie": 0.279, "l1_deep": 0.571, "fair": 0.0}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2776 | fit 03->score 09: 0.2684 | mean 0.2730
+  equal      fit 09->score 03: 0.2784 | fit 03->score 09: 0.2715 | mean 0.2750
+  per_h      fit 09->score 03: 0.2804 | fit 03->score 09: 0.2736 | mean 0.2770
+  shrink0.25 fit 09->score 03: 0.2773 | fit 03->score 09: 0.2688 | mean 0.2731
+  shrink0.5  fit 09->score 03: 0.2772 | fit 03->score 09: 0.2692 | mean 0.2732
+  shrink0.75 fit 09->score 03: 0.2774 | fit 03->score 09: 0.2697 | mean 0.2736
+  -> blend scheme: fitted  (TUNE both origins 0.2725)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2810 bias +0.0220 (227s)
+  l2       WAPE 0.3006 bias +0.0593 (62s)
+  huber    WAPE 0.2922 bias +0.0524 (64s)
+  tweedie  WAPE 0.2940 bias +0.0260 (149s)
+  l1_deep  WAPE 0.2822 bias +0.0285 (287s)
+  fair     WAPE 0.2922 bias +0.0468 (56s)
+  BLEND    WAPE 0.2812 bias +0.0130
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2590 bias -0.0393 (266s)
+  l2       WAPE 0.2623 bias +0.0016 (73s)
+  huber    WAPE 0.2609 bias -0.0060 (66s)
+  tweedie  WAPE 0.2604 bias -0.0080 (171s)
+  l1_deep  WAPE 0.2590 bias -0.0386 (316s)
+  fair     WAPE 0.2600 bias -0.0171 (61s)
+  BLEND    WAPE 0.2583 bias -0.0432
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 1.24 h
+
+##### experiments start Sat Nov 28 03:25:12 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 3 seed(s)) ===
+  l1       400:0.2635 700:0.2632 1000:0.2633 1400:0.2634 -> 700 (456s)
+  l2       400:0.2748 700:0.2742 1000:0.2739 1400:0.2740 -> 1000 (110s)
+  huber    400:0.2693 700:0.2691 1000:0.2690 1400:0.2692 -> 1000 (103s)
+  tweedie  400:0.2736 700:0.2708 1000:0.2699 1400:0.2692 -> 1400 (115s)
+  l1_deep  400:0.2644 700:0.2644 1000:0.2646 1400:0.2649 -> 400 (633s)
+  fair     400:0.2683 700:0.2685 1000:0.2686 1400:0.2690 -> 400 (141s)
+  blend on TUNE: WAPE 0.2633 weights {"l1": 0.542, "l2": 0.057, "huber": 0.0, "tweedie": 0.185, "l1_deep": 0.063, "fair": 0.142}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2750 (242s)
+  l2       WAPE 0.2784 (94s)
+  huber    WAPE 0.2768 (93s)
+  tweedie  WAPE 0.2806 (133s)
+  l1_deep  WAPE 0.2760 (204s)
+  fair     WAPE 0.2758 (44s)
+  TUNE-1 weights    WAPE 2023-09 0.2633 | 2023-03 0.2753 | both 0.2694
+  2-origin weights  WAPE 2023-09 0.2634 | 2023-03 0.2745 | both 0.2690
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.455, "l2": 0.043, "huber": 0.0, "tweedie": 0.095, "l1_deep": 0.408, "fair": 0.01}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2753 | fit 03->score 09: 0.2647 | mean 0.2700
+  equal      fit 09->score 03: 0.2750 | fit 03->score 09: 0.2652 | mean 0.2701
+  per_h      fit 09->score 03: 0.2762 | fit 03->score 09: 0.2660 | mean 0.2711
+  shrink0.25 fit 09->score 03: 0.2752 | fit 03->score 09: 0.2651 | mean 0.2701
+  shrink0.5  fit 09->score 03: 0.2752 | fit 03->score 09: 0.2655 | mean 0.2704
+  shrink0.75 fit 09->score 03: 0.2752 | fit 03->score 09: 0.2661 | mean 0.2706
+  -> blend scheme: fitted  (TUNE both origins 0.2690)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2613 bias -0.0686 (349s)
+  l2       WAPE 0.2656 bias -0.0530 (142s)
+  huber    WAPE 0.2642 bias -0.0675 (143s)
+  tweedie  WAPE 0.2645 bias -0.0877 (205s)
+  l1_deep  WAPE 0.2621 bias -0.0809 (293s)
+  fair     WAPE 0.2642 bias -0.0767 (61s)
+  BLEND    WAPE 0.2602 bias -0.0647
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2567 bias -0.0348 (548s)
+  l2       WAPE 0.2615 bias +0.0046 (166s)
+  huber    WAPE 0.2589 bias -0.0098 (157s)
+  tweedie  WAPE 0.2607 bias -0.0055 (234s)
+  l1_deep  WAPE 0.2569 bias -0.0345 (323s)
+  fair     WAPE 0.2575 bias -0.0187 (68s)
+  BLEND    WAPE 0.2569 bias -0.0195
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 1.42 h
+
+##### experiments start Sat Nov 28 06:12:06 2026  stages=3b4
+
+=== Stage 3: rounds at lr 0.03 (TUNE 2023-09, stride 2, 3 seed(s)) ===
+  l1       400:0.2635 700:0.2632 1000:0.2633 1400:0.2634 -> 700 (406s)
+  l2       400:0.2748 700:0.2742 1000:0.2739 1400:0.2740 -> 1000 (93s)
+  huber    400:0.2693 700:0.2691 1000:0.2690 1400:0.2692 -> 1000 (96s)
+  tweedie  400:0.2720 700:0.2699 1000:0.2691 1400:0.2686 -> 1400 (105s)
+  l1_deep  400:0.2638 700:0.2639 1000:0.2641 1400:0.2643 -> 400 (577s)
+  fair     400:0.2673 700:0.2675 1000:0.2679 1400:0.2682 -> 400 (99s)
+  blend on TUNE: WAPE 0.2631 weights {"l1": 0.391, "l2": 0.044, "huber": 0.0, "tweedie": 0.197, "l1_deep": 0.313, "fair": 0.049}
+  baseline seasonal_naive: 0.3795
+  baseline ma12: 0.5021
+
+=== Stage 3b: second TUNE origin 2023-03 (frozen params and rounds) ===
+  l1       WAPE 0.2750 (164s)
+  l2       WAPE 0.2784 (67s)
+  huber    WAPE 0.2768 (64s)
+  tweedie  WAPE 0.2796 (95s)
+  l1_deep  WAPE 0.2752 (134s)
+  fair     WAPE 0.2746 (29s)
+  TUNE-1 weights    WAPE 2023-09 0.2631 | 2023-03 0.2747 | both 0.2690
+  2-origin weights  WAPE 2023-09 0.2631 | 2023-03 0.2744 | both 0.2688
+  baseline seasonal_naive at 2023-03: 0.3871
+  baseline ma12 at 2023-03: 0.5080
+  -> blend weights (2 origins) {"l1": 0.608, "l2": 0.0, "huber": 0.003, "tweedie": 0.163, "l1_deep": 0.198, "fair": 0.035}
+
+=== Stage 3c: blend scheme by cross-origin validation (TUNE 2023-09 <-> 2023-03) ===
+  fitted     fit 09->score 03: 0.2747 | fit 03->score 09: 0.2644 | mean 0.2695
+  equal      fit 09->score 03: 0.2745 | fit 03->score 09: 0.2650 | mean 0.2698
+  per_h      fit 09->score 03: 0.2758 | fit 03->score 09: 0.2656 | mean 0.2707
+  shrink0.25 fit 09->score 03: 0.2746 | fit 03->score 09: 0.2646 | mean 0.2696
+  shrink0.5  fit 09->score 03: 0.2745 | fit 03->score 09: 0.2649 | mean 0.2697
+  shrink0.75 fit 09->score 03: 0.2745 | fit 03->score 09: 0.2653 | mean 0.2699
+  -> blend scheme: fitted  (TUNE both origins 0.2688)
+
+=== Holdout 19m: origin 2025-03 (frozen config) ===
+  l1       WAPE 0.2613 bias -0.0686 (323s)
+  l2       WAPE 0.2656 bias -0.0530 (113s)
+  huber    WAPE 0.2642 bias -0.0675 (105s)
+  tweedie  WAPE 0.2632 bias -0.0757 (158s)
+  l1_deep  WAPE 0.2619 bias -0.0675 (206s)
+  fair     WAPE 0.2631 bias -0.0655 (47s)
+  BLEND    WAPE 0.2602 bias -0.0633
+  baseline seasonal_naive: 0.3674
+  baseline ma12: 0.5063
+
+=== Holdout 12m: origin 2025-10 (frozen config) ===
+  l1       WAPE 0.2567 bias -0.0348 (383s)
+  l2       WAPE 0.2615 bias +0.0046 (126s)
+  huber    WAPE 0.2589 bias -0.0098 (117s)
+  tweedie  WAPE 0.2622 bias +0.0033 (175s)
+  l1_deep  WAPE 0.2574 bias -0.0319 (227s)
+  fair     WAPE 0.2578 bias -0.0077 (52s)
+  BLEND    WAPE 0.2569 bias -0.0207
+  baseline seasonal_naive: 0.3580
+  baseline ma12: 0.5000
+##### done in 1.11 h

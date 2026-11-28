@@ -36,7 +36,16 @@ def panel():
     return Panel()
 
 
-def _scrambled(P, T, seed=0):
+# The organiser's macro forecast path (macro_indicators.csv runs to 2028-05) is a declared look-ahead
+# input, like planned events: these columns may read macro values after T, and nothing else.
+MACRO_PATH = {*[f"mp_{m}_{k}" for m in ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel")
+                for k in ("d", "yoy")], "ev_path_d", "ev_path_rel",
+              "st_pred", "st_flat", "st_mac", "st_ev",
+              *[f"ml_{m}{L}_{k}" for m, L in (("ism", 1), ("ism", 2), ("new", 3), ("new", 4), ("auto", 3), ("auto", 4),
+                                              ("industrial", 2)) for k in ("d", "yoy")]}
+
+
+def _scrambled(P, T, seed=0, keep_macro=False):
     """Copy of P where everything after T is noise and no not-yet-known event exists."""
     from celeris.features import MONTHS, NM
     rng = np.random.default_rng(seed)
@@ -48,7 +57,9 @@ def _scrambled(P, T, seed=0):
     Q.G = Q.G.copy()
     Q.G[:, T + 1:] = rng.uniform(0, 1e6, Q.G[:, T + 1:].shape)
     Q.mac = Q.mac.copy()
-    Q.mac[T + 1:] = rng.uniform(-50, 150, Q.mac[T + 1:].shape)
+    noise = rng.uniform(-50, 150, Q.mac[T + 1:].shape)
+    if not keep_macro:
+        Q.mac[T + 1:] = noise
     ev = Q.ev_table
     known = ev[ev["known_from"] <= MONTHS[T]]
     fake = []
@@ -82,16 +93,17 @@ def _diff(a, b, cols):
     return out
 
 
-def _leaks(P, T, with_target):
+def _leaks(P, T, with_target, keep_macro=False):
     from celeris.features import build
     from celeris.models import train_origins
-    Q = _scrambled(P, T)
+    Q = _scrambled(P, T, keep_macro=keep_macro)
     if with_target:   # training frame of an origin-T model: last 6 training origins, targets <= T
         origins = train_origins(T, "2020-01", 1)[-6:]
         a, b = build(P, origins, cutoff=T), build(Q, origins, cutoff=T)
     else:             # scoring frame at T
         a, b = build(P, [T], cutoff=None, with_target=False), build(Q, [T], cutoff=None, with_target=False)
-    return _diff(a, b, list(a.columns))
+    out = _diff(a, b, list(a.columns))
+    return out if keep_macro else [c for c in out if c not in MACRO_PATH]
 
 
 @pytest.mark.parametrize("origin", ORIGINS)
@@ -99,6 +111,9 @@ def test_features_ignore_the_future(panel, origin):
     from celeris.features import MIDX
     leaks = _leaks(panel, MIDX[origin], with_target=False)
     assert not leaks, f"features at {origin} use data after the origin: {leaks}"
+    # with the macro path left intact, even the macro-path columns must not move
+    leaks = _leaks(panel, MIDX[origin], with_target=False, keep_macro=True)
+    assert not leaks, f"features at {origin} use non-macro data after the origin: {leaks}"
 
 
 @pytest.mark.parametrize("origin", ["2022-11", "2023-09", "2025-03"])
@@ -106,6 +121,20 @@ def test_training_rows_ignore_the_future(panel, origin):
     from celeris.features import MIDX
     leaks = _leaks(panel, MIDX[origin], with_target=True)
     assert not leaks, f"training rows for an origin-{origin} model use data after it: {leaks}"
+    leaks = _leaks(panel, MIDX[origin], with_target=True, keep_macro=True)
+    assert not leaks, f"training rows for an origin-{origin} model use non-macro data after it: {leaks}"
+
+
+def test_macro_path_reads_only_macro(panel):
+    """The declared macro-path columns DO move when the macro path after T moves (test has power),
+    and they are the only columns that do."""
+    from celeris.features import MIDX
+    T = MIDX["2023-09"]
+    from celeris.features import build
+    Q = _scrambled(panel, T)
+    a, b = build(panel, [T], cutoff=None, with_target=False), build(Q, [T], cutoff=None, with_target=False)
+    moved = set(_diff(a, b, list(a.columns)))
+    assert MACRO_PATH <= moved, f"macro-path columns did not react to the macro path: {MACRO_PATH - moved}"
 
 
 def test_canary_feature_is_caught(panel, monkeypatch):

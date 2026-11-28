@@ -105,7 +105,7 @@ def launch_curves(d, sku):
     M = np.full((len(ramps), L), np.nan)
     for i, x in enumerate(ramps):
         M[i, :len(x)] = x
-    ramp = pd.Series(np.nanmedian(M, axis=0)).rolling(3, center=True, min_periods=1).mean().values
+    ramp = pd.Series(np.nanmedian(M, axis=0)).rolling(3, center=True, min_periods=1).mean().to_numpy(copy=True)
     ramp[:2] = np.nanmedian(M[:, :2], axis=0)  # keep the slow start unsmoothed
     return ramp, float(np.median(runs))
 

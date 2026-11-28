@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(not (EXP / "tune2_preds.parquet").exists(), reas
 
 def test_shipped_blend_weights_come_from_tune_rows_only():
     from celeris.models import MEMBERS, blend_weights, selection_rows
-    rw = json.load(open(EXP / "rounds_weights.json"))
+    rw = json.loads((EXP / "rounds_weights.json").read_text())
     if rw.get("blend_scheme", "global") != "global":
         pytest.skip("per-horizon scheme: weights_h checked by the runtime guard")
     t1, t2 = (selection_rows(pd.read_parquet(EXP / f)) for f in ("tune_preds.parquet", "tune2_preds.parquet"))

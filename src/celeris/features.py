@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import re
 
+import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -185,7 +187,9 @@ def history_block(P: Panel, T: int, rows: np.ndarray):
     for w in (1, 3, 6, 24):
         f[f"m{w}"] = _nanmean(Y[:, -w:]) / s
     with np.errstate(all="ignore"):
-        f["std12"] = np.nanstd(l12, axis=1) / s
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)   # <2 observed months -> NaN by design
+            f["std12"] = np.nanstd(l12, axis=1) / s
         nzv = np.where(nz[:, -12:], l12, np.nan)
         f["nzmean12"] = _nanmean(nzv) / s
         f["zero12"] = np.nansum((l12 == 0), axis=1) / np.maximum(np.sum(obs[:, -12:], axis=1), 1)
@@ -215,7 +219,205 @@ def history_block(P: Panel, T: int, rows: np.ndarray):
         f["grp_tr3"] = G[:, -3:].sum(1) / G[:, -15:-12].sum(1)
     for k in ("grp_tr12", "grp_tr3"):
         f[k] = np.where(np.isfinite(f[k]), f[k], np.nan)
+    f.update(candidate_history(P, T, rows, Y, s))
     return f, s, last_nz
+
+
+# ------------------------------------------------------------------ candidate features
+# Built for every row but only fed to a model once adopted in outputs/experiments/features.json
+# (see feature_list). Each group was tested by celeris.lab on the two TUNE origins. All of them
+# read months <= T only, straight from P.Y / P.mac, so tests/test_leakage.py's scramble covers them.
+CANDIDATES = {
+    "lags": [f"lag{k}" for k in range(2, 13)],
+    "ewm": ["ewm5", "ewm2"],
+    "qstats": ["med12", "max12", "yoy3"],
+    "fam_agg": ["fam_yoy3", "fam_yoy12", "fam_mom3"],
+    "sku_agg": ["sku_yoy3", "sku_yoy12", "sku_mom3"],
+    "cus_agg": ["cus_yoy3", "cus_yoy12", "cus_mom3"],
+    "macro_mom": [f"mx_{m}_{k}" for m in ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel")
+                  for k in ("yoy", "d3")],
+    "seas_more": ["seas2", "seas_nb", "sku_seas", "fam_seas"],
+    "phase_more": [f"ph{g}_{k}" for g in (2, 3, 4, 6) for k in ("va", "vmed")],
+    # intermittent-demand decomposition (Croston / SBA / TSB / ADIDA) as inputs for LightGBM:
+    # order probability, size when an order comes, interval between orders, aggregated rates
+    # the organiser's macro path to the TARGET month (macro_indicators.csv runs to 2028-05 as a forecast):
+    # level change from the origin and year-on-year change at the target month. Look-ahead input
+    # (declared door "macro_path"); in a backtest the path is the realised one, i.e. a perfect path.
+    "macro_path": [f"mp_{m}_{k}" for m in ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel")
+                   for k in ("d", "yoy")],
+    # customer ordering calendar: share of a customer x region's series that ordered in the months at the
+    # same cycle position as the target month (cycles of 1, 2, 3, 4, 6 and 12 months), months <= T only
+    "cus_cal": [f"cc{g}" for g in (1, 2, 3, 4, 6, 12)] + ["cc_best"],
+    # EV shift: the known EV-index path signed by powertrain (EV +1, ICE -1, Universal 0), so EV-only and
+    # ICE-only series follow the index (which plateaus from late 2024) instead of extrapolating momentum;
+    # plus 36 / 48-month levels. ev_path_* read the target month (door "macro_path").
+    "ev_shift": ["ev_path_d", "ev_path_rel", "ev_mom12", "m36", "m48"],
+    "ev_core": ["ev_path_d", "ev_path_rel"],          # the EV fix alone, without the long levels
+    "ev_mom": ["ev_mom12"],
+    "long_lvl": ["m36", "m48"],
+    # leading indicators read at (target month - lead): PMI leads by 1-2 months, new vehicle orders and auto
+    # production by 3-4, industrial utilisation by 2. Before T it is history, after T the organiser's path.
+    "macro_lead": [f"ml_{m}{L}_{k}" for m, L in (("ism", 1), ("ism", 2), ("new", 3), ("new", 4), ("auto", 3), ("auto", 4), ("industrial", 2)) for k in ("d", "yoy")],
+    # structural factors as of T (celeris.structural): latent level x season x family macro multiplier x EV
+    # class factor, placed on the ordering cycle. Reads the macro path at the target month (door "macro_path").
+    "struct": ["st_pred", "st_flat", "st_mac", "st_ev", "st_seas", "st_acc"],
+    "struct_core": ["st_pred", "st_mac", "st_ev"],
+    "intermittent": ["sba", "tsb", "tsb_prob", "cro_size", "cro_int", "adida3", "adida6"],
+}
+CANDIDATE_COLS = {c for g in CANDIDATES.values() for c in g}   # groups may share columns
+MX_NAMES = ("ism", "auto", "vehicle", "new", "industrial", "ev", "raw", "fuel")
+assert len(MX_NAMES) == len(MACRO_COLS)
+
+
+def _ratio(a, b):
+    with np.errstate(all="ignore"):
+        r = a / b
+    return np.where(np.isfinite(r), r, np.nan)
+
+
+def _agg(P, T, key):
+    """Sum of P.Y over series sharing `key`, months 0..T (NaN = 0). Returns (A, inverse index)."""
+    u, inv = np.unique(key, return_inverse=True)
+    A = np.zeros((len(u), T + 1))
+    np.add.at(A, inv, np.nan_to_num(P.Y[:, : T + 1], nan=0.0))
+    return A, inv
+
+
+def candidate_history(P: Panel, T: int, rows: np.ndarray, Y, s) -> dict:
+    n = len(rows)
+    nan = np.full(n, np.nan)
+    f = {}
+    for k in range(2, 13):
+        f[f"lag{k}"] = Y[:, -k] / s if Y.shape[1] >= k else nan
+    for a in (0.5, 0.2):
+        e = np.full(n, np.nan)
+        for t in range(max(0, Y.shape[1] - 36), Y.shape[1]):
+            v = Y[:, t]
+            e = np.where(np.isnan(v), e, np.where(np.isnan(e), v, a * v + (1 - a) * e))
+        f[f"ewm{int(a * 10)}"] = e / s
+    l12 = Y[:, -12:]
+    with np.errstate(all="ignore"):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            f["med12"] = np.nanmedian(l12, axis=1) / s
+            f["max12"] = np.nanmax(l12, axis=1) / s
+    f["yoy3"] = _ratio(_nanmean(Y[:, -3:]), _nanmean(Y[:, -15:-12])) if T >= 14 else nan
+    keys = {"fam": P.fam, "sku": P.static["sku_code"].values,
+            "cus": np.nan_to_num(P.C[:, T], nan=-1) * 10 + P.reg}   # customer x region at the origin
+    for name, key in keys.items():
+        A, inv = _agg(P, T, key)
+        A = A[inv[rows]]
+        f[f"{name}_yoy3"] = _ratio(A[:, -3:].sum(1), A[:, -15:-12].sum(1)) if T >= 14 else nan
+        f[f"{name}_yoy12"] = _ratio(A[:, -12:].sum(1), A[:, -24:-12].sum(1)) if T >= 23 else nan
+        f[f"{name}_mom3"] = _ratio(4 * A[:, -3:].sum(1), A[:, -12:].sum(1)) if T >= 11 else nan
+    f.update(_intermittent(Y, s, n))
+    sign = np.select([P.static["power"].values[rows] == 1, P.static["power"].values[rows] == 0], [1.0, -1.0], 0.0)
+    ev = MACRO_COLS.index("EV_Adoption_Index")
+    f["ev_mom12"] = sign * ((P.mac[T, ev] / P.mac[T - 12, ev] - 1) if T >= 12 else np.nan)
+    f["m36"] = _nanmean(Y[:, -36:]) / s
+    f["m48"] = _nanmean(Y[:, -48:]) / s
+    M = P.mac
+    for j, m in enumerate(MX_NAMES):   # same order as MACRO_COLS
+        f[f"mx_{m}_yoy"] = np.full(n, M[T, j] - M[T - 12, j] if T >= 12 else np.nan)
+        f[f"mx_{m}_d3"] = np.full(n, M[T, j] - M[T - 3, j] if T >= 3 else np.nan)
+    return f
+
+
+def _intermittent(Y, s, n, alpha=0.1, beta=0.1):
+    """Croston / SBA / TSB state after the last month of Y (months <= T only), scaled by s."""
+    z, p, pr = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
+    q = np.zeros(n)
+    for t in range(Y.shape[1]):
+        y = Y[:, t]
+        live = ~np.isnan(y)
+        q[live] += 1
+        nz = live & (y > 0)
+        first = nz & np.isnan(z)
+        upd = nz & ~first
+        z[first], p[first] = y[first], q[first]
+        z[upd] += alpha * (y[upd] - z[upd])
+        p[upd] += alpha * (q[upd] - p[upd])
+        q[nz] = 0
+        pr[live & np.isnan(pr)] = 0.0
+        pr[live] += beta * (nz[live].astype(float) - pr[live])
+    f = {"sba": (1 - alpha / 2) * z / np.maximum(p, 1) / s, "tsb": pr * z / s, "tsb_prob": pr,
+         "cro_size": z / s, "cro_int": p}
+    # ADIDA: mean demand rate over non-overlapping 3- and 6-month buckets of the last 24 months
+    for k in (3, 6):
+        W = Y[:, -(24 // k) * k:] if Y.shape[1] >= 24 else Y[:, -(Y.shape[1] // k) * k:]
+        if W.shape[1] < k:
+            f[f"adida{k}"] = np.full(n, np.nan)
+            continue
+        B = np.nansum(W.reshape(n, -1, k), axis=2) / k       # bucket demand rates, oldest first
+        e = B[:, 0].copy()
+        for j in range(1, B.shape[1]):                        # simple exponential smoothing, alpha 0.3
+            e = 0.3 * B[:, j] + 0.7 * e
+        f[f"adida{k}"] = e / s
+    return f
+
+
+def candidate_target(P: Panel, T: int, h: int, rows: np.ndarray, Y, s) -> dict:
+    """Target-month candidates; every month index read is <= T."""
+    tau = T + h
+    n = len(rows)
+    k1 = int(np.ceil(h / 12)) * 12
+    f = {}
+    j2 = tau - k1 - 12
+    f["seas2"] = Y[:, j2] / s if j2 >= 0 else np.full(n, np.nan)
+    nb = [tau - k1 + d for d in (-1, 0, 1) if 0 <= tau - k1 + d <= T]
+    f["seas_nb"] = _nanmean(Y[:, nb]) / s
+    # same ordering-cycle phase over more cycles (ph{g}_v uses only the 2 latest): mean and median
+    # of every same-phase month in the last 24 months
+    for g in (2, 3, 4, 6):
+        d0 = tau - g * int(np.ceil(h / g))
+        idx = [d0 - g * j for j in range(24 // g) if d0 - g * j >= 0]
+        vals = Y[:, idx]
+        f[f"ph{g}_va"] = _nanmean(vals) / s
+        with np.errstate(all="ignore"):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                f[f"ph{g}_vmed"] = np.nanmedian(vals, axis=1) / s
+    # customer calendar: R[c, t] = share of the customer-region's live series with an order in month t
+    key = np.nan_to_num(P.C[:, T], nan=-1) * 10 + P.reg
+    u, inv = np.unique(key, return_inverse=True)
+    Yh = P.Y[:, : T + 1]
+    live = ~np.isnan(Yh)
+    num, den = np.zeros((len(u), T + 1)), np.zeros((len(u), T + 1))
+    np.add.at(num, inv, (np.nan_to_num(Yh, nan=0) > 0).astype(float))
+    np.add.at(den, inv, live.astype(float))
+    with np.errstate(all="ignore"):
+        R = (num / den)[inv[rows]]
+    best, bestv = np.full(n, np.nan), np.full(n, -1.0)
+    for g in (1, 2, 3, 4, 6, 12):
+        d0 = tau - g * int(np.ceil(h / g))
+        idx = [d0 - g * j for j in range(max(12 // g, 2)) if d0 - g * j >= 0][:4]
+        v = _nanmean(R[:, idx]) if idx else np.full(n, np.nan)
+        f[f"cc{g}"] = v
+    # calendar strength: how far the best cycle's off-phase months sit below its on-phase months
+    f["cc_best"] = np.nanmax(np.vstack([f[f"cc{g}"] for g in (2, 3, 4, 6)]), axis=0) - f["cc1"]
+    from .structural import struct_block
+    f.update(struct_block(P, T, h, rows, s))
+    M = P.mac
+    ev = MACRO_COLS.index("EV_Adoption_Index")
+    sign = np.select([P.static["power"].values[rows] == 1, P.static["power"].values[rows] == 0], [1.0, -1.0], 0.0)
+    f["ev_path_d"] = sign * (M[tau, ev] - M[T, ev])
+    f["ev_path_rel"] = sign * (M[tau, ev] / M[T, ev] - 1)
+    for m, L in (("ism", 1), ("ism", 2), ("new", 3), ("new", 4), ("auto", 3), ("auto", 4), ("industrial", 2)):
+        j, t = MX_NAMES.index(m), tau - L
+        f[f"ml_{m}{L}_d"] = np.full(n, M[t, j] - M[T, j])
+        f[f"ml_{m}{L}_yoy"] = np.full(n, M[t, j] - M[t - 12, j] if t >= 12 else np.nan)
+    for j, m in enumerate(MX_NAMES):
+        f[f"mp_{m}_d"] = np.full(n, M[tau, j] - M[T, j])
+        f[f"mp_{m}_yoy"] = np.full(n, M[tau, j] - M[tau - 12, j] if tau >= 12 else np.nan)
+    mon = int(MONTHS[tau][5:])
+    cols = [i for i in range(max(0, T - 35), T + 1) if int(MONTHS[i][5:]) == mon]
+    for name, key in (("sku", P.static["sku_code"].values), ("fam", P.fam)):
+        A, inv = _agg(P, T, key)
+        A = A[inv[rows]]
+        f[f"{name}_seas"] = _ratio(A[:, cols].mean(1), A[:, max(0, T - 35):].mean(1))
+    return f
 
 
 def target_block(P: Panel, T: int, h: int, rows: np.ndarray, hist: dict, s, last_nz):
@@ -273,6 +475,7 @@ def target_block(P: Panel, T: int, h: int, rows: np.ndarray, hist: dict, s, last
         short = c.split("_")[0].lower() + str(j)
         f[f"mac_{short}"] = np.full(len(rows), M[mi, j])
         f[f"mac_{short}_d"] = np.full(len(rows), M[mi, j] - M[T, j])
+    f.update(candidate_target(P, T, h, rows, Y[:, : T + 1], s))
     return f
 
 
@@ -319,5 +522,19 @@ def build(P: Panel, origins, cutoff: int | None, rows_mask=None, horizons=range(
 FEATURES_EXCLUDE = {"row", "T", "tau", "s", "y", "d"}
 
 
-def feature_list(X, drop=()):
-    return [c for c in X.columns if c not in FEATURES_EXCLUDE and c not in drop]
+def adopted_candidates():
+    """Candidate feature groups adopted by celeris.lab (outputs/experiments/features.json)."""
+    import json
+    from .config import OUT
+    f = OUT / "experiments" / "features.json"
+    if not f.exists():
+        return set()
+    return {c for g in json.load(open(f))["adopted"] for c in CANDIDATES[g]}
+
+
+def feature_list(X, drop=(), adopted=None):
+    """Model features: every built column except meta, `drop`, and candidate columns that are not
+    adopted. `adopted` (a set of columns) overrides features.json - celeris.lab uses it for A/B."""
+    use = adopted_candidates() if adopted is None else set(adopted)
+    return [c for c in X.columns if c not in FEATURES_EXCLUDE and c not in drop
+            and (c not in CANDIDATE_COLS or c in use)]

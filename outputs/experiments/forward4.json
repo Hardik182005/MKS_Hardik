@@ -1,0 +1,23 @@
+{
+ "adopted": [
+  "macro_lead",
+  "decay24",
+  "ev_core"
+ ],
+ "groups": [
+  "macro_mom",
+  "long_lvl",
+  "struct",
+  "macro_lead",
+  "ev_core"
+ ],
+ "params": {
+  "decay_hl": 24
+ },
+ "wape": [
+  0.30363502369901374,
+  0.27573684739215343,
+  0.2638840842835722,
+  0.25569498646282407
+ ]
+}

@@ -43,8 +43,53 @@ MEMBERS = {
 }
 QUANTILES = {"p10": 0.1, "p90": 0.9}
 
+# Extra blend members tested in celeris.lab (CANDS) and chosen by cross-origin blend validation
+# (celeris.blendsel -> outputs/experiments/blendsel.json). name -> (base member, extra feature groups,
+# recency half-life in months). Only members listed in blendsel.json are switched on.
+EXTRA = {
+    "l1_r24": ("l1", [], 24), "l1_r12": ("l1", [], 12), "l1_ev": ("l1", ["ev_shift"], None),
+    "l1_long": ("l1", ["long_lvl"], None), "l1_cal": ("l1", ["cus_cal"], None), "tw_r24": ("tweedie", [], 24),
+    "deep_r24": ("l1_deep", [], 24), "huber_r24": ("huber", [], 24), "fair_r24": ("fair", [], 24),
+    "l1_long_r24": ("l1", ["long_lvl"], 24), "l1_ev_r24": ("l1", ["ev_shift"], 24),
+    "tw_ev": ("tweedie", ["ev_shift"], None), "tw_long": ("tweedie", ["long_lvl"], None),
+    "l1_sr": ("l1", [], None), "deep_sr": ("l1_deep", [], None),
+}
+SRATIO = {"l1_sr": (dict(objective="l1"), "sratio", 700), "deep_sr": (dict(objective="l1", num_leaves=255,
+          min_data_in_leaf=100, feature_fraction=0.5, learning_rate=0.02), "sratio", 400)}
+
+
+def _activate_extra():
+    import json
+    from .config import OUT
+    f = OUT / "experiments" / "blendsel.json"
+    if not f.exists():
+        return
+    for name in json.load(open(f))["members"]:
+        if name in EXTRA and name not in MEMBERS:
+            MEMBERS[name] = MEMBERS[EXTRA[name][0]]
+
+
+_activate_extra()
+
+
+def member_feats(name, feats):
+    """Feature list of one member: the shared list plus the member's extra candidate groups."""
+    if name not in EXTRA or not EXTRA[name][1]:
+        return feats
+    from .features import CANDIDATES
+    return [*feats, *[c for g in EXTRA[name][1] for c in CANDIDATES[g] if c not in feats]]
+
+
+def struct_base(X):
+    """Per-row structural latent monthly rate in units (st_flat x s); falls back to s."""
+    b = (X["st_flat"] * X["s"]).values if "st_flat" in X else X["s"].values
+    return np.where(np.isfinite(b) & (b > 0), b, X["s"].values)
+
 
 def _prep(X, feats, kind):
+    if kind == "sratio":       # residual model: target = demand / structural rate, weight = structural rate
+        b = struct_base(X)
+        return X["y"].values / b, b
     if kind == "raw":
         y = X["y"].values
         w = None
@@ -89,6 +134,7 @@ def decay_weights(X, w, hl):
 
 def fit_member(name, X, feats, params_override=None, rounds=None):
     params, kind, n = MEMBERS[name]
+    feats = member_feats(name, feats)
     p = {**BASE, **params, **(params_override or {})}
     y, w = _prep(X, feats, kind)
     w = decay_weights(X, w, p.pop("decay_hl", None))
@@ -124,10 +170,13 @@ def fit_hier_l2(X, feats, params, rounds, lam, keys=("family", "region", "T", "t
 
 
 def member_params(best, name, var):
-    """Frozen params of one member: tuned values, LR 0.03, and the recency half-life if adopted."""
-    p = {**best[name], "learning_rate": 0.03}
+    """Frozen params of one member: tuned values, LR 0.03, and the recency half-life if adopted.
+    Extra members take their base member's tuned params and their own half-life."""
+    p = {**best[EXTRA[name][0] if name in EXTRA else name], "learning_rate": 0.03}
     hl = var.get("decay_hl")
     hl = hl.get(name) if isinstance(hl, dict) else hl   # per-member half-life, e.g. {"l1": 24}
+    if name in EXTRA and EXTRA[name][2]:
+        hl = EXTRA[name][2]
     if hl:
         p["decay_hl"] = hl
     return p
@@ -135,7 +184,9 @@ def member_params(best, name, var):
 
 def predict_member(name, m, X, feats):
     kind = MEMBERS[name][1]
-    p = m.predict(X[feats], num_threads=8)
+    p = m.predict(X[member_feats(name, feats)], num_threads=8)
+    if kind == "sratio":
+        return np.clip(p * struct_base(X), 0, None)
     return np.clip(p if kind == "raw" else p * X["s"].values, 0, None)
 
 
