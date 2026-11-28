@@ -25,24 +25,20 @@ flowchart TB
         OUT[("submission.csv<br/>forecast + registers")] --> APP["Control tower<br/>12 views"] --> PG["GitHub Pages<br/>demo"]
     end
 
-    subgraph SELECT["Model selection · run once"]
-        direction TB
-        EX["Experiments on<br/>tuning periods only"] --> FZ[("Frozen settings")]
-    end
+    FZ[("Frozen settings<br/>from model selection<br/>tuning periods only")]
 
     RAW --> PREP --> ENGINE --> DELIVER
-    SELECT -. "settings" .-> ENGINE
+    FZ -. "settings" .-> ENGINE
 
     classDef data fill:#e8f1fb,stroke:#257de0,color:#0b2e55
     classDef step fill:#ffffff,stroke:#8a8a8a,color:#111111
     classDef guard fill:#fff4dc,stroke:#d99a00,color:#4a3300
     class RAW,OUT,FZ data
-    class CL,DM,DR,FE,MO,BL,BD,APP,PG,EX step
+    class CL,DM,DR,FE,MO,BL,BD,APP,PG step
     class GR guard
     style PREP fill:#fafafa,stroke:#c9c9c9,color:#111111
     style ENGINE fill:#fafafa,stroke:#257de0,color:#111111
     style DELIVER fill:#fafafa,stroke:#c9c9c9,color:#111111
-    style SELECT fill:#f5f5f5,stroke:#8a8a8a,color:#111111,stroke-dasharray:4 3
 ```
 
 | Stage | Code |
