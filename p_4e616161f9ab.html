@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="whatif"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components" selected>Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="PTC-001">PTC-001</option><option value="PTC-002">PTC-002</option><option value="PTC-003">PTC-003</option><option value="PTC-004">PTC-004</option><option value="PTC-005">PTC-005</option><option value="PTC-006">PTC-006</option><option value="PTC-007">PTC-007</option><option value="PTC-008">PTC-008</option><option value="PTC-009">PTC-009</option><option value="PTC-010">PTC-010</option><option value="PTC-011">PTC-011</option><option value="PTC-012">PTC-012</option><option value="PTC-013">PTC-013</option><option value="PTC-014">PTC-014</option><option value="PTC-015">PTC-015</option><option value="PTC-016">PTC-016</option><option value="PTC-017">PTC-017</option><option value="PTC-018">PTC-018</option><option value="PTC-019">PTC-019</option><option value="PTC-020">PTC-020</option><option value="PTC-021">PTC-021</option><option value="PTC-022">PTC-022</option><option value="PTC-023">PTC-023</option><option value="PTC-024">PTC-024</option><option value="PTC-025">PTC-025</option><option value="PTC-026">PTC-026</option><option value="PTC-027">PTC-027</option><option value="PTC-028">PTC-028</option><option value="PTC-029">PTC-029</option><option value="PTC-030">PTC-030</option><option value="PTC-031">PTC-031</option><option value="PTC-032">PTC-032</option><option value="PTC-033">PTC-033</option><option value="PTC-034">PTC-034</option><option value="PTC-035">PTC-035</option><option value="PTC-036">PTC-036</option><option value="PTC-037">PTC-037</option><option value="PTC-038">PTC-038</option><option value="PTC-039">PTC-039</option><option value="PTC-040">PTC-040</option><option value="PTC-041">PTC-041</option><option value="PTC-042">PTC-042</option><option value="PTC-043">PTC-043</option><option value="PTC-044">PTC-044</option><option value="PTC-045">PTC-045</option><option value="PTC-046">PTC-046</option><option value="PTC-047">PTC-047</option><option value="PTC-048">PTC-048</option><option value="PTC-049">PTC-049</option><option value="PTC-050">PTC-050</option><option value="PTC-051">PTC-051</option><option value="PTC-052">PTC-052</option><option value="PTC-053">PTC-053</option><option value="PTC-054">PTC-054</option><option value="PTC-055">PTC-055</option><option value="PTC-056">PTC-056</option><option value="PTC-057">PTC-057</option><option value="PTC-058">PTC-058</option><option value="PTC-059">PTC-059</option><option value="PTC-060">PTC-060</option><option value="PTC-061">PTC-061</option><option value="PTC-062">PTC-062</option><option value="PTC-063">PTC-063</option><option value="PTC-064">PTC-064</option><option value="PTC-065">PTC-065</option><option value="PTC-066">PTC-066</option><option value="PTC-067">PTC-067</option><option value="PTC-068">PTC-068</option><option value="PTC-069">PTC-069</option><option value="PTC-070">PTC-070</option><option value="PTC-071">PTC-071</option><option value="PTC-072">PTC-072</option><option value="PTC-073">PTC-073</option><option value="PTC-074">PTC-074</option><option value="PTC-075">PTC-075</option><option value="PTC-076">PTC-076</option><option value="PTC-077">PTC-077</option><option value="PTC-078">PTC-078</option><option value="PTC-079">PTC-079</option><option value="PTC-080">PTC-080</option><option value="PTC-081">PTC-081</option><option value="PTC-082">PTC-082</option><option value="PTC-083">PTC-083</option><option value="PTC-084">PTC-084</option><option value="PTC-085">PTC-085</option><option value="PTC-086">PTC-086</option><option value="PTC-087">PTC-087</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe">Europe</option><option value="India">India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America">North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor">Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_0bf4abc80889.html">Clear filters</a></form>
+<nav><a href="p_e4fc321698a0.html" class="">Executive overview</a><a href="p_705a06366706.html" class="">Data health</a><a href="p_a1382df941e5.html" class="">Demand explorer</a><a href="p_420dba24c125.html" class="">Anomaly monitor</a><a href="p_bb4ac3d3071e.html" class="">Forecast &amp; accuracy</a><a href="p_66b0413ac483.html" class="">Macro lead/lag</a><a href="p_4e616161f9ab.html" class="on">What-if</a><a href="p_045908d39d45.html" class="">Procurement (P90)</a><a href="p_185c105d4283.html" class="">Lifecycle</a><a href="p_a08697292ba9.html" class="">Stockouts &amp; lost sales</a><a href="p_5d2eb16690fe.html" class="">Early warning</a><a href="p_45a42d720288.html" class="">Download</a></nav>
+<p class="scope">Showing Product family Powertrain Components</p>
+<h2>What-if</h2>
+<section class="kpis"><div class="kpi"><div class="l">Base forecast, 19 months</div><div class="v">352.4k</div><div class="s">P50 units</div></div><div class="kpi"><div class="l">ISM PMI 3 points lower</div><div class="v">327.5k</div><div class="s"><span class="d bad">▼ 7.1%</span> vs base</div></div><div class="kpi"><div class="l">ISM PMI 3 points higher</div><div class="v">378.5k</div><div class="s"><span class="d good">▲ 7.4%</span> vs base</div></div><div class="kpi"><div class="l">Units at stake</div><div class="v">50.9k</div><div class="s">between the two scenarios</div></div></section><figure class="ch"><div class="hd"><h3>Forecast under a shifted ISM Manufacturing PMI path</h3></div><p class="sub">The PMI path moves by ±3 points from Nov 2026. Each family responds with its measured growth per PMI point after its lead time; families with no positive PMI link stay flat.</p><div id="c801" class="plot" style="height:380px" role="img" aria-label="Forecast under a shifted ISM Manufacturing PMI path"></div><script>P("c801",[{"type":"scatter","mode":"lines","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[20748,19250,17643,16559,18584,17532,18294,17538,15785,16050,17868,17088,16720,15876,14492,15378,17564,16857,17694],"line":{"width":0},"showlegend":false,"hoverinfo":"skip"},{"type":"scatter","mode":"lines","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[20748,19250,17643,19727,22147,20876,21750,20860,18767,19087,21252,20299,19861,18836,17219,18246,20868,20013,21017],"line":{"width":0},"fill":"tonexty","fillcolor":"rgba(0,0,0,0.05)","name":"Scenario spread","hoverinfo":"skip"},{"type":"scatter","mode":"lines","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[20748,19250,17643,19727,22147,20876,21750,20860,18767,19087,21252,20299,19861,18836,17219,18246,20868,20013,21017],"name":"PMI +3","line":{"color":"#0aac23","width":2,"dash":"dash"},"hovertemplate":"%{y:,.0f}"},{"type":"scatter","mode":"lines","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[20748,19250,17643,18149,20372,19202,20019,19199,17067,17193,19557,18696,18283,17343,15865,16818,19216,18436,19353],"name":"Base","line":{"color":"#257de0","width":2.6,"dash":null},"hovertemplate":"%{y:,.0f}"},{"type":"scatter","mode":"lines","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[20748,19250,17643,16559,18584,17532,18294,17538,15785,16050,17868,17088,16720,15876,14492,15378,17564,16857,17694],"name":"PMI \u22123","line":{"color":"#dc3c3d","width":2,"dash":"dash"},"hovertemplate":"%{y:,.0f}"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"showgrid":false,"hoverformat":"%b %Y"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"units per month"},"automargin":true,"showline":true,"tickformat":"~s"},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"x unified","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3})</script></figure><div class="row c2"><div><figure class="ch"><div class="hd"><h3>Impact by family</h3></div><div id="c802" class="plot" style="height:130px" role="img" aria-label="Impact by family"></div><script>P("c802",[{"type":"bar","orientation":"h","y":["Powertrain Components"],"x":[-24889],"name":"PMI \u22123","marker":{"color":"#dc3c3d"},"hovertemplate":"%{y}: %{x:+,.0f} units<extra>PMI \u22123</extra>"},{"type":"bar","orientation":"h","y":["Powertrain Components"],"x":[26057],"name":"PMI +3","marker":{"color":"#0aac23"},"hovertemplate":"%{y}: %{x:+,.0f} units<extra>PMI +3</extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":true,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"units vs base, 19 months"},"automargin":true,"showline":true,"showgrid":true,"tickformat":"~s","zerolinecolor":"#4a4a4a"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"showgrid":false},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"barmode":"relative"})</script></figure></div><div><h3>Sensitivity used</h3><div class="tbl"><style type="text/css">
+#T_b0492 td.col1 {
+  text-align: right;
+}
+#T_b0492 td.col2 {
+  text-align: right;
+}
+#T_b0492 td.col3 {
+  text-align: right;
+}
+#T_b0492 td.col4 {
+  text-align: right;
+}
+</style>
+<table id="T_b0492">
+  <thead>
+    <tr>
+      <th id="T_b0492_level0_col0" class="col_heading level0 col0" >family</th>
+      <th id="T_b0492_level0_col1" class="col_heading level0 col1" >lag</th>
+      <th id="T_b0492_level0_col2" class="col_heading level0 col2" >growth_per_pmi_point</th>
+      <th id="T_b0492_level0_col3" class="col_heading level0 col3" >corr</th>
+      <th id="T_b0492_level0_col4" class="col_heading level0 col4" >n</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_b0492_row0_col0" class="data row0 col0" >Brake & Safety Systems</td>
+      <td id="T_b0492_row0_col1" class="data row0 col1" >1</td>
+      <td id="T_b0492_row0_col2" class="data row0 col2" >+0.00%</td>
+      <td id="T_b0492_row0_col3" class="data row0 col3" >-0.00</td>
+      <td id="T_b0492_row0_col4" class="data row0 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row1_col0" class="data row1 col0" >Chassis & Structural</td>
+      <td id="T_b0492_row1_col1" class="data row1 col1" >1</td>
+      <td id="T_b0492_row1_col2" class="data row1 col2" >+1.00%</td>
+      <td id="T_b0492_row1_col3" class="data row1 col3" >0.32</td>
+      <td id="T_b0492_row1_col4" class="data row1 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row2_col0" class="data row2 col0" >Electrical Assemblies</td>
+      <td id="T_b0492_row2_col1" class="data row2 col1" >3</td>
+      <td id="T_b0492_row2_col2" class="data row2 col2" >+4.60%</td>
+      <td id="T_b0492_row2_col3" class="data row2 col3" >0.85</td>
+      <td id="T_b0492_row2_col4" class="data row2 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row3_col0" class="data row3 col0" >Hydraulic Systems</td>
+      <td id="T_b0492_row3_col1" class="data row3 col1" >3</td>
+      <td id="T_b0492_row3_col2" class="data row3 col2" >+3.60%</td>
+      <td id="T_b0492_row3_col3" class="data row3 col3" >0.93</td>
+      <td id="T_b0492_row3_col4" class="data row3 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row4_col0" class="data row4 col0" >Powertrain Components</td>
+      <td id="T_b0492_row4_col1" class="data row4 col1" >3</td>
+      <td id="T_b0492_row4_col2" class="data row4 col2" >+2.92%</td>
+      <td id="T_b0492_row4_col3" class="data row4 col3" >0.70</td>
+      <td id="T_b0492_row4_col4" class="data row4 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row5_col0" class="data row5 col0" >Precision Machined Parts</td>
+      <td id="T_b0492_row5_col1" class="data row5 col1" >3</td>
+      <td id="T_b0492_row5_col2" class="data row5 col2" >+2.09%</td>
+      <td id="T_b0492_row5_col3" class="data row5 col3" >0.70</td>
+      <td id="T_b0492_row5_col4" class="data row5 col4" >64</td>
+    </tr>
+    <tr>
+      <td id="T_b0492_row6_col0" class="data row6 col0" >Thermal Management</td>
+      <td id="T_b0492_row6_col1" class="data row6 col1" >1</td>
+      <td id="T_b0492_row6_col2" class="data row6 col2" >+1.96%</td>
+      <td id="T_b0492_row6_col3" class="data row6 col3" >0.60</td>
+      <td id="T_b0492_row6_col4" class="data row6 col4" >64</td>
+    </tr>
+  </tbody>
+</table>
+</div><p class="note">Source: <code>outputs/pmi_elasticity.csv</code> (YoY regression, COVID excluded).</p></div></div>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>

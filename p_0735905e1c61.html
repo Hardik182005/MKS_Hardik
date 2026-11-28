@@ -1,0 +1,416 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="health"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="BSS-001">BSS-001</option><option value="BSS-002">BSS-002</option><option value="BSS-003">BSS-003</option><option value="BSS-004">BSS-004</option><option value="BSS-005">BSS-005</option><option value="BSS-006">BSS-006</option><option value="BSS-007">BSS-007</option><option value="BSS-008">BSS-008</option><option value="BSS-009">BSS-009</option><option value="BSS-010">BSS-010</option><option value="BSS-011">BSS-011</option><option value="BSS-012">BSS-012</option><option value="BSS-013">BSS-013</option><option value="BSS-014">BSS-014</option><option value="BSS-015">BSS-015</option><option value="BSS-016">BSS-016</option><option value="BSS-017">BSS-017</option><option value="BSS-018">BSS-018</option><option value="BSS-019">BSS-019</option><option value="BSS-020">BSS-020</option><option value="BSS-021">BSS-021</option><option value="BSS-022">BSS-022</option><option value="BSS-023">BSS-023</option><option value="BSS-024">BSS-024</option><option value="BSS-025">BSS-025</option><option value="BSS-026">BSS-026</option><option value="BSS-027">BSS-027</option><option value="BSS-028">BSS-028</option><option value="BSS-029">BSS-029</option><option value="BSS-030">BSS-030</option><option value="BSS-031">BSS-031</option><option value="BSS-032">BSS-032</option><option value="BSS-033">BSS-033</option><option value="BSS-034">BSS-034</option><option value="BSS-035">BSS-035</option><option value="BSS-036">BSS-036</option><option value="BSS-037">BSS-037</option><option value="BSS-038">BSS-038</option><option value="BSS-039">BSS-039</option><option value="BSS-040">BSS-040</option><option value="BSS-041">BSS-041</option><option value="BSS-042">BSS-042</option><option value="BSS-043">BSS-043</option><option value="BSS-044">BSS-044</option><option value="BSS-045">BSS-045</option><option value="BSS-046">BSS-046</option><option value="BSS-047">BSS-047</option><option value="BSS-048">BSS-048</option><option value="BSS-049">BSS-049</option><option value="BSS-050">BSS-050</option><option value="BSS-051">BSS-051</option><option value="BSS-052">BSS-052</option><option value="BSS-053">BSS-053</option><option value="BSS-054">BSS-054</option><option value="BSS-055">BSS-055</option><option value="BSS-056">BSS-056</option><option value="BSS-057">BSS-057</option><option value="BSS-058">BSS-058</option><option value="BSS-059">BSS-059</option><option value="BSS-060">BSS-060</option><option value="BSS-061">BSS-061</option><option value="BSS-062">BSS-062</option><option value="BSS-063">BSS-063</option><option value="BSS-064">BSS-064</option><option value="BSS-065">BSS-065</option><option value="BSS-066">BSS-066</option><option value="BSS-067">BSS-067</option><option value="BSS-068">BSS-068</option><option value="BSS-069">BSS-069</option><option value="BSS-070">BSS-070</option><option value="BSS-071">BSS-071</option><option value="BSS-072">BSS-072</option><option value="BSS-073">BSS-073</option><option value="BSS-074">BSS-074</option><option value="BSS-075">BSS-075</option><option value="BSS-076">BSS-076</option><option value="BSS-077">BSS-077</option><option value="BSS-078">BSS-078</option><option value="BSS-079">BSS-079</option><option value="BSS-080">BSS-080</option><option value="BSS-081">BSS-081</option><option value="BSS-082">BSS-082</option><option value="BSS-083">BSS-083</option><option value="BSS-084">BSS-084</option><option value="CSS-001">CSS-001</option><option value="CSS-002">CSS-002</option><option value="CSS-003">CSS-003</option><option value="CSS-004">CSS-004</option><option value="CSS-005">CSS-005</option><option value="CSS-006">CSS-006</option><option value="CSS-007">CSS-007</option><option value="CSS-008">CSS-008</option><option value="CSS-009">CSS-009</option><option value="CSS-010">CSS-010</option><option value="CSS-011">CSS-011</option><option value="CSS-012">CSS-012</option><option value="CSS-013">CSS-013</option><option value="CSS-014">CSS-014</option><option value="CSS-015">CSS-015</option><option value="CSS-016">CSS-016</option><option value="CSS-017">CSS-017</option><option value="CSS-018">CSS-018</option><option value="CSS-019">CSS-019</option><option value="CSS-020">CSS-020</option><option value="CSS-021">CSS-021</option><option value="CSS-022">CSS-022</option><option value="CSS-023">CSS-023</option><option value="CSS-024">CSS-024</option><option value="CSS-025">CSS-025</option><option value="CSS-026">CSS-026</option><option value="CSS-027">CSS-027</option><option value="CSS-028">CSS-028</option><option value="CSS-029">CSS-029</option><option value="CSS-030">CSS-030</option><option value="CSS-031">CSS-031</option><option value="CSS-032">CSS-032</option><option value="CSS-033">CSS-033</option><option value="CSS-034">CSS-034</option><option value="CSS-035">CSS-035</option><option value="CSS-036">CSS-036</option><option value="CSS-037">CSS-037</option><option value="CSS-038">CSS-038</option><option value="CSS-039">CSS-039</option><option value="CSS-040">CSS-040</option><option value="CSS-041">CSS-041</option><option value="CSS-042">CSS-042</option><option value="CSS-043">CSS-043</option><option value="CSS-044">CSS-044</option><option value="CSS-045">CSS-045</option><option value="CSS-046">CSS-046</option><option value="CSS-047">CSS-047</option><option value="CSS-048">CSS-048</option><option value="CSS-049">CSS-049</option><option value="CSS-050">CSS-050</option><option value="CSS-051">CSS-051</option><option value="CSS-052">CSS-052</option><option value="CSS-053">CSS-053</option><option value="CSS-054">CSS-054</option><option value="CSS-055">CSS-055</option><option value="CSS-056">CSS-056</option><option value="CSS-057">CSS-057</option><option value="CSS-058">CSS-058</option><option value="CSS-059">CSS-059</option><option value="CSS-060">CSS-060</option><option value="CSS-061">CSS-061</option><option value="CSS-062">CSS-062</option><option value="CSS-063">CSS-063</option><option value="CSS-064">CSS-064</option><option value="CSS-065">CSS-065</option><option value="CSS-066">CSS-066</option><option value="CSS-067">CSS-067</option><option value="CSS-068">CSS-068</option><option value="CSS-069">CSS-069</option><option value="CSS-070">CSS-070</option><option value="CSS-071">CSS-071</option><option value="CSS-072">CSS-072</option><option value="CSS-073">CSS-073</option><option value="CSS-074">CSS-074</option><option value="CSS-075">CSS-075</option><option value="CSS-076">CSS-076</option><option value="CSS-077">CSS-077</option><option value="CSS-078">CSS-078</option><option value="CSS-079">CSS-079</option><option value="CSS-080">CSS-080</option><option value="CSS-081">CSS-081</option><option value="CSS-082">CSS-082</option><option value="CSS-083">CSS-083</option><option value="CSS-084">CSS-084</option><option value="CSS-085">CSS-085</option><option value="CSS-086">CSS-086</option><option value="CSS-087">CSS-087</option><option value="ELA-001">ELA-001</option><option value="ELA-002">ELA-002</option><option value="ELA-003">ELA-003</option><option value="ELA-004">ELA-004</option><option value="ELA-005">ELA-005</option><option value="ELA-006">ELA-006</option><option value="ELA-007">ELA-007</option><option value="ELA-008">ELA-008</option><option value="ELA-009">ELA-009</option><option value="ELA-010">ELA-010</option><option value="ELA-011">ELA-011</option><option value="ELA-012">ELA-012</option><option value="ELA-013">ELA-013</option><option value="ELA-014">ELA-014</option><option value="ELA-015">ELA-015</option><option value="ELA-016">ELA-016</option><option value="ELA-017">ELA-017</option><option value="ELA-018">ELA-018</option><option value="ELA-019">ELA-019</option><option value="ELA-020">ELA-020</option><option value="ELA-021">ELA-021</option><option value="ELA-022">ELA-022</option><option value="ELA-023">ELA-023</option><option value="ELA-024">ELA-024</option><option value="ELA-025">ELA-025</option><option value="ELA-026">ELA-026</option><option value="ELA-027">ELA-027</option><option value="ELA-028">ELA-028</option><option value="ELA-029">ELA-029</option><option value="ELA-030">ELA-030</option><option value="ELA-031">ELA-031</option><option value="ELA-032">ELA-032</option><option value="ELA-033">ELA-033</option><option value="ELA-034">ELA-034</option><option value="ELA-035">ELA-035</option><option value="ELA-036">ELA-036</option><option value="ELA-037">ELA-037</option><option value="ELA-038">ELA-038</option><option value="ELA-039">ELA-039</option><option value="ELA-040">ELA-040</option><option value="ELA-041">ELA-041</option><option value="ELA-042">ELA-042</option><option value="ELA-043">ELA-043</option><option value="ELA-044">ELA-044</option><option value="ELA-045">ELA-045</option><option value="ELA-046">ELA-046</option><option value="ELA-047">ELA-047</option><option value="ELA-048">ELA-048</option><option value="ELA-049">ELA-049</option><option value="ELA-050">ELA-050</option><option value="ELA-051">ELA-051</option><option value="ELA-052">ELA-052</option><option value="ELA-053">ELA-053</option><option value="ELA-054">ELA-054</option><option value="ELA-055">ELA-055</option><option value="ELA-056">ELA-056</option><option value="ELA-057">ELA-057</option><option value="ELA-058">ELA-058</option><option value="ELA-059">ELA-059</option><option value="ELA-060">ELA-060</option><option value="ELA-061">ELA-061</option><option value="ELA-062">ELA-062</option><option value="ELA-063">ELA-063</option><option value="ELA-064">ELA-064</option><option value="ELA-065">ELA-065</option><option value="ELA-066">ELA-066</option><option value="ELA-067">ELA-067</option><option value="ELA-068">ELA-068</option><option value="ELA-069">ELA-069</option><option value="ELA-070">ELA-070</option><option value="ELA-071">ELA-071</option><option value="ELA-072">ELA-072</option><option value="ELA-073">ELA-073</option><option value="ELA-074">ELA-074</option><option value="ELA-075">ELA-075</option><option value="ELA-076">ELA-076</option><option value="ELA-077">ELA-077</option><option value="ELA-078">ELA-078</option><option value="ELA-079">ELA-079</option><option value="ELA-080">ELA-080</option><option value="ELA-081">ELA-081</option><option value="ELA-082">ELA-082</option><option value="ELA-083">ELA-083</option><option value="ELA-084">ELA-084</option><option value="ELA-085">ELA-085</option><option value="ELA-086">ELA-086</option><option value="ELA-087">ELA-087</option><option value="HYD-001">HYD-001</option><option value="HYD-002">HYD-002</option><option value="HYD-003">HYD-003</option><option value="HYD-004">HYD-004</option><option value="HYD-005">HYD-005</option><option value="HYD-006">HYD-006</option><option value="HYD-007">HYD-007</option><option value="HYD-008">HYD-008</option><option value="HYD-009">HYD-009</option><option value="HYD-010">HYD-010</option><option value="HYD-011">HYD-011</option><option value="HYD-012">HYD-012</option><option value="HYD-013">HYD-013</option><option value="HYD-014">HYD-014</option><option value="HYD-015">HYD-015</option><option value="HYD-016">HYD-016</option><option value="HYD-017">HYD-017</option><option value="HYD-018">HYD-018</option><option value="HYD-019">HYD-019</option><option value="HYD-020">HYD-020</option><option value="HYD-021">HYD-021</option><option value="HYD-022">HYD-022</option><option value="HYD-023">HYD-023</option><option value="HYD-024">HYD-024</option><option value="HYD-025">HYD-025</option><option value="HYD-026">HYD-026</option><option value="HYD-027">HYD-027</option><option value="HYD-028">HYD-028</option><option value="HYD-029">HYD-029</option><option value="HYD-030">HYD-030</option><option value="HYD-031">HYD-031</option><option value="HYD-032">HYD-032</option><option value="HYD-033">HYD-033</option><option value="HYD-034">HYD-034</option><option value="HYD-035">HYD-035</option><option value="HYD-036">HYD-036</option><option value="HYD-037">HYD-037</option><option value="HYD-038">HYD-038</option><option value="HYD-039">HYD-039</option><option value="HYD-040">HYD-040</option><option value="HYD-041">HYD-041</option><option value="HYD-042">HYD-042</option><option value="HYD-043">HYD-043</option><option value="HYD-044">HYD-044</option><option value="HYD-045">HYD-045</option><option value="HYD-046">HYD-046</option><option value="HYD-047">HYD-047</option><option value="HYD-048">HYD-048</option><option value="HYD-049">HYD-049</option><option value="HYD-050">HYD-050</option><option value="HYD-051">HYD-051</option><option value="HYD-052">HYD-052</option><option value="HYD-053">HYD-053</option><option value="HYD-054">HYD-054</option><option value="HYD-055">HYD-055</option><option value="HYD-056">HYD-056</option><option value="HYD-057">HYD-057</option><option value="HYD-058">HYD-058</option><option value="HYD-059">HYD-059</option><option value="HYD-060">HYD-060</option><option value="HYD-061">HYD-061</option><option value="HYD-062">HYD-062</option><option value="HYD-063">HYD-063</option><option value="HYD-064">HYD-064</option><option value="HYD-065">HYD-065</option><option value="HYD-066">HYD-066</option><option value="HYD-067">HYD-067</option><option value="HYD-068">HYD-068</option><option value="HYD-069">HYD-069</option><option value="HYD-070">HYD-070</option><option value="HYD-071">HYD-071</option><option value="HYD-072">HYD-072</option><option value="HYD-073">HYD-073</option><option value="HYD-074">HYD-074</option><option value="HYD-075">HYD-075</option><option value="HYD-076">HYD-076</option><option value="HYD-077">HYD-077</option><option value="HYD-078">HYD-078</option><option value="HYD-079">HYD-079</option><option value="HYD-080">HYD-080</option><option value="HYD-081">HYD-081</option><option value="HYD-082">HYD-082</option><option value="HYD-083">HYD-083</option><option value="HYD-084">HYD-084</option><option value="HYD-085">HYD-085</option><option value="HYD-086">HYD-086</option><option value="HYD-087">HYD-087</option><option value="HYD-088">HYD-088</option><option value="HYD-089">HYD-089</option><option value="PMP-001">PMP-001</option><option value="PMP-002">PMP-002</option><option value="PMP-003">PMP-003</option><option value="PMP-004">PMP-004</option><option value="PMP-005">PMP-005</option><option value="PMP-006">PMP-006</option><option value="PMP-007">PMP-007</option><option value="PMP-008">PMP-008</option><option value="PMP-009">PMP-009</option><option value="PMP-010">PMP-010</option><option value="PMP-011">PMP-011</option><option value="PMP-012">PMP-012</option><option value="PMP-013">PMP-013</option><option value="PMP-014">PMP-014</option><option value="PMP-015">PMP-015</option><option value="PMP-016">PMP-016</option><option value="PMP-017">PMP-017</option><option value="PMP-018">PMP-018</option><option value="PMP-019">PMP-019</option><option value="PMP-020">PMP-020</option><option value="PMP-021">PMP-021</option><option value="PMP-022">PMP-022</option><option value="PMP-023">PMP-023</option><option value="PMP-024">PMP-024</option><option value="PMP-025">PMP-025</option><option value="PMP-026">PMP-026</option><option value="PMP-027">PMP-027</option><option value="PMP-028">PMP-028</option><option value="PMP-029">PMP-029</option><option value="PMP-030">PMP-030</option><option value="PMP-031">PMP-031</option><option value="PMP-032">PMP-032</option><option value="PMP-033">PMP-033</option><option value="PMP-034">PMP-034</option><option value="PMP-035">PMP-035</option><option value="PMP-036">PMP-036</option><option value="PMP-037">PMP-037</option><option value="PMP-038">PMP-038</option><option value="PMP-039">PMP-039</option><option value="PMP-040">PMP-040</option><option value="PMP-041">PMP-041</option><option value="PMP-042">PMP-042</option><option value="PMP-043">PMP-043</option><option value="PMP-044">PMP-044</option><option value="PMP-045">PMP-045</option><option value="PMP-046">PMP-046</option><option value="PMP-047">PMP-047</option><option value="PMP-048">PMP-048</option><option value="PMP-049">PMP-049</option><option value="PMP-050">PMP-050</option><option value="PMP-051">PMP-051</option><option value="PMP-052">PMP-052</option><option value="PMP-053">PMP-053</option><option value="PMP-054">PMP-054</option><option value="PMP-055">PMP-055</option><option value="PMP-056">PMP-056</option><option value="PMP-057">PMP-057</option><option value="PMP-058">PMP-058</option><option value="PMP-059">PMP-059</option><option value="PMP-060">PMP-060</option><option value="PMP-061">PMP-061</option><option value="PMP-062">PMP-062</option><option value="PMP-063">PMP-063</option><option value="PMP-064">PMP-064</option><option value="PMP-065">PMP-065</option><option value="PMP-066">PMP-066</option><option value="PMP-067">PMP-067</option><option value="PMP-068">PMP-068</option><option value="PMP-069">PMP-069</option><option value="PMP-070">PMP-070</option><option value="PMP-071">PMP-071</option><option value="PMP-072">PMP-072</option><option value="PMP-073">PMP-073</option><option value="PMP-074">PMP-074</option><option value="PMP-075">PMP-075</option><option value="PMP-076">PMP-076</option><option value="PMP-077">PMP-077</option><option value="PMP-078">PMP-078</option><option value="PMP-079">PMP-079</option><option value="PMP-080">PMP-080</option><option value="PMP-081">PMP-081</option><option value="PMP-082">PMP-082</option><option value="PMP-083">PMP-083</option><option value="PMP-084">PMP-084</option><option value="PMP-085">PMP-085</option><option value="PMP-086">PMP-086</option><option value="PMP-087">PMP-087</option><option value="PTC-001">PTC-001</option><option value="PTC-002">PTC-002</option><option value="PTC-003">PTC-003</option><option value="PTC-004">PTC-004</option><option value="PTC-005">PTC-005</option><option value="PTC-006">PTC-006</option><option value="PTC-007">PTC-007</option><option value="PTC-008">PTC-008</option><option value="PTC-009">PTC-009</option><option value="PTC-010">PTC-010</option><option value="PTC-011">PTC-011</option><option value="PTC-012">PTC-012</option><option value="PTC-013">PTC-013</option><option value="PTC-014">PTC-014</option><option value="PTC-015">PTC-015</option><option value="PTC-016">PTC-016</option><option value="PTC-017">PTC-017</option><option value="PTC-018">PTC-018</option><option value="PTC-019">PTC-019</option><option value="PTC-020">PTC-020</option><option value="PTC-021">PTC-021</option><option value="PTC-022">PTC-022</option><option value="PTC-023">PTC-023</option><option value="PTC-024">PTC-024</option><option value="PTC-025">PTC-025</option><option value="PTC-026">PTC-026</option><option value="PTC-027">PTC-027</option><option value="PTC-028">PTC-028</option><option value="PTC-029">PTC-029</option><option value="PTC-030">PTC-030</option><option value="PTC-031">PTC-031</option><option value="PTC-032">PTC-032</option><option value="PTC-033">PTC-033</option><option value="PTC-034">PTC-034</option><option value="PTC-035">PTC-035</option><option value="PTC-036">PTC-036</option><option value="PTC-037">PTC-037</option><option value="PTC-038">PTC-038</option><option value="PTC-039">PTC-039</option><option value="PTC-040">PTC-040</option><option value="PTC-041">PTC-041</option><option value="PTC-042">PTC-042</option><option value="PTC-043">PTC-043</option><option value="PTC-044">PTC-044</option><option value="PTC-045">PTC-045</option><option value="PTC-046">PTC-046</option><option value="PTC-047">PTC-047</option><option value="PTC-048">PTC-048</option><option value="PTC-049">PTC-049</option><option value="PTC-050">PTC-050</option><option value="PTC-051">PTC-051</option><option value="PTC-052">PTC-052</option><option value="PTC-053">PTC-053</option><option value="PTC-054">PTC-054</option><option value="PTC-055">PTC-055</option><option value="PTC-056">PTC-056</option><option value="PTC-057">PTC-057</option><option value="PTC-058">PTC-058</option><option value="PTC-059">PTC-059</option><option value="PTC-060">PTC-060</option><option value="PTC-061">PTC-061</option><option value="PTC-062">PTC-062</option><option value="PTC-063">PTC-063</option><option value="PTC-064">PTC-064</option><option value="PTC-065">PTC-065</option><option value="PTC-066">PTC-066</option><option value="PTC-067">PTC-067</option><option value="PTC-068">PTC-068</option><option value="PTC-069">PTC-069</option><option value="PTC-070">PTC-070</option><option value="PTC-071">PTC-071</option><option value="PTC-072">PTC-072</option><option value="PTC-073">PTC-073</option><option value="PTC-074">PTC-074</option><option value="PTC-075">PTC-075</option><option value="PTC-076">PTC-076</option><option value="PTC-077">PTC-077</option><option value="PTC-078">PTC-078</option><option value="PTC-079">PTC-079</option><option value="PTC-080">PTC-080</option><option value="PTC-081">PTC-081</option><option value="PTC-082">PTC-082</option><option value="PTC-083">PTC-083</option><option value="PTC-084">PTC-084</option><option value="PTC-085">PTC-085</option><option value="PTC-086">PTC-086</option><option value="PTC-087">PTC-087</option><option value="THM-001">THM-001</option><option value="THM-002">THM-002</option><option value="THM-003">THM-003</option><option value="THM-004">THM-004</option><option value="THM-005">THM-005</option><option value="THM-006">THM-006</option><option value="THM-007">THM-007</option><option value="THM-008">THM-008</option><option value="THM-009">THM-009</option><option value="THM-010">THM-010</option><option value="THM-011">THM-011</option><option value="THM-012">THM-012</option><option value="THM-013">THM-013</option><option value="THM-014">THM-014</option><option value="THM-015">THM-015</option><option value="THM-016">THM-016</option><option value="THM-017">THM-017</option><option value="THM-018">THM-018</option><option value="THM-019">THM-019</option><option value="THM-020">THM-020</option><option value="THM-021">THM-021</option><option value="THM-022">THM-022</option><option value="THM-023">THM-023</option><option value="THM-024">THM-024</option><option value="THM-025">THM-025</option><option value="THM-026">THM-026</option><option value="THM-027">THM-027</option><option value="THM-028">THM-028</option><option value="THM-029">THM-029</option><option value="THM-030">THM-030</option><option value="THM-031">THM-031</option><option value="THM-032">THM-032</option><option value="THM-033">THM-033</option><option value="THM-034">THM-034</option><option value="THM-035">THM-035</option><option value="THM-036">THM-036</option><option value="THM-037">THM-037</option><option value="THM-038">THM-038</option><option value="THM-039">THM-039</option><option value="THM-040">THM-040</option><option value="THM-041">THM-041</option><option value="THM-042">THM-042</option><option value="THM-043">THM-043</option><option value="THM-044">THM-044</option><option value="THM-045">THM-045</option><option value="THM-046">THM-046</option><option value="THM-047">THM-047</option><option value="THM-048">THM-048</option><option value="THM-049">THM-049</option><option value="THM-050">THM-050</option><option value="THM-051">THM-051</option><option value="THM-052">THM-052</option><option value="THM-053">THM-053</option><option value="THM-054">THM-054</option><option value="THM-055">THM-055</option><option value="THM-056">THM-056</option><option value="THM-057">THM-057</option><option value="THM-058">THM-058</option><option value="THM-059">THM-059</option><option value="THM-060">THM-060</option><option value="THM-061">THM-061</option><option value="THM-062">THM-062</option><option value="THM-063">THM-063</option><option value="THM-064">THM-064</option><option value="THM-065">THM-065</option><option value="THM-066">THM-066</option><option value="THM-067">THM-067</option><option value="THM-068">THM-068</option><option value="THM-069">THM-069</option><option value="THM-070">THM-070</option><option value="THM-071">THM-071</option><option value="THM-072">THM-072</option><option value="THM-073">THM-073</option><option value="THM-074">THM-074</option><option value="THM-075">THM-075</option><option value="THM-076">THM-076</option><option value="THM-077">THM-077</option><option value="THM-078">THM-078</option><option value="THM-079">THM-079</option><option value="THM-080">THM-080</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe">Europe</option><option value="India">India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America" selected>North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor">Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_48e60fa5c3b4.html">Clear filters</a></form>
+<nav><a href="p_d16de6b9066b.html" class="">Executive overview</a><a href="p_0735905e1c61.html" class="on">Data health</a><a href="p_752d88b6f782.html" class="">Demand explorer</a><a href="p_66a1ce14dcd3.html" class="">Anomaly monitor</a><a href="p_13c4b9d1d63b.html" class="">Forecast &amp; accuracy</a><a href="p_a7a4d00196e5.html" class="">Macro lead/lag</a><a href="p_10fb10a292e2.html" class="">What-if</a><a href="p_0fdb9f783b4d.html" class="">Procurement (P90)</a><a href="p_bfbfea4a6817.html" class="">Lifecycle</a><a href="p_7bfe463c1ce9.html" class="">Stockouts &amp; lost sales</a><a href="p_3cce4fd98bb8.html" class="">Early warning</a><a href="p_542a63d27b25.html" class="">Download</a></nav>
+<p class="scope">Showing Region North America</p>
+<h2>Data health</h2>
+<section class="kpis"><div class="kpi"><div class="l">Issue types found</div><div class="v">30</div><div class="s">in 2 files</div></div><div class="kpi"><div class="l">Rows affected</div><div class="v">325,897</div><div class="s">each one fixed, flagged or dropped</div></div><div class="kpi"><div class="l">Rows after cleaning</div><div class="v">244,564</div><div class="s"><span class="d good">▼ 1.5%</span> vs raw rows</div></div><div class="kpi"><div class="l">SKU labels</div><div class="v">2,659 → 598</div><div class="s">spelling variants merged</div></div></section><div class="row c2"><div><figure class="ch"><div class="hd"><h3>Issues by type and file</h3></div><div id="c266" class="plot" style="height:750px" role="img" aria-label="Issues by type and file"></div><script>P("c266",[{"type":"bar","orientation":"h","y":["duplicate_month","decimal_shift_ISM_Manufacturing_PMI","missing_values","auto_production_as_fraction"],"x":[1,1,5,12],"name":"macro_indicators.csv","marker":{"color":"#257de0"},"hovertemplate":"<b>%{y}</b><br>%{x:,} rows<extra>macro_indicators.csv</extra>"},{"type":"bar","orientation":"h","y":["revenue_typo_units_x10","sale_before_launch_date","corrupt_year_2062","units_x100_vs_revenue","year_month_disagree_with_date","units_x10_vs_revenue","unit_price_error_x10","units_div10_vs_revenue","revenue_typo_units_div10","negative_units","unit_price_error_off_list","business_unit_contradicts_master","unit_price_error_x100","missing_region","missing_sku_description","missing_product_family","revenue_not_units_x_price","customer_name_variant","missing_units","duplicate_record_id","channel_label_variant","sku_id_format","region_label_variant","non_standard_date_format","zero_or_missing_price","rows_in_out"],"x":[6,16,30,50,246,271,385,403,407,491,498,524,614,942,982,1228,1361,2455,3588,3682,3683,3683,5912,9821,36352,248248],"name":"train.csv","marker":{"color":"#f47230"},"hovertemplate":"<b>%{y}</b><br>%{x:,} rows<extra>train.csv</extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"rows affected (log scale)"},"automargin":true,"showline":true,"showgrid":true,"type":"log"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"showgrid":false,"categoryorder":"array","categoryarray":["duplicate_month","decimal_shift_ISM_Manufacturing_PMI","missing_values","revenue_typo_units_x10","auto_production_as_fraction","sale_before_launch_date","corrupt_year_2062","units_x100_vs_revenue","year_month_disagree_with_date","units_x10_vs_revenue","unit_price_error_x10","units_div10_vs_revenue","revenue_typo_units_div10","negative_units","unit_price_error_off_list","business_unit_contradicts_master","unit_price_error_x100","missing_region","missing_sku_description","missing_product_family","revenue_not_units_x_price","customer_name_variant","missing_units","duplicate_record_id","channel_label_variant","sku_id_format","region_label_variant","non_standard_date_format","zero_or_missing_price","rows_in_out"]},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"barmode":"group"})</script></figure></div><div><figure class="ch"><div class="hd"><h3>Before vs after cleaning (train.csv)</h3></div><p class="sub">Red is the raw file, green is after cleaning. A missing green bar means the problem is gone.</p><div id="c267" class="plot" style="height:464px" role="img" aria-label="Before vs after cleaning (train.csv)"></div><script>P("c267",[{"type":"bar","orientation":"h","y":["duplicate Record_ID","non-ISO date strings","distinct region labels","distinct channel labels","distinct customer labels","distinct SKU labels","missing region","missing family","missing units","negative units","units x price != revenue (>1%)"],"x":[3682.0,9967.0,29.0,17.0,220.0,2659.0,952.0,1252.0,3624.0,497.0,1575.0],"name":"Before cleaning","marker":{"color":"#dc3c3d"},"hovertemplate":"%{x:,.0f}<extra>before</extra>"},{"type":"bar","orientation":"h","y":["duplicate Record_ID","non-ISO date strings","distinct region labels","distinct channel labels","distinct customer labels","distinct SKU labels","missing region","missing family","missing units","negative units","units x price != revenue (>1%)"],"x":[0.8,0.8,6.0,4.0,12.0,598.0,0.8,0.8,332.0,0.8,0.8],"name":"After cleaning","marker":{"color":"#0aac23"},"customdata":[0.0,0.0,6.0,4.0,12.0,598.0,0.0,0.0,332.0,0.0,0.0],"hovertemplate":"%{customdata:,.0f}<extra>after</extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"count (log scale)"},"automargin":true,"showline":true,"showgrid":true,"type":"log"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"showgrid":false,"autorange":"reversed"},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"barmode":"group"})</script></figure></div></div><div class="row c2"><div><h3>Profile before vs after</h3><div class="tbl"><style type="text/css">
+#T_401b4 td.col1 {
+  text-align: right;
+}
+#T_401b4 td.col2 {
+  text-align: right;
+}
+#T_401b4 td.col3 {
+  text-align: right;
+}
+</style>
+<table id="T_401b4">
+  <thead>
+    <tr>
+      <th id="T_401b4_level0_col0" class="col_heading level0 col0" >metric</th>
+      <th id="T_401b4_level0_col1" class="col_heading level0 col1" >before</th>
+      <th id="T_401b4_level0_col2" class="col_heading level0 col2" >after</th>
+      <th id="T_401b4_level0_col3" class="col_heading level0 col3" >change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_401b4_row0_col0" class="data row0 col0" >rows</td>
+      <td id="T_401b4_row0_col1" class="data row0 col1" >248,248</td>
+      <td id="T_401b4_row0_col2" class="data row0 col2" >244,564</td>
+      <td id="T_401b4_row0_col3" class="data row0 col3" >-3,684</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row1_col0" class="data row1 col0" >duplicate Record_ID</td>
+      <td id="T_401b4_row1_col1" class="data row1 col1" >3,682</td>
+      <td id="T_401b4_row1_col2" class="data row1 col2" >0</td>
+      <td id="T_401b4_row1_col3" class="data row1 col3" >-3,682</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row2_col0" class="data row2 col0" >non-ISO date strings</td>
+      <td id="T_401b4_row2_col1" class="data row2 col1" >9,967</td>
+      <td id="T_401b4_row2_col2" class="data row2 col2" >0</td>
+      <td id="T_401b4_row2_col3" class="data row2 col3" >-9,967</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row3_col0" class="data row3 col0" >distinct region labels</td>
+      <td id="T_401b4_row3_col1" class="data row3 col1" >29</td>
+      <td id="T_401b4_row3_col2" class="data row3 col2" >6</td>
+      <td id="T_401b4_row3_col3" class="data row3 col3" >-23</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row4_col0" class="data row4 col0" >distinct channel labels</td>
+      <td id="T_401b4_row4_col1" class="data row4 col1" >17</td>
+      <td id="T_401b4_row4_col2" class="data row4 col2" >4</td>
+      <td id="T_401b4_row4_col3" class="data row4 col3" >-13</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row5_col0" class="data row5 col0" >distinct customer labels</td>
+      <td id="T_401b4_row5_col1" class="data row5 col1" >220</td>
+      <td id="T_401b4_row5_col2" class="data row5 col2" >12</td>
+      <td id="T_401b4_row5_col3" class="data row5 col3" >-208</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row6_col0" class="data row6 col0" >distinct SKU labels</td>
+      <td id="T_401b4_row6_col1" class="data row6 col1" >2,659</td>
+      <td id="T_401b4_row6_col2" class="data row6 col2" >598</td>
+      <td id="T_401b4_row6_col3" class="data row6 col3" >-2,061</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row7_col0" class="data row7 col0" >missing region</td>
+      <td id="T_401b4_row7_col1" class="data row7 col1" >952</td>
+      <td id="T_401b4_row7_col2" class="data row7 col2" >0</td>
+      <td id="T_401b4_row7_col3" class="data row7 col3" >-952</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row8_col0" class="data row8 col0" >missing family</td>
+      <td id="T_401b4_row8_col1" class="data row8 col1" >1,252</td>
+      <td id="T_401b4_row8_col2" class="data row8 col2" >0</td>
+      <td id="T_401b4_row8_col3" class="data row8 col3" >-1,252</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row9_col0" class="data row9 col0" >missing units</td>
+      <td id="T_401b4_row9_col1" class="data row9 col1" >3,624</td>
+      <td id="T_401b4_row9_col2" class="data row9 col2" >332</td>
+      <td id="T_401b4_row9_col3" class="data row9 col3" >-3,292</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row10_col0" class="data row10 col0" >negative units</td>
+      <td id="T_401b4_row10_col1" class="data row10 col1" >497</td>
+      <td id="T_401b4_row10_col2" class="data row10 col2" >0</td>
+      <td id="T_401b4_row10_col3" class="data row10 col3" >-497</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row11_col0" class="data row11 col0" >units x price != revenue (>1%)</td>
+      <td id="T_401b4_row11_col1" class="data row11 col1" >1,575</td>
+      <td id="T_401b4_row11_col2" class="data row11 col2" >0</td>
+      <td id="T_401b4_row11_col3" class="data row11 col3" >-1,575</td>
+    </tr>
+    <tr>
+      <td id="T_401b4_row12_col0" class="data row12 col0" >total units</td>
+      <td id="T_401b4_row12_col1" class="data row12 col1" >12,035,221</td>
+      <td id="T_401b4_row12_col2" class="data row12 col2" >11,729,144</td>
+      <td id="T_401b4_row12_col3" class="data row12 col3" >-306,077</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div><h3>Data-quality register</h3><p class="note">Machine-readable copy: <code>outputs/dq_issues.csv</code></p><div class="tbl" style="max-height:380px"><style type="text/css">
+#T_d440a td.col2 {
+  text-align: right;
+}
+</style>
+<table id="T_d440a">
+  <thead>
+    <tr>
+      <th id="T_d440a_level0_col0" class="col_heading level0 col0" >file</th>
+      <th id="T_d440a_level0_col1" class="col_heading level0 col1" >issue_type</th>
+      <th id="T_d440a_level0_col2" class="col_heading level0 col2" >rows_affected</th>
+      <th id="T_d440a_level0_col3" class="col_heading level0 col3" >action</th>
+      <th id="T_d440a_level0_col4" class="col_heading level0 col4" >detail</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_d440a_row0_col0" class="data row0 col0" >macro_indicators.csv</td>
+      <td id="T_d440a_row0_col1" class="data row0 col1" >duplicate_month</td>
+      <td id="T_d440a_row0_col2" class="data row0 col2" >1</td>
+      <td id="T_d440a_row0_col3" class="data row0 col3" >kept last row</td>
+      <td id="T_d440a_row0_col4" class="data row0 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row1_col0" class="data row1 col0" >macro_indicators.csv</td>
+      <td id="T_d440a_row1_col1" class="data row1 col1" >auto_production_as_fraction</td>
+      <td id="T_d440a_row1_col2" class="data row1 col2" >12</td>
+      <td id="T_d440a_row1_col3" class="data row1 col3" >multiplied by 100</td>
+      <td id="T_d440a_row1_col4" class="data row1 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row2_col0" class="data row2 col0" >macro_indicators.csv</td>
+      <td id="T_d440a_row2_col1" class="data row2 col1" >decimal_shift_ISM_Manufacturing_PMI</td>
+      <td id="T_d440a_row2_col2" class="data row2 col2" >1</td>
+      <td id="T_d440a_row2_col3" class="data row2 col3" >multiplied by 10</td>
+      <td id="T_d440a_row2_col4" class="data row2 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row3_col0" class="data row3 col0" >macro_indicators.csv</td>
+      <td id="T_d440a_row3_col1" class="data row3 col1" >missing_values</td>
+      <td id="T_d440a_row3_col2" class="data row3 col2" >5</td>
+      <td id="T_d440a_row3_col3" class="data row3 col3" >carried forward from the previous month</td>
+      <td id="T_d440a_row3_col4" class="data row3 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row4_col0" class="data row4 col0" >train.csv</td>
+      <td id="T_d440a_row4_col1" class="data row4 col1" >duplicate_record_id</td>
+      <td id="T_d440a_row4_col2" class="data row4 col2" >3,682</td>
+      <td id="T_d440a_row4_col3" class="data row4 col3" >kept latest Load_Timestamp</td>
+      <td id="T_d440a_row4_col4" class="data row4 col4" >7364 rows shared a Record_ID</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row5_col0" class="data row5 col0" >train.csv</td>
+      <td id="T_d440a_row5_col1" class="data row5 col1" >non_standard_date_format</td>
+      <td id="T_d440a_row5_col2" class="data row5 col2" >9,821</td>
+      <td id="T_d440a_row5_col3" class="data row5 col3" >parsed to YYYY-MM</td>
+      <td id="T_d440a_row5_col4" class="data row5 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row6_col0" class="data row6 col0" >train.csv</td>
+      <td id="T_d440a_row6_col1" class="data row6 col1" >corrupt_year_2062</td>
+      <td id="T_d440a_row6_col2" class="data row6 col2" >30</td>
+      <td id="T_d440a_row6_col3" class="data row6 col3" >corrected to 2026</td>
+      <td id="T_d440a_row6_col4" class="data row6 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row7_col0" class="data row7 col0" >train.csv</td>
+      <td id="T_d440a_row7_col1" class="data row7 col1" >year_month_disagree_with_date</td>
+      <td id="T_d440a_row7_col2" class="data row7 col2" >246</td>
+      <td id="T_d440a_row7_col3" class="data row7 col3" >Date trusted, Year/Month rebuilt</td>
+      <td id="T_d440a_row7_col4" class="data row7 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row8_col0" class="data row8 col0" >train.csv</td>
+      <td id="T_d440a_row8_col1" class="data row8 col1" >sku_id_format</td>
+      <td id="T_d440a_row8_col2" class="data row8 col2" >3,683</td>
+      <td id="T_d440a_row8_col3" class="data row8 col3" >normalised to AAA-NNN</td>
+      <td id="T_d440a_row8_col4" class="data row8 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row9_col0" class="data row9 col0" >train.csv</td>
+      <td id="T_d440a_row9_col1" class="data row9 col1" >region_label_variant</td>
+      <td id="T_d440a_row9_col2" class="data row9 col2" >5,912</td>
+      <td id="T_d440a_row9_col3" class="data row9 col3" >mapped to canonical</td>
+      <td id="T_d440a_row9_col4" class="data row9 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row10_col0" class="data row10 col0" >train.csv</td>
+      <td id="T_d440a_row10_col1" class="data row10 col1" >channel_label_variant</td>
+      <td id="T_d440a_row10_col2" class="data row10 col2" >3,683</td>
+      <td id="T_d440a_row10_col3" class="data row10 col3" >mapped to canonical</td>
+      <td id="T_d440a_row10_col4" class="data row10 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row11_col0" class="data row11 col0" >train.csv</td>
+      <td id="T_d440a_row11_col1" class="data row11 col1" >customer_name_variant</td>
+      <td id="T_d440a_row11_col2" class="data row11 col2" >2,455</td>
+      <td id="T_d440a_row11_col3" class="data row11 col3" >fuzzy-matched to 12 canonical customers</td>
+      <td id="T_d440a_row11_col4" class="data row11 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row12_col0" class="data row12 col0" >train.csv</td>
+      <td id="T_d440a_row12_col1" class="data row12 col1" >missing_product_family</td>
+      <td id="T_d440a_row12_col2" class="data row12 col2" >1,228</td>
+      <td id="T_d440a_row12_col3" class="data row12 col3" >filled from sku_master</td>
+      <td id="T_d440a_row12_col4" class="data row12 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row13_col0" class="data row13 col0" >train.csv</td>
+      <td id="T_d440a_row13_col1" class="data row13 col1" >business_unit_contradicts_master</td>
+      <td id="T_d440a_row13_col2" class="data row13 col2" >524</td>
+      <td id="T_d440a_row13_col3" class="data row13 col3" >master value used</td>
+      <td id="T_d440a_row13_col4" class="data row13 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row14_col0" class="data row14 col0" >train.csv</td>
+      <td id="T_d440a_row14_col1" class="data row14 col1" >missing_sku_description</td>
+      <td id="T_d440a_row14_col2" class="data row14 col2" >982</td>
+      <td id="T_d440a_row14_col3" class="data row14 col3" >filled from sku_master</td>
+      <td id="T_d440a_row14_col4" class="data row14 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row15_col0" class="data row15 col0" >train.csv</td>
+      <td id="T_d440a_row15_col1" class="data row15 col1" >missing_region</td>
+      <td id="T_d440a_row15_col2" class="data row15 col2" >942</td>
+      <td id="T_d440a_row15_col3" class="data row15 col3" >inferred from SKU/customer gap</td>
+      <td id="T_d440a_row15_col4" class="data row15 col4" >940 inferred, 2 unresolved and dropped</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row16_col0" class="data row16 col0" >train.csv</td>
+      <td id="T_d440a_row16_col1" class="data row16 col1" >negative_units</td>
+      <td id="T_d440a_row16_col2" class="data row16 col2" >491</td>
+      <td id="T_d440a_row16_col3" class="data row16 col3" >sign flipped (revenue confirms magnitude)</td>
+      <td id="T_d440a_row16_col4" class="data row16 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row17_col0" class="data row17 col0" >train.csv</td>
+      <td id="T_d440a_row17_col1" class="data row17 col1" >unit_price_error_x100</td>
+      <td id="T_d440a_row17_col2" class="data row17 col2" >614</td>
+      <td id="T_d440a_row17_col3" class="data row17 col3" >replaced by SKU-year list price</td>
+      <td id="T_d440a_row17_col4" class="data row17 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row18_col0" class="data row18 col0" >train.csv</td>
+      <td id="T_d440a_row18_col1" class="data row18 col1" >unit_price_error_x10</td>
+      <td id="T_d440a_row18_col2" class="data row18 col2" >385</td>
+      <td id="T_d440a_row18_col3" class="data row18 col3" >replaced by SKU-year list price</td>
+      <td id="T_d440a_row18_col4" class="data row18 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row19_col0" class="data row19 col0" >train.csv</td>
+      <td id="T_d440a_row19_col1" class="data row19 col1" >unit_price_error_off_list</td>
+      <td id="T_d440a_row19_col2" class="data row19 col2" >498</td>
+      <td id="T_d440a_row19_col3" class="data row19 col3" >replaced by SKU-year list price</td>
+      <td id="T_d440a_row19_col4" class="data row19 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row20_col0" class="data row20 col0" >train.csv</td>
+      <td id="T_d440a_row20_col1" class="data row20 col1" >missing_units</td>
+      <td id="T_d440a_row20_col2" class="data row20 col2" >3,588</td>
+      <td id="T_d440a_row20_col3" class="data row20 col3" >recovered as Revenue / Price</td>
+      <td id="T_d440a_row20_col4" class="data row20 col4" >2589 from revenue, 667 zero-price rows set to 0, 332 left missing</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row21_col0" class="data row21 col0" >train.csv</td>
+      <td id="T_d440a_row21_col1" class="data row21 col1" >units_x100_vs_revenue</td>
+      <td id="T_d440a_row21_col2" class="data row21 col2" >50</td>
+      <td id="T_d440a_row21_col3" class="data row21 col3" >units rescaled (closer to series median)</td>
+      <td id="T_d440a_row21_col4" class="data row21 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row22_col0" class="data row22 col0" >train.csv</td>
+      <td id="T_d440a_row22_col1" class="data row22 col1" >units_x10_vs_revenue</td>
+      <td id="T_d440a_row22_col2" class="data row22 col2" >271</td>
+      <td id="T_d440a_row22_col3" class="data row22 col3" >units rescaled (closer to series median)</td>
+      <td id="T_d440a_row22_col4" class="data row22 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row23_col0" class="data row23 col0" >train.csv</td>
+      <td id="T_d440a_row23_col1" class="data row23 col1" >revenue_typo_units_x10</td>
+      <td id="T_d440a_row23_col2" class="data row23 col2" >6</td>
+      <td id="T_d440a_row23_col3" class="data row23 col3" >units kept, revenue rebuilt</td>
+      <td id="T_d440a_row23_col4" class="data row23 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row24_col0" class="data row24 col0" >train.csv</td>
+      <td id="T_d440a_row24_col1" class="data row24 col1" >units_div10_vs_revenue</td>
+      <td id="T_d440a_row24_col2" class="data row24 col2" >403</td>
+      <td id="T_d440a_row24_col3" class="data row24 col3" >units rescaled (closer to series median)</td>
+      <td id="T_d440a_row24_col4" class="data row24 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row25_col0" class="data row25 col0" >train.csv</td>
+      <td id="T_d440a_row25_col1" class="data row25 col1" >revenue_typo_units_div10</td>
+      <td id="T_d440a_row25_col2" class="data row25 col2" >407</td>
+      <td id="T_d440a_row25_col3" class="data row25 col3" >units kept, revenue rebuilt</td>
+      <td id="T_d440a_row25_col4" class="data row25 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row26_col0" class="data row26 col0" >train.csv</td>
+      <td id="T_d440a_row26_col1" class="data row26 col1" >zero_or_missing_price</td>
+      <td id="T_d440a_row26_col2" class="data row26 col2" >36,352</td>
+      <td id="T_d440a_row26_col3" class="data row26 col3" >set to the SKU&#39;s price that month (rule 4)</td>
+      <td id="T_d440a_row26_col4" class="data row26 col4" >295 of them had units &gt; 0</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row27_col0" class="data row27 col0" >train.csv</td>
+      <td id="T_d440a_row27_col1" class="data row27 col1" >revenue_not_units_x_price</td>
+      <td id="T_d440a_row27_col2" class="data row27 col2" >1,361</td>
+      <td id="T_d440a_row27_col3" class="data row27 col3" >revenue recomputed as units x price</td>
+      <td id="T_d440a_row27_col4" class="data row27 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row28_col0" class="data row28 col0" >train.csv</td>
+      <td id="T_d440a_row28_col1" class="data row28 col1" >sale_before_launch_date</td>
+      <td id="T_d440a_row28_col2" class="data row28 col2" >16</td>
+      <td id="T_d440a_row28_col3" class="data row28 col3" >kept; master launch date flagged</td>
+      <td id="T_d440a_row28_col4" class="data row28 col4" >–</td>
+    </tr>
+    <tr>
+      <td id="T_d440a_row29_col0" class="data row29 col0" >train.csv</td>
+      <td id="T_d440a_row29_col1" class="data row29 col1" >rows_in_out</td>
+      <td id="T_d440a_row29_col2" class="data row29 col2" >248,248</td>
+      <td id="T_d440a_row29_col3" class="data row29 col3" >raw rows</td>
+      <td id="T_d440a_row29_col4" class="data row29 col4" >244564 clean Date-SKU-Region rows</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>

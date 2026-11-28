@@ -1,0 +1,727 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="warning"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="BSS-001">BSS-001</option><option value="BSS-002">BSS-002</option><option value="BSS-003">BSS-003</option><option value="BSS-004">BSS-004</option><option value="BSS-005">BSS-005</option><option value="BSS-006">BSS-006</option><option value="BSS-007">BSS-007</option><option value="BSS-008">BSS-008</option><option value="BSS-009">BSS-009</option><option value="BSS-010">BSS-010</option><option value="BSS-011">BSS-011</option><option value="BSS-012">BSS-012</option><option value="BSS-013">BSS-013</option><option value="BSS-014">BSS-014</option><option value="BSS-015">BSS-015</option><option value="BSS-016">BSS-016</option><option value="BSS-017">BSS-017</option><option value="BSS-018">BSS-018</option><option value="BSS-019">BSS-019</option><option value="BSS-020">BSS-020</option><option value="BSS-021">BSS-021</option><option value="BSS-022">BSS-022</option><option value="BSS-023">BSS-023</option><option value="BSS-024">BSS-024</option><option value="BSS-025">BSS-025</option><option value="BSS-026">BSS-026</option><option value="BSS-027">BSS-027</option><option value="BSS-028">BSS-028</option><option value="BSS-029">BSS-029</option><option value="BSS-030">BSS-030</option><option value="BSS-031">BSS-031</option><option value="BSS-032">BSS-032</option><option value="BSS-033">BSS-033</option><option value="BSS-034">BSS-034</option><option value="BSS-035">BSS-035</option><option value="BSS-036">BSS-036</option><option value="BSS-037">BSS-037</option><option value="BSS-038">BSS-038</option><option value="BSS-039">BSS-039</option><option value="BSS-040">BSS-040</option><option value="BSS-041">BSS-041</option><option value="BSS-042">BSS-042</option><option value="BSS-043">BSS-043</option><option value="BSS-044">BSS-044</option><option value="BSS-045">BSS-045</option><option value="BSS-046">BSS-046</option><option value="BSS-047">BSS-047</option><option value="BSS-048">BSS-048</option><option value="BSS-049">BSS-049</option><option value="BSS-050">BSS-050</option><option value="BSS-051">BSS-051</option><option value="BSS-052">BSS-052</option><option value="BSS-053">BSS-053</option><option value="BSS-054">BSS-054</option><option value="BSS-055">BSS-055</option><option value="BSS-056">BSS-056</option><option value="BSS-057">BSS-057</option><option value="BSS-058">BSS-058</option><option value="BSS-059">BSS-059</option><option value="BSS-060">BSS-060</option><option value="BSS-061">BSS-061</option><option value="BSS-062">BSS-062</option><option value="BSS-063">BSS-063</option><option value="BSS-064">BSS-064</option><option value="BSS-065">BSS-065</option><option value="BSS-066">BSS-066</option><option value="BSS-067">BSS-067</option><option value="BSS-068">BSS-068</option><option value="BSS-069">BSS-069</option><option value="BSS-070">BSS-070</option><option value="BSS-071">BSS-071</option><option value="BSS-072">BSS-072</option><option value="BSS-073">BSS-073</option><option value="BSS-074">BSS-074</option><option value="BSS-075">BSS-075</option><option value="BSS-076">BSS-076</option><option value="BSS-077">BSS-077</option><option value="BSS-078">BSS-078</option><option value="BSS-079">BSS-079</option><option value="BSS-080">BSS-080</option><option value="BSS-081">BSS-081</option><option value="BSS-082">BSS-082</option><option value="BSS-083">BSS-083</option><option value="BSS-084">BSS-084</option><option value="CSS-001">CSS-001</option><option value="CSS-002">CSS-002</option><option value="CSS-003">CSS-003</option><option value="CSS-004">CSS-004</option><option value="CSS-005">CSS-005</option><option value="CSS-006">CSS-006</option><option value="CSS-007">CSS-007</option><option value="CSS-008">CSS-008</option><option value="CSS-009">CSS-009</option><option value="CSS-010">CSS-010</option><option value="CSS-011">CSS-011</option><option value="CSS-012">CSS-012</option><option value="CSS-013">CSS-013</option><option value="CSS-014">CSS-014</option><option value="CSS-015">CSS-015</option><option value="CSS-016">CSS-016</option><option value="CSS-017">CSS-017</option><option value="CSS-018">CSS-018</option><option value="CSS-019">CSS-019</option><option value="CSS-020">CSS-020</option><option value="CSS-021">CSS-021</option><option value="CSS-022">CSS-022</option><option value="CSS-023">CSS-023</option><option value="CSS-024">CSS-024</option><option value="CSS-025">CSS-025</option><option value="CSS-026">CSS-026</option><option value="CSS-027">CSS-027</option><option value="CSS-028">CSS-028</option><option value="CSS-029">CSS-029</option><option value="CSS-030">CSS-030</option><option value="CSS-031">CSS-031</option><option value="CSS-032">CSS-032</option><option value="CSS-033">CSS-033</option><option value="CSS-034">CSS-034</option><option value="CSS-035">CSS-035</option><option value="CSS-036">CSS-036</option><option value="CSS-037">CSS-037</option><option value="CSS-038">CSS-038</option><option value="CSS-039">CSS-039</option><option value="CSS-040">CSS-040</option><option value="CSS-041">CSS-041</option><option value="CSS-042">CSS-042</option><option value="CSS-043">CSS-043</option><option value="CSS-044">CSS-044</option><option value="CSS-045">CSS-045</option><option value="CSS-046">CSS-046</option><option value="CSS-047">CSS-047</option><option value="CSS-048">CSS-048</option><option value="CSS-049">CSS-049</option><option value="CSS-050">CSS-050</option><option value="CSS-051">CSS-051</option><option value="CSS-052">CSS-052</option><option value="CSS-053">CSS-053</option><option value="CSS-054">CSS-054</option><option value="CSS-055">CSS-055</option><option value="CSS-056">CSS-056</option><option value="CSS-057">CSS-057</option><option value="CSS-058">CSS-058</option><option value="CSS-059">CSS-059</option><option value="CSS-060">CSS-060</option><option value="CSS-061">CSS-061</option><option value="CSS-062">CSS-062</option><option value="CSS-063">CSS-063</option><option value="CSS-064">CSS-064</option><option value="CSS-065">CSS-065</option><option value="CSS-066">CSS-066</option><option value="CSS-067">CSS-067</option><option value="CSS-068">CSS-068</option><option value="CSS-069">CSS-069</option><option value="CSS-070">CSS-070</option><option value="CSS-071">CSS-071</option><option value="CSS-072">CSS-072</option><option value="CSS-073">CSS-073</option><option value="CSS-074">CSS-074</option><option value="CSS-075">CSS-075</option><option value="CSS-076">CSS-076</option><option value="CSS-077">CSS-077</option><option value="CSS-078">CSS-078</option><option value="CSS-079">CSS-079</option><option value="CSS-080">CSS-080</option><option value="CSS-081">CSS-081</option><option value="CSS-082">CSS-082</option><option value="CSS-083">CSS-083</option><option value="CSS-084">CSS-084</option><option value="CSS-085">CSS-085</option><option value="CSS-086">CSS-086</option><option value="CSS-087">CSS-087</option><option value="ELA-001">ELA-001</option><option value="ELA-002">ELA-002</option><option value="ELA-003">ELA-003</option><option value="ELA-004">ELA-004</option><option value="ELA-005">ELA-005</option><option value="ELA-006">ELA-006</option><option value="ELA-007">ELA-007</option><option value="ELA-008">ELA-008</option><option value="ELA-009">ELA-009</option><option value="ELA-010">ELA-010</option><option value="ELA-011">ELA-011</option><option value="ELA-012">ELA-012</option><option value="ELA-013">ELA-013</option><option value="ELA-014">ELA-014</option><option value="ELA-015">ELA-015</option><option value="ELA-016">ELA-016</option><option value="ELA-017">ELA-017</option><option value="ELA-018">ELA-018</option><option value="ELA-019">ELA-019</option><option value="ELA-020">ELA-020</option><option value="ELA-021">ELA-021</option><option value="ELA-022">ELA-022</option><option value="ELA-023">ELA-023</option><option value="ELA-024">ELA-024</option><option value="ELA-025">ELA-025</option><option value="ELA-026">ELA-026</option><option value="ELA-027">ELA-027</option><option value="ELA-028">ELA-028</option><option value="ELA-029">ELA-029</option><option value="ELA-030">ELA-030</option><option value="ELA-031">ELA-031</option><option value="ELA-032">ELA-032</option><option value="ELA-033">ELA-033</option><option value="ELA-034">ELA-034</option><option value="ELA-035">ELA-035</option><option value="ELA-036">ELA-036</option><option value="ELA-037">ELA-037</option><option value="ELA-038">ELA-038</option><option value="ELA-039">ELA-039</option><option value="ELA-040">ELA-040</option><option value="ELA-041">ELA-041</option><option value="ELA-042">ELA-042</option><option value="ELA-043">ELA-043</option><option value="ELA-044">ELA-044</option><option value="ELA-045">ELA-045</option><option value="ELA-046">ELA-046</option><option value="ELA-047">ELA-047</option><option value="ELA-048">ELA-048</option><option value="ELA-049">ELA-049</option><option value="ELA-050">ELA-050</option><option value="ELA-051">ELA-051</option><option value="ELA-052">ELA-052</option><option value="ELA-053">ELA-053</option><option value="ELA-054">ELA-054</option><option value="ELA-055">ELA-055</option><option value="ELA-056">ELA-056</option><option value="ELA-057">ELA-057</option><option value="ELA-058">ELA-058</option><option value="ELA-059">ELA-059</option><option value="ELA-060">ELA-060</option><option value="ELA-061">ELA-061</option><option value="ELA-062">ELA-062</option><option value="ELA-063">ELA-063</option><option value="ELA-064">ELA-064</option><option value="ELA-065">ELA-065</option><option value="ELA-066">ELA-066</option><option value="ELA-067">ELA-067</option><option value="ELA-068">ELA-068</option><option value="ELA-069">ELA-069</option><option value="ELA-070">ELA-070</option><option value="ELA-071">ELA-071</option><option value="ELA-072">ELA-072</option><option value="ELA-073">ELA-073</option><option value="ELA-074">ELA-074</option><option value="ELA-075">ELA-075</option><option value="ELA-076">ELA-076</option><option value="ELA-077">ELA-077</option><option value="ELA-078">ELA-078</option><option value="ELA-079">ELA-079</option><option value="ELA-080">ELA-080</option><option value="ELA-081">ELA-081</option><option value="ELA-082">ELA-082</option><option value="ELA-083">ELA-083</option><option value="ELA-084">ELA-084</option><option value="ELA-085">ELA-085</option><option value="ELA-086">ELA-086</option><option value="ELA-087">ELA-087</option><option value="HYD-001">HYD-001</option><option value="HYD-002">HYD-002</option><option value="HYD-003">HYD-003</option><option value="HYD-004">HYD-004</option><option value="HYD-005">HYD-005</option><option value="HYD-006">HYD-006</option><option value="HYD-007">HYD-007</option><option value="HYD-008">HYD-008</option><option value="HYD-009">HYD-009</option><option value="HYD-010">HYD-010</option><option value="HYD-011">HYD-011</option><option value="HYD-012">HYD-012</option><option value="HYD-013">HYD-013</option><option value="HYD-014">HYD-014</option><option value="HYD-015">HYD-015</option><option value="HYD-016">HYD-016</option><option value="HYD-017">HYD-017</option><option value="HYD-018">HYD-018</option><option value="HYD-019">HYD-019</option><option value="HYD-020">HYD-020</option><option value="HYD-021">HYD-021</option><option value="HYD-022">HYD-022</option><option value="HYD-023">HYD-023</option><option value="HYD-024">HYD-024</option><option value="HYD-025">HYD-025</option><option value="HYD-026">HYD-026</option><option value="HYD-027">HYD-027</option><option value="HYD-028">HYD-028</option><option value="HYD-029">HYD-029</option><option value="HYD-030">HYD-030</option><option value="HYD-031">HYD-031</option><option value="HYD-032">HYD-032</option><option value="HYD-033">HYD-033</option><option value="HYD-034">HYD-034</option><option value="HYD-035">HYD-035</option><option value="HYD-036">HYD-036</option><option value="HYD-037">HYD-037</option><option value="HYD-038">HYD-038</option><option value="HYD-039">HYD-039</option><option value="HYD-040">HYD-040</option><option value="HYD-041">HYD-041</option><option value="HYD-042">HYD-042</option><option value="HYD-043">HYD-043</option><option value="HYD-044">HYD-044</option><option value="HYD-045">HYD-045</option><option value="HYD-046">HYD-046</option><option value="HYD-047">HYD-047</option><option value="HYD-048">HYD-048</option><option value="HYD-049">HYD-049</option><option value="HYD-050">HYD-050</option><option value="HYD-051">HYD-051</option><option value="HYD-052">HYD-052</option><option value="HYD-053">HYD-053</option><option value="HYD-054">HYD-054</option><option value="HYD-055">HYD-055</option><option value="HYD-056">HYD-056</option><option value="HYD-057">HYD-057</option><option value="HYD-058">HYD-058</option><option value="HYD-059">HYD-059</option><option value="HYD-060">HYD-060</option><option value="HYD-061">HYD-061</option><option value="HYD-062">HYD-062</option><option value="HYD-063">HYD-063</option><option value="HYD-064">HYD-064</option><option value="HYD-065">HYD-065</option><option value="HYD-066">HYD-066</option><option value="HYD-067">HYD-067</option><option value="HYD-068">HYD-068</option><option value="HYD-069">HYD-069</option><option value="HYD-070">HYD-070</option><option value="HYD-071">HYD-071</option><option value="HYD-072">HYD-072</option><option value="HYD-073">HYD-073</option><option value="HYD-074">HYD-074</option><option value="HYD-075">HYD-075</option><option value="HYD-076">HYD-076</option><option value="HYD-077">HYD-077</option><option value="HYD-078">HYD-078</option><option value="HYD-079">HYD-079</option><option value="HYD-080">HYD-080</option><option value="HYD-081">HYD-081</option><option value="HYD-082">HYD-082</option><option value="HYD-083">HYD-083</option><option value="HYD-084">HYD-084</option><option value="HYD-085">HYD-085</option><option value="HYD-086">HYD-086</option><option value="HYD-087">HYD-087</option><option value="HYD-088">HYD-088</option><option value="HYD-089">HYD-089</option><option value="PMP-001">PMP-001</option><option value="PMP-002">PMP-002</option><option value="PMP-003">PMP-003</option><option value="PMP-004">PMP-004</option><option value="PMP-005">PMP-005</option><option value="PMP-006">PMP-006</option><option value="PMP-007">PMP-007</option><option value="PMP-008">PMP-008</option><option value="PMP-009">PMP-009</option><option value="PMP-010">PMP-010</option><option value="PMP-011">PMP-011</option><option value="PMP-012">PMP-012</option><option value="PMP-013">PMP-013</option><option value="PMP-014">PMP-014</option><option value="PMP-015">PMP-015</option><option value="PMP-016">PMP-016</option><option value="PMP-017">PMP-017</option><option value="PMP-018">PMP-018</option><option value="PMP-019">PMP-019</option><option value="PMP-020">PMP-020</option><option value="PMP-021">PMP-021</option><option value="PMP-022">PMP-022</option><option value="PMP-023">PMP-023</option><option value="PMP-024">PMP-024</option><option value="PMP-025">PMP-025</option><option value="PMP-026">PMP-026</option><option value="PMP-027">PMP-027</option><option value="PMP-028">PMP-028</option><option value="PMP-029">PMP-029</option><option value="PMP-030">PMP-030</option><option value="PMP-031">PMP-031</option><option value="PMP-032">PMP-032</option><option value="PMP-033">PMP-033</option><option value="PMP-034">PMP-034</option><option value="PMP-035">PMP-035</option><option value="PMP-036">PMP-036</option><option value="PMP-037">PMP-037</option><option value="PMP-038">PMP-038</option><option value="PMP-039">PMP-039</option><option value="PMP-040">PMP-040</option><option value="PMP-041">PMP-041</option><option value="PMP-042">PMP-042</option><option value="PMP-043">PMP-043</option><option value="PMP-044">PMP-044</option><option value="PMP-045">PMP-045</option><option value="PMP-046">PMP-046</option><option value="PMP-047">PMP-047</option><option value="PMP-048">PMP-048</option><option value="PMP-049">PMP-049</option><option value="PMP-050">PMP-050</option><option value="PMP-051">PMP-051</option><option value="PMP-052">PMP-052</option><option value="PMP-053">PMP-053</option><option value="PMP-054">PMP-054</option><option value="PMP-055">PMP-055</option><option value="PMP-056">PMP-056</option><option value="PMP-057">PMP-057</option><option value="PMP-058">PMP-058</option><option value="PMP-059">PMP-059</option><option value="PMP-060">PMP-060</option><option value="PMP-061">PMP-061</option><option value="PMP-062">PMP-062</option><option value="PMP-063">PMP-063</option><option value="PMP-064">PMP-064</option><option value="PMP-065">PMP-065</option><option value="PMP-066">PMP-066</option><option value="PMP-067">PMP-067</option><option value="PMP-068">PMP-068</option><option value="PMP-069">PMP-069</option><option value="PMP-070">PMP-070</option><option value="PMP-071">PMP-071</option><option value="PMP-072">PMP-072</option><option value="PMP-073">PMP-073</option><option value="PMP-074">PMP-074</option><option value="PMP-075">PMP-075</option><option value="PMP-076">PMP-076</option><option value="PMP-077">PMP-077</option><option value="PMP-078">PMP-078</option><option value="PMP-079">PMP-079</option><option value="PMP-080">PMP-080</option><option value="PMP-081">PMP-081</option><option value="PMP-082">PMP-082</option><option value="PMP-083">PMP-083</option><option value="PMP-084">PMP-084</option><option value="PMP-085">PMP-085</option><option value="PMP-086">PMP-086</option><option value="PMP-087">PMP-087</option><option value="PTC-001">PTC-001</option><option value="PTC-002">PTC-002</option><option value="PTC-003">PTC-003</option><option value="PTC-004">PTC-004</option><option value="PTC-005">PTC-005</option><option value="PTC-006">PTC-006</option><option value="PTC-007">PTC-007</option><option value="PTC-008">PTC-008</option><option value="PTC-009">PTC-009</option><option value="PTC-010">PTC-010</option><option value="PTC-011">PTC-011</option><option value="PTC-012">PTC-012</option><option value="PTC-013">PTC-013</option><option value="PTC-014">PTC-014</option><option value="PTC-015">PTC-015</option><option value="PTC-016">PTC-016</option><option value="PTC-017">PTC-017</option><option value="PTC-018">PTC-018</option><option value="PTC-019">PTC-019</option><option value="PTC-020">PTC-020</option><option value="PTC-021">PTC-021</option><option value="PTC-022">PTC-022</option><option value="PTC-023">PTC-023</option><option value="PTC-024">PTC-024</option><option value="PTC-025">PTC-025</option><option value="PTC-026">PTC-026</option><option value="PTC-027">PTC-027</option><option value="PTC-028">PTC-028</option><option value="PTC-029">PTC-029</option><option value="PTC-030">PTC-030</option><option value="PTC-031">PTC-031</option><option value="PTC-032">PTC-032</option><option value="PTC-033">PTC-033</option><option value="PTC-034">PTC-034</option><option value="PTC-035">PTC-035</option><option value="PTC-036">PTC-036</option><option value="PTC-037">PTC-037</option><option value="PTC-038">PTC-038</option><option value="PTC-039">PTC-039</option><option value="PTC-040">PTC-040</option><option value="PTC-041">PTC-041</option><option value="PTC-042">PTC-042</option><option value="PTC-043">PTC-043</option><option value="PTC-044">PTC-044</option><option value="PTC-045">PTC-045</option><option value="PTC-046">PTC-046</option><option value="PTC-047">PTC-047</option><option value="PTC-048">PTC-048</option><option value="PTC-049">PTC-049</option><option value="PTC-050">PTC-050</option><option value="PTC-051">PTC-051</option><option value="PTC-052">PTC-052</option><option value="PTC-053">PTC-053</option><option value="PTC-054">PTC-054</option><option value="PTC-055">PTC-055</option><option value="PTC-056">PTC-056</option><option value="PTC-057">PTC-057</option><option value="PTC-058">PTC-058</option><option value="PTC-059">PTC-059</option><option value="PTC-060">PTC-060</option><option value="PTC-061">PTC-061</option><option value="PTC-062">PTC-062</option><option value="PTC-063">PTC-063</option><option value="PTC-064">PTC-064</option><option value="PTC-065">PTC-065</option><option value="PTC-066">PTC-066</option><option value="PTC-067">PTC-067</option><option value="PTC-068">PTC-068</option><option value="PTC-069">PTC-069</option><option value="PTC-070">PTC-070</option><option value="PTC-071">PTC-071</option><option value="PTC-072">PTC-072</option><option value="PTC-073">PTC-073</option><option value="PTC-074">PTC-074</option><option value="PTC-075">PTC-075</option><option value="PTC-076">PTC-076</option><option value="PTC-077">PTC-077</option><option value="PTC-078">PTC-078</option><option value="PTC-079">PTC-079</option><option value="PTC-080">PTC-080</option><option value="PTC-081">PTC-081</option><option value="PTC-082">PTC-082</option><option value="PTC-083">PTC-083</option><option value="PTC-084">PTC-084</option><option value="PTC-085">PTC-085</option><option value="PTC-086">PTC-086</option><option value="PTC-087">PTC-087</option><option value="THM-001">THM-001</option><option value="THM-002">THM-002</option><option value="THM-003">THM-003</option><option value="THM-004">THM-004</option><option value="THM-005">THM-005</option><option value="THM-006">THM-006</option><option value="THM-007">THM-007</option><option value="THM-008">THM-008</option><option value="THM-009">THM-009</option><option value="THM-010">THM-010</option><option value="THM-011">THM-011</option><option value="THM-012">THM-012</option><option value="THM-013">THM-013</option><option value="THM-014">THM-014</option><option value="THM-015">THM-015</option><option value="THM-016">THM-016</option><option value="THM-017">THM-017</option><option value="THM-018">THM-018</option><option value="THM-019">THM-019</option><option value="THM-020">THM-020</option><option value="THM-021">THM-021</option><option value="THM-022">THM-022</option><option value="THM-023">THM-023</option><option value="THM-024">THM-024</option><option value="THM-025">THM-025</option><option value="THM-026">THM-026</option><option value="THM-027">THM-027</option><option value="THM-028">THM-028</option><option value="THM-029">THM-029</option><option value="THM-030">THM-030</option><option value="THM-031">THM-031</option><option value="THM-032">THM-032</option><option value="THM-033">THM-033</option><option value="THM-034">THM-034</option><option value="THM-035">THM-035</option><option value="THM-036">THM-036</option><option value="THM-037">THM-037</option><option value="THM-038">THM-038</option><option value="THM-039">THM-039</option><option value="THM-040">THM-040</option><option value="THM-041">THM-041</option><option value="THM-042">THM-042</option><option value="THM-043">THM-043</option><option value="THM-044">THM-044</option><option value="THM-045">THM-045</option><option value="THM-046">THM-046</option><option value="THM-047">THM-047</option><option value="THM-048">THM-048</option><option value="THM-049">THM-049</option><option value="THM-050">THM-050</option><option value="THM-051">THM-051</option><option value="THM-052">THM-052</option><option value="THM-053">THM-053</option><option value="THM-054">THM-054</option><option value="THM-055">THM-055</option><option value="THM-056">THM-056</option><option value="THM-057">THM-057</option><option value="THM-058">THM-058</option><option value="THM-059">THM-059</option><option value="THM-060">THM-060</option><option value="THM-061">THM-061</option><option value="THM-062">THM-062</option><option value="THM-063">THM-063</option><option value="THM-064">THM-064</option><option value="THM-065">THM-065</option><option value="THM-066">THM-066</option><option value="THM-067">THM-067</option><option value="THM-068">THM-068</option><option value="THM-069">THM-069</option><option value="THM-070">THM-070</option><option value="THM-071">THM-071</option><option value="THM-072">THM-072</option><option value="THM-073">THM-073</option><option value="THM-074">THM-074</option><option value="THM-075">THM-075</option><option value="THM-076">THM-076</option><option value="THM-077">THM-077</option><option value="THM-078">THM-078</option><option value="THM-079">THM-079</option><option value="THM-080">THM-080</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe">Europe</option><option value="India" selected>India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America">North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor">Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_6ee1e7d6b0bb.html">Clear filters</a></form>
+<nav><a href="p_51f8d883f5ba.html" class="">Executive overview</a><a href="p_671c9132c4e4.html" class="">Data health</a><a href="p_9710ab8bdf57.html" class="">Demand explorer</a><a href="p_a2e9b469a7b9.html" class="">Anomaly monitor</a><a href="p_6866c7814d25.html" class="">Forecast &amp; accuracy</a><a href="p_c722f411ee44.html" class="">Macro lead/lag</a><a href="p_b6b4b44bdab0.html" class="">What-if</a><a href="p_e62da2b01ea8.html" class="">Procurement (P90)</a><a href="p_dd9b620e8d0c.html" class="">Lifecycle</a><a href="p_f925c1b78db5.html" class="">Stockouts &amp; lost sales</a><a href="p_3d8f14e1a29d.html" class="on">Early warning</a><a href="p_6e3c0e0e3508.html" class="">Download</a></nav>
+<p class="scope">Showing Region India</p>
+<h2>Early warning</h2>
+<section class="kpis"><div class="kpi tone" style="--tone:#dc3c3d"><div class="l">⛔ Critical</div><div class="v">11 series</div><div class="s">4% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#f18a59"><div class="l">▲ Serious</div><div class="v">31 series</div><div class="s">4% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#fbb315"><div class="l">● Warning</div><div class="v">19 series</div><div class="s">3% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#0aac23"><div class="l">✓ OK</div><div class="v">456 series</div><div class="s">89% of next-12-month volume</div></div></section><div class="row c2"><div><figure class="ch"><div class="hd"><h3>Every series: size against expected change</h3></div><p class="sub">Dotted lines mark a ±40% move. Hover a point for the reasons. Click a level in the legend to hide it.</p><div id="c1112" class="plot" style="height:420px" role="img" aria-label="Every series: size against expected change"></div><script>P("c1112",[{"type":"scattergl","mode":"markers","x":[2978.0,2374.0,2276.0,2156.0,2006.0,1756.0,1731.0,1714.0,1679.0,1582.0,1494.0,1448.0,1437.0,1397.0,1365.0,1352.0,1346.0,1337.0,1297.0,1294.0,1293.0,1280.0,1279.0,1253.0,1248.0,1225.0,1213.0,1207.0,1207.0,1204.0,1203.0,1182.0,1171.0,1164.0,1128.0,1119.0,1110.0,1087.0,1066.0,1062.0,1060.0,1057.0,1051.0,1050.0,1044.0,1033.0,1032.0,1024.0,1011.0,1006.0,1001.0,999.0,998.0,997.0,995.0,991.0,990.0,989.0,984.0,978.0,966.0,958.0,956.0,949.0,946.0,945.0,941.0,939.0,938.0,935.0,925.0,924.0,919.0,912.0,906.0,902.0,899.0,899.0,899.0,899.0,896.0,891.0,891.0,890.0,889.0,889.0,882.0,880.0,875.0,873.0,873.0,865.0,862.0,857.0,855.0,855.0,847.0,833.0,832.0,831.0,828.0,824.0,823.0,820.0,820.0,819.0,808.0,807.0,806.0,802.0,794.0,787.0,781.0,780.0,778.0,777.0,767.0,766.0,766.0,759.0,753.0,752.0,747.0,746.0,745.0,735.0,732.0,730.0,730.0,729.0,728.0,727.0,722.0,722.0,716.0,715.0,715.0,709.0,709.0,708.0,702.0,701.0,700.0,700.0,698.0,694.0,692.0,689.0,688.0,681.0,679.0,677.0,667.0,667.0,665.0,664.0,663.0,662.0,660.0,660.0,659.0,658.0,657.0,657.0,654.0,654.0,653.0,650.0,646.0,645.0,643.0,643.0,641.0,639.0,639.0,636.0,636.0,635.0,634.0,631.0,628.0,627.0,624.0,624.0,623.0,622.0,621.0,621.0,619.0,612.0,612.0,611.0,609.0,608.0,607.0,607.0,605.0,603.0,602.0,602.0,598.0,598.0,598.0,597.0,596.0,593.0,592.0,586.0,585.0,584.0,582.0,581.0,581.0,581.0,580.0,576.0,574.0,571.0,571.0,564.0,564.0,562.0,562.0,561.0,559.0,556.0,554.0,554.0,553.0,553.0,553.0,553.0,552.0,551.0,549.0,549.0,546.0,545.0,544.0,544.0,543.0,542.0,540.0,537.0,536.0,535.0,532.0,531.0,530.0,529.0,529.0,526.0,526.0,523.0,521.0,521.0,519.0,517.0,515.0,514.0,514.0,507.0,507.0,506.0,505.0,504.0,504.0,500.0,497.0,497.0,497.0,496.0,494.0,494.0,493.0,491.0,489.0,488.0,485.0,484.0,482.0,482.0,481.0,476.0,475.0,473.0,473.0,472.0,466.0,466.0,463.0,462.0,457.0,455.0,454.0,453.0,453.0,452.0,451.0,451.0,451.0,450.0,448.0,447.0,444.0,443.0,443.0,442.0,442.0,438.0,438.0,434.0,433.0,431.0,430.0,429.0,427.0,426.0,425.0,424.0,423.0,419.0,418.0,418.0,417.0,417.0,413.0,412.0,412.0,411.0,411.0,407.0,406.0,405.0,404.0,403.0,403.0,400.0,399.0,399.0,397.0,395.0,393.0,392.0,389.0,386.0,384.0,383.0,381.0,380.0,380.0,374.0,373.0,373.0,370.0,368.0,366.0,362.0,357.0,356.0,355.0,352.0,350.0,350.0,349.0,349.0,348.0,347.0,346.0,344.0,344.0,344.0,344.0,343.0,339.0,337.0,337.0,336.0,336.0,335.0,330.0,329.0,329.0,328.0,327.0,322.0,322.0,320.0,318.0,317.0,312.0,310.0,309.0,308.0,303.0,302.0,302.0,301.0,296.0,294.0,292.0,292.0,291.0,289.0,286.0,286.0,281.0,280.0,279.0,279.0,278.0,277.0,271.0,271.0,270.0,268.0,268.0,268.0,266.0,265.0,264.0,263.0,262.0,261.0,254.0,251.0,250.0,248.0,242.0,241.0,240.0,238.0,238.0,237.0,232.0,229.0,227.0,221.0,218.0,216.0,210.0,204.0,198.0,193.0,180.0,159.0,158.0,150.0,149.0,146.0,129.0,120.0,110.0,94.0,87.0,74.0],"y":[1.2580754845290718,4.305799648506151,-1.6256590509666082,-4.777365491651206,8.140161725067385,-5.125284738041002,5.484460694698354,2.084574151280524,-0.8933889219773675,-6.005056890012642,-3.2797858099062918,-1.7265193370165748,-9.603340292275574,2.9476787030213707,-15.384615384615385,-9.319526627218936,5.15625,6.53386454183267,-3.6237471087124136,-3.554868624420402,-2.3975251353441607,15.107913669064748,3.899268887083672,-9.816440542697526,-4.807692307692308,2.083333333333333,4.478897502153316,-1.739850869925435,-1.6570008285004143,0.9220452640402346,-9.060681629260182,1.4592274678111588,-3.330486763450043,1.2173913043478262,2.0814479638009047,19.67914438502674,2.209944751381215,-16.283348666053357,-7.223264540337711,13.340448239060832,-6.132075471698113,-9.839167455061496,1.2524084778420037,13.02475780409042,3.3663366336633667,0.7804878048780488,4.878048780487805,-8.88671875,11.098901098901099,13.160854893138357,-6.293706293706294,1.21580547112462,-1.402805611222445,-8.72617853560682,-2.3115577889447234,-9.58627648839556,-3.8383838383838382,-3.5389282103134483,7.540983606557377,8.908685968819599,9.39977349943375,8.493771234428086,1.0570824524312896,3.943044906900329,8.36197021764032,5.233853006681515,-6.057385759829968,6.947608200455581,37.13450292397661,13.196125907990314,1.6483516483516485,16.962025316455694,-0.1088139281828074,4.228571428571429,-0.8830022075055187,18.997361477572557,2.508551881413911,-4.671857619577309,-0.6674082313681869,5.3927315357561545,1.9340159271899888,2.0618556701030926,9.057527539779683,3.608847497089639,-8.323959505061868,4.465334900117509,-0.11337868480725624,-13.863636363636363,14.528795811518325,7.777777777777778,7.644882860665844,17.050067658998646,-1.8561484918793503,3.878787878787879,-5.614035087719298,3.1363088057901085,-0.47225501770956313,6.114649681528663,7.354838709677419,5.323193916349809,6.563706563706563,-10.558252427184465,8.005249343832022,-3.414634146341464,0.1221001221001221,3.018867924528302,-5.693069306930694,2.5412960609911055,3.865979381443299,1.1349306431273645,11.988716502115656,3.963011889035667,14.852941176470589,16.94152923538231,14.076246334310852,-3.7323037323037322,-10.039113428943937,1.0554089709762533,10.85383502170767,-3.4255599472990776,7.264957264957266,-4.122340425531915,-1.07095046854083,15.123456790123457,26.916524701873932,10.36036036036036,3.536067892503536,17.932148626817447,2.8169014084507045,-2.606310013717421,0.5524861878453038,-11.966987620357635,5.094614264919942,3.4383954154727796,-8.659217877094973,8.006042296072508,3.3236994219653178,0.8534850640113799,-3.1029619181946404,10.625,6.042296072507553,8.179012345679013,0.0,19.250425894378196,1.1594202898550725,2.0588235294117645,-6.791907514450866,8.675078864353312,-0.872093023255814,8.959999999999999,2.878787878787879,10.98360655737705,11.912751677852349,13.242784380305602,2.465331278890601,7.792207792207792,5.071315372424722,-4.682779456193353,25.23719165085389,1.8518518518518516,-3.793626707132018,8.760330578512397,-16.7427701674277,-6.69710806697108,5.144694533762058,27.734375,-7.656967840735068,0.30864197530864196,13.333333333333334,16.216216216216218,-2.021772939346812,4.723127035830619,16.33393829401089,-4.225352112676056,7.575757575757576,13.368983957219251,-12.578616352201259,1.1146496815286624,18.50467289719626,-5.071315372424722,3.6303630363036308,-6.8580542264752795,-3.8461538461538463,4.522613065326634,-1.7656500802568218,2.6402640264026402,20.116054158607348,11.091234347048301,-6.78513731825525,20.23575638506876,8.703374777975133,7.570422535211267,18.482490272373543,4.647160068846816,15.399239543726237,1.1666666666666667,-3.6363636363636362,3.7865748709122204,5.244755244755245,4.878048780487805,-7.5250836120401345,-3.177257525083612,6.405693950177936,0.5050505050505051,5.673758865248227,2.951388888888889,-5.236486486486487,13.346228239845262,-10.76923076923077,-14.554794520547945,5.626134301270418,2.4691358024691357,5.636363636363637,11.946050096339114,-10.0,4.537205081669692,13.88888888888889,5.156537753222836,7.129455909943714,6.015037593984962,12.574850299401197,-3.3807829181494666,-3.202846975088968,-4.991087344028521,6.273764258555133,3.3457249070631967,28.240740740740737,10.358565737051793,10.6,-2.1699819168173597,10.159362549800797,0.9124087591240875,-2.536231884057971,9.542743538767395,2.6168224299065423,-3.4608378870673953,13.987473903966595,5.009633911368015,-1.8382352941176472,6.666666666666667,-2.0257826887661143,-10.885608856088561,-2.9629629629629632,-0.931098696461825,-7.649253731343284,2.099236641221374,26.066350710900476,14.686825053995682,10.416666666666668,-4.158790170132325,18.080357142857142,-6.4638783269961975,21.75925925925926,6.73469387755102,13.260869565217392,10.38135593220339,-5.780346820809249,4.0241448692152915,-11.262135922330096,-3.11284046692607,12.967032967032969,8.333333333333332,-1.7751479289940828,16.859122401847575,6.315789473684211,-4.166666666666666,-5.357142857142857,0.8064516129032258,3.7578288100208765,2.263374485596708,9.230769230769232,12.217194570135746,18.465227817745802,14.087759815242496,6.021505376344086,10.585585585585585,-0.6134969325153374,3.389830508474576,-10.103092783505154,11.778290993071593,22.95918367346939,-4.356846473029045,7.847533632286996,-8.823529411764707,-6.526315789473684,11.82033096926714,22.857142857142858,-0.6355932203389831,0.8658008658008658,8.878504672897195,11.031175059952037,11.864406779661017,2.0089285714285716,1.1111111111111112,16.41025641025641,1.7977528089887642,17.662337662337663,3.1963470319634704,-14.19068736141907,17.142857142857142,17.142857142857142,-11.777777777777777,-4.017857142857143,-1.5659955257270695,13.26530612244898,3.5046728971962615,-4.514672686230249,24.507042253521128,14.805194805194805,-2.73972602739726,2.336448598130841,-0.2304147465437788,12.467532467532468,3.110047846889952,4.622871046228711,-3.4965034965034967,16.666666666666664,27.164179104477608,7.868020304568528,6.801007556675064,11.023622047244094,5.012531328320802,-5.263157894736842,-12.918660287081341,3.4739454094292808,-15.827338129496402,6.994818652849741,6.7357512953367875,2.4875621890547266,-7.0559610705596105,0.4889975550122249,13.687150837988826,-2.4630541871921183,-6.172839506172839,6.315789473684211,16.473988439306357,2.0253164556962027,37.45704467353952,-1.7543859649122806,0.7575757575757576,-3.5264483627204033,13.8328530259366,-19.338422391857506,-8.673469387755102,3.183023872679045,-3.3678756476683938,-4.6875,15.36144578313253,-2.099737532808399,10.787172011661808,4.10958904109589,-8.55614973262032,-0.5361930294906166,3.6111111111111107,-14.054054054054054,16.08832807570978,12.962962962962962,5.539358600583091,7.530120481927711,-5.337078651685393,3.8011695906432745,-1.4204545454545454,5.740181268882175,-3.1428571428571432,-0.8595988538681949,9.748427672955975,21.254355400696863,3.582089552238806,-13.583815028901732,13.531353135313532,-0.5813953488372093,1.4749262536873156,4.242424242424243,19.93006993006993,12.624584717607974,-2.0771513353115725,0.5970149253731344,27.756653992395435,-5.654761904761905,7.0287539936102235,8.91089108910891,18.345323741007196,7.868852459016394,4.45859872611465,1.8691588785046727,-0.9316770186335404,-1.2422360248447204,19.850187265917604,-7.861635220125786,-5.3627760252365935,-4.166666666666666,15.241635687732341,-5.501618122977346,-15.584415584415584,5.574912891986063,14.82889733840304,6.713780918727916,14.44866920152091,2.7777777777777777,7.2992700729927,3.180212014134275,8.955223880597014,-8.59106529209622,8.646616541353383,30.59360730593607,3.6231884057971016,5.2434456928838955,-17.5,20.25862068965517,14.814814814814813,9.019607843137255,-0.7220216606498195,22.624434389140273,19.383259911894275,11.11111111111111,7.630522088353414,12.133891213389122,22.93577981651376,1.5267175572519083,-0.37735849056603776,-3.4090909090909087,3.9525691699604746,-9.16030534351145,0.38461538461538464,4.526748971193416,11.061946902654867,9.170305676855897,-4.435483870967742,-4.132231404958678,33.88888888888889,1.694915254237288,11.214953271028037,-8.823529411764707,-8.438818565400844,-1.7241379310344827,4.090909090909091,4.6082949308755765,19.45945945945946,7.389162561576355,-2.314814814814815,2.941176470588235,7.368421052631578,2.0618556701030926,7.222222222222221,17.647058823529413,21.374045801526716,6.0402684563758395,26.05042016806723,-3.3557046979865772,8.955223880597014,8.403361344537815,33.33333333333333,-3.6363636363636362,3.296703296703297,3.571428571428571,-6.756756756756757],"name":"\u2713 OK","marker":{"color":"#0aac23","size":7,"opacity":0.45,"line":{"color":"#fff","width":1}},"customdata":[["PTC-006","India",""],["PMP-015","India",""],["PMP-009","India",""],["ELA-008","India",""],["BSS-069","India",""],["BSS-058","India",""],["BSS-008","India",""],["BSS-062","India",""],["PMP-007","India",""],["PMP-074","India",""],["THM-049","India",""],["CSS-006","India",""],["THM-005","India",""],["HYD-010","India",""],["PMP-037","India",""],["PMP-010","India",""],["PMP-004","India",""],["THM-031","India",""],["PTC-055","India",""],["BSS-009","India",""],["BSS-066","India",""],["THM-062","India",""],["BSS-060","India",""],["CSS-001","India",""],["ELA-003","India",""],["BSS-015","India",""],["BSS-003","India",""],["BSS-020","India",""],["BSS-081","India",""],["ELA-027","India",""],["CSS-017","India",""],["THM-026","India",""],["BSS-041","India",""],["CSS-038","India",""],["BSS-075","India",""],["PMP-070","India",""],["CSS-068","India",""],["THM-043","India",""],["THM-048","India",""],["BSS-083","India",""],["PMP-085","India",""],["PTC-057","India",""],["CSS-079","India",""],["BSS-047","India",""],["PMP-034","India",""],["PTC-022","India",""],["BSS-025","India",""],["BSS-029","India",""],["BSS-032","India",""],["HYD-074","India",""],["CSS-021","India",""],["PMP-044","India",""],["PTC-011","India",""],["CSS-043","India",""],["THM-073","India",""],["CSS-027","India",""],["PTC-061","India",""],["PTC-017","India",""],["PMP-061","India",""],["THM-058","India",""],["HYD-082","India",""],["PMP-027","India",""],["HYD-018","India",""],["BSS-055","India",""],["BSS-084","India",""],["PMP-025","India",""],["CSS-047","India",""],["PTC-062","India",""],["THM-030","India",""],["BSS-007","India",""],["BSS-065","India",""],["PTC-016","India",""],["BSS-049","India",""],["CSS-014","India",""],["HYD-055","India",""],["THM-061","India",""],["BSS-002","India",""],["BSS-067","India",""],["HYD-049","India",""],["PMP-066","India",""],["BSS-048","India",""],["CSS-026","India",""],["THM-071","India",""],["CSS-062","India",""],["PMP-002","India",""],["PTC-018","India",""],["THM-055","India",""],["THM-068","India",""],["HYD-040","India",""],["THM-010","India",""],["THM-020","India",""],["BSS-031","India",""],["CSS-082","India",""],["BSS-057","India",""],["THM-041","India",""],["THM-076","India",""],["CSS-007","India",""],["THM-007","India",""],["PMP-058","India",""],["PMP-005","India",""],["PTC-079","India",""],["PTC-039","India",""],["PMP-038","India",""],["BSS-001","India",""],["BSS-035","India",""],["THM-074","India",""],["HYD-067","India",""],["CSS-074","India",""],["THM-027","India",""],["THM-078","India",""],["CSS-087","India",""],["BSS-054","India",""],["HYD-086","India",""],["BSS-074","India",""],["ELA-032","India",""],["THM-040","India",""],["CSS-072","India",""],["CSS-060","India",""],["PMP-071","India",""],["THM-052","India",""],["HYD-072","India",""],["HYD-012","India",""],["CSS-046","India",""],["CSS-078","India",""],["PMP-062","India",""],["CSS-071","India",""],["BSS-040","India",""],["HYD-079","India",""],["THM-023","India",""],["BSS-021","India",""],["CSS-063","India",""],["PTC-043","India",""],["HYD-007","India",""],["THM-044","India",""],["PTC-064","India",""],["CSS-070","India",""],["PMP-023","India",""],["BSS-013","India",""],["PMP-041","India",""],["PMP-075","India",""],["ELA-069","India",""],["CSS-081","India",""],["THM-013","India",""],["THM-033","India",""],["BSS-036","India",""],["BSS-022","India",""],["CSS-053","India",""],["THM-015","India",""],["HYD-051","India",""],["PMP-086","India",""],["THM-045","India",""],["PMP-049","India",""],["THM-059","India",""],["THM-072","India",""],["PMP-080","India",""],["HYD-042","India",""],["THM-017","India",""],["THM-021","India",""],["BSS-071","India",""],["THM-067","India",""],["PTC-020","India",""],["HYD-011","India",""],["BSS-039","India",""],["ELA-010","India",""],["HYD-005","India",""],["PMP-033","India",""],["PTC-042","India",""],["THM-025","India",""],["PMP-054","India",""],["HYD-063","India",""],["PTC-012","India",""],["THM-003","India",""],["CSS-013","India",""],["PTC-049","India",""],["THM-079","India",""],["HYD-089","India",""],["PTC-081","India",""],["PMP-065","India",""],["THM-064","India",""],["CSS-052","India",""],["PTC-048","India",""],["CSS-003","India",""],["ELA-035","India",""],["THM-022","India",""],["CSS-019","India",""],["CSS-037","India",""],["PMP-083","India",""],["THM-070","India",""],["PTC-003","India",""],["CSS-010","India",""],["PMP-012","India",""],["ELA-073","India",""],["PTC-034","India",""],["CSS-067","India",""],["HYD-084","India",""],["THM-069","India",""],["HYD-016","India",""],["ELA-030","India",""],["PMP-032","India",""],["PMP-072","India",""],["CSS-065","India",""],["CSS-086","India",""],["PMP-069","India",""],["BSS-011","India",""],["BSS-026","India",""],["HYD-022","India",""],["PTC-078","India",""],["HYD-047","India",""],["ELA-038","India",""],["ELA-056","India",""],["PTC-036","India",""],["BSS-078","India",""],["CSS-080","India",""],["HYD-046","India",""],["BSS-051","India",""],["ELA-047","India",""],["HYD-030","India",""],["CSS-031","India",""],["THM-024","India",""],["BSS-076","India",""],["CSS-032","India",""],["CSS-030","India",""],["ELA-023","India",""],["PTC-002","India",""],["THM-077","India",""],["PMP-029","India",""],["ELA-013","India",""],["PMP-059","India",""],["CSS-012","India",""],["CSS-066","India",""],["PMP-031","India",""],["PTC-087","India",""],["HYD-024","India",""],["PTC-030","India",""],["CSS-033","India",""],["THM-042","India",""],["HYD-058","India",""],["PMP-021","India",""],["ELA-053","India",""],["PMP-018","India",""],["BSS-068","India",""],["PMP-016","India",""],["PMP-082","India",""],["HYD-039","India",""],["ELA-043","India",""],["PTC-019","India",""],["PTC-069","India",""],["ELA-029","India",""],["BSS-056","India",""],["CSS-041","India",""],["PMP-068","India",""],["CSS-042","India",""],["THM-039","India",""],["BSS-006","India",""],["ELA-071","India",""],["ELA-081","India",""],["BSS-045","India",""],["THM-054","India",""],["ELA-062","India",""],["HYD-075","India",""],["THM-046","India",""],["CSS-076","India",""],["PTC-060","India",""],["THM-006","India",""],["PMP-026","India",""],["CSS-004","India",""],["HYD-085","India",""],["BSS-077","India",""],["BSS-037","India",""],["CSS-044","India",""],["HYD-027","India",""],["PTC-008","India",""],["CSS-011","India",""],["CSS-028","India",""],["PTC-028","India",""],["ELA-016","India",""],["ELA-044","India",""],["CSS-084","India",""],["HYD-083","India",""],["PTC-072","India",""],["ELA-025","India",""],["PTC-013","India",""],["PMP-047","India",""],["ELA-087","India",""],["PTC-082","India",""],["CSS-035","India",""],["THM-057","India",""],["CSS-059","India",""],["ELA-040","India",""],["HYD-071","India",""],["PMP-057","India",""],["ELA-015","India",""],["THM-002","India",""],["PMP-043","India",""],["THM-038","India",""],["CSS-057","India",""],["HYD-038","India",""],["PTC-047","India",""],["ELA-064","India",""],["PMP-035","India",""],["THM-034","India",""],["ELA-022","India",""],["PTC-046","India",""],["HYD-036","India",""],["THM-053","India",""],["CSS-025","India",""],["PTC-080","India",""],["PMP-073","India",""],["THM-014","India",""],["ELA-060","India",""],["HYD-041","India",""],["PTC-045","India",""],["HYD-034","India",""],["BSS-079","India",""],["CSS-002","India",""],["CSS-050","India",""],["HYD-053","India",""],["PTC-052","India",""],["PMP-013","India",""],["CSS-009","India",""],["HYD-006","India",""],["HYD-003","India",""],["ELA-011","India",""],["HYD-037","India",""],["CSS-018","India",""],["PTC-031","India",""],["ELA-061","India",""],["HYD-077","India",""],["PMP-046","India",""],["BSS-010","India",""],["PTC-014","India",""],["ELA-070","India",""],["CSS-034","India",""],["HYD-068","India",""],["PTC-059","India",""],["HYD-032","India",""],["HYD-035","India",""],["PTC-035","India",""],["BSS-064","India",""],["CSS-056","India",""],["PMP-052","India",""],["PTC-058","India",""],["PTC-044","India",""],["ELA-078","India",""],["ELA-051","India",""],["PTC-007","India",""],["PMP-045","India",""],["HYD-045","India",""],["HYD-061","India",""],["HYD-066","India",""],["PTC-056","India",""],["PTC-074","India",""],["HYD-026","India",""],["PTC-053","India",""],["ELA-024","India",""],["ELA-028","India",""],["CSS-008","India",""],["ELA-054","India",""],["THM-065","India",""],["ELA-002","India",""],["THM-036","India",""],["ELA-086","India",""],["CSS-040","India",""],["CSS-051","India",""],["CSS-064","India",""],["PTC-070","India",""],["PMP-081","India",""],["HYD-052","India",""],["ELA-019","India",""],["PTC-038","India",""],["PTC-077","India",""],["PTC-083","India",""],["THM-037","India",""],["HYD-076","India",""],["HYD-017","India",""],["BSS-016","India",""],["HYD-060","India",""],["ELA-074","India",""],["PTC-023","India",""],["HYD-019","India",""],["HYD-033","India",""],["HYD-028","India",""],["PMP-014","India",""],["ELA-079","India",""],["HYD-059","India",""],["CSS-048","India",""],["ELA-041","India",""],["HYD-069","India",""],["PTC-065","India",""],["ELA-001","India",""],["PTC-076","India",""],["HYD-078","India",""],["CSS-085","India",""],["ELA-009","India",""],["PTC-086","India",""],["HYD-087","India",""],["THM-016","India",""],["ELA-007","India",""],["ELA-058","India",""],["PTC-033","India",""],["ELA-066","India",""],["PMP-036","India",""],["PTC-066","India",""],["ELA-034","India",""],["HYD-025","India",""],["HYD-062","India",""],["ELA-026","India",""],["ELA-077","India",""],["ELA-083","India",""],["HYD-080","India",""],["PMP-008","India",""],["CSS-055","India",""],["ELA-072","India",""],["HYD-029","India",""],["ELA-075","India",""],["BSS-072","India",""],["HYD-023","India",""],["THM-051","India",""],["THM-004","India",""],["HYD-008","India",""],["CSS-005","India",""],["PTC-004","India",""],["HYD-044","India",""],["PMP-011","India",""],["PTC-063","India",""],["CSS-036","India",""],["ELA-006","India",""],["ELA-046","India",""],["ELA-018","India",""],["ELA-065","India",""],["PTC-015","India",""],["ELA-076","India",""],["HYD-013","India",""],["ELA-048","India",""],["ELA-037","India",""],["ELA-082","India",""],["ELA-085","India",""],["THM-063","India",""],["HYD-088","India",""],["PTC-024","India",""],["ELA-052","India",""],["ELA-067","India",""],["PMP-040","India",""],["HYD-009","India",""],["PMP-064","India",""],["HYD-065","India",""],["CSS-024","India",""],["HYD-014","India",""],["HYD-004","India",""],["PTC-010","India",""],["ELA-063","India",""],["ELA-055","India",""],["PMP-001","India",""],["PTC-001","India",""],["HYD-001","India",""],["ELA-012","India",""]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[3354.0,1309.0,1234.0,1057.0,787.0,785.0,753.0,714.0,709.0,574.0,549.0,442.0,414.0,352.0,230.0,177.0,1.0,1.0,1.0],"y":[-20.81097197376267,-20.55003819709702,-24.473257698541328,-35.099337748344375,-35.45108005082592,-32.86624203821656,-27.091633466135455,-8.403361344537815,-20.87447108603667,-34.84320557491289,-31.147540983606557,10.5,2.4752475247524752,19.727891156462583,null,41.6,null,null,null],"name":"\u25cf Warning","marker":{"color":"#fbb315","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["PTC-021","India","wide P10-P90"],["HYD-015","India","wide P10-P90"],["BSS-027","India","wide P10-P90"],["PMP-003","India","wide P10-P90; rule: after_eol"],["PTC-032","India","wide P10-P90"],["PMP-053","India","wide P10-P90"],["CSS-015","India","wide P10-P90"],["PTC-075","India","model risk: inputs outside training range"],["THM-001","India","wide P10-P90"],["THM-075","India","model risk: inputs outside training range; wide P10-P90"],["ELA-045","India","wide P10-P90"],["PTC-073","India","model risk: inputs outside training range"],["HYD-064","India","model risk: inputs outside training range"],["PMP-006","India","model risk: inputs outside training range"],["PMP-020","India","wide P10-P90; rule: new_launch_ramp"],["HYD-050","India","moves +42% vs last 12m"],["CSS-045","India","model risk: dormant (last 6 months zero); rule: lost_account"],["ELA-084","India","model risk: dormant (last 6 months zero); rule: lost_account"],["PMP-076","India","model risk: dormant (last 6 months zero); rule: lost_account"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[858.0,810.0,716.0,686.0,671.0,671.0,649.0,649.0,641.0,636.0,623.0,588.0,582.0,573.0,512.0,503.0,500.0,458.0,435.0,414.0,365.0,364.0,360.0,331.0,325.0,277.0,259.0,192.0,160.0,118.0,95.0],"y":[-15.85081585081585,-6.172839506172839,-37.43016759776536,11.003236245954692,-0.5961251862891207,-7.898658718330849,-1.694915254237288,-10.785824345146379,0.3129890453834116,-9.276729559748427,-6.741573033707865,11.787072243346007,2.2847100175746924,-7.155322862129145,-8.984375,4.5738045738045745,-1.0,11.435523114355231,29.080118694362017,16.619718309859156,20.86092715231788,-17.032967032967033,-40.55555555555556,5.7507987220447285,-9.230769230769232,-11.913357400722022,150.0,150.0,-97.5,-96.61016949152543,10.465116279069768],"name":"\u25b2 Serious","marker":{"color":"#f18a59","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["CSS-023","India","bias alarm (TS -3.4, backtest under-forecast); wide P10-P90"],["THM-029","India","bias alarm (TS -3.2, backtest under-forecast)"],["PTC-068","India","bias alarm (TS -3.3, backtest under-forecast); model risk: inputs outside training range; wide P10-P90"],["CSS-077","India","bias alarm (TS +3.5, backtest over-forecast)"],["BSS-050","India","bias alarm (TS -3.2, backtest under-forecast)"],["CSS-016","India","bias alarm (TS -3.5, backtest under-forecast)"],["BSS-042","India","bias alarm (TS -3.2, backtest under-forecast)"],["PTC-037","India","bias alarm (TS -3.2, backtest under-forecast)"],["CSS-073","India","bias alarm (TS -3.4, backtest under-forecast)"],["PMP-063","India","bias alarm (TS -3.4, backtest under-forecast)"],["BSS-023","India","bias alarm (TS -3.1, backtest under-forecast)"],["PMP-048","India","bias alarm (TS +3.4, backtest over-forecast)"],["CSS-029","India","bias alarm (TS -3.3, backtest under-forecast)"],["BSS-005","India","bias alarm (TS -3.2, backtest under-forecast)"],["BSS-061","India","bias alarm (TS -3.1, backtest under-forecast)"],["HYD-021","India","bias alarm (TS +3.1, backtest over-forecast)"],["PMP-051","India","bias alarm (TS +3.5, backtest over-forecast)"],["PMP-050","India","bias alarm (TS +3.1, backtest over-forecast)"],["ELA-005","India","bias alarm (TS +3.2, backtest over-forecast)"],["CSS-054","India","bias alarm (TS -3.4, backtest under-forecast)"],["ELA-080","India","bias alarm (TS +3.5, backtest over-forecast)"],["ELA-050","India","bias alarm (TS -3.2, backtest under-forecast)"],["PTC-054","India","model risk: inputs outside training range; moves -41% vs last 12m; wide P10-P90"],["THM-035","India","bias alarm (TS +3.4, backtest over-forecast)"],["ELA-004","India","bias alarm (TS -3.3, backtest under-forecast)"],["HYD-002","India","bias alarm (TS -3.4, backtest under-forecast)"],["THM-011","India","model risk: short history (<12 months); moves +311% vs last 12m"],["ELA-017","India","model risk: short history (<12 months); moves +215% vs last 12m"],["BSS-082","India","model risk: dormant (last 6 months zero); moves -98% vs last 12m; wide P10-P90"],["PMP-022","India","model risk: dormant (last 6 months zero); moves -97% vs last 12m; wide P10-P90"],["PTC-009","India","bias alarm (TS +3.4, backtest over-forecast)"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[2078.0,1758.0,1275.0,1184.0,1026.0,991.0,919.0,904.0,892.0,886.0,885.0],"y":[-8.46968238691049,-0.17064846416382254,-12.627450980392158,0.8517887563884157,-5.263157894736842,-12.31079717457114,-42.54624591947769,-0.7743362831858407,-12.219730941704036,-7.336343115124154,-19.2090395480226],"name":"\u26d4 Critical","marker":{"color":"#dc3c3d","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["BSS-017","India","bias alarm (TS -3.2, backtest under-forecast)"],["THM-008","India","bias alarm (TS -3.5, backtest under-forecast)"],["BSS-004","India","bias alarm (TS -3.1, backtest under-forecast)"],["BSS-059","India","bias alarm (TS -3.2, backtest under-forecast)"],["BSS-028","India","bias alarm (TS -3.2, backtest under-forecast)"],["PTC-085","India","bias alarm (TS -3.4, backtest under-forecast)"],["PTC-005","India","bias alarm (TS -3.4, backtest under-forecast); moves -43% vs last 12m; rule: after_eol"],["BSS-019","India","model risk: inputs outside training range"],["CSS-022","India","bias alarm (TS -3.2, backtest under-forecast)"],["HYD-070","India","bias alarm (TS -3.2, backtest under-forecast)"],["THM-047","India","bias alarm (TS -3.5, backtest under-forecast)"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"units, larger of last or next 12 months (log)"},"automargin":true,"showline":true,"showgrid":true,"type":"log"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"next 12 vs last 12"},"automargin":true,"showline":true,"ticksuffix":"%","range":[-160,160]},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"shapes":[{"type":"line","x0":0,"x1":1,"xref":"paper","y0":-40,"y1":-40,"line":{"color":"#4a4a4a","width":1,"dash":"dot"}},{"type":"line","x0":0,"x1":1,"xref":"paper","y0":40,"y1":40,"line":{"color":"#4a4a4a","width":1,"dash":"dot"}},{"type":"line","x0":0,"x1":1,"xref":"paper","y0":0,"y1":0,"line":{"color":"#c9c9c9","width":1}}]})</script></figure></div><div><figure class="ch"><div class="hd"><h3>Bias alarm: tracking signal per series</h3></div><p class="sub">Cumulative error ÷ (1.25 × MAE × √months) on the 19-month holdout</p><div id="c1113" class="plot" style="height:420px" role="img" aria-label="Bias alarm: tracking signal per series"></div><script>P("c1113",[{"type":"histogram","x":[-2.459018611810156,-2.8463839152213275,2.780849476163529,1.841269676392881,-1.0279845182640106,-1.9823621547674424,-2.6856443687831306,0.8241877304546222,-1.9674443407899256,-2.7161069394255115,-2.9017947766678818,-2.2590694376958544,-2.1644170903778965,-1.8695154371908227,-2.48402255632738,1.4117226423399407,1.0272852087173288,-1.1217189734358397,2.9666270785809186,2.685463561962388,2.3598857938120075,2.533325172009349,-2.639304052359241,-0.5949953035273459,-2.0872824891012085,-2.947910453664657,-1.770694868550792,-0.1997515630803972,-0.2946422793341337,-2.962305120000617,-2.2163069397878425,-2.0660265593161453,-2.4222172430000457,1.9201422955698475,-2.2144664171310886,0.2923616571000633,-2.0529699704252287,-2.4360183616342383,-0.7636026820177735,-0.5995812472464792,-0.9777648703881034,-2.7340323722497444,-2.0372105031433096,-1.7844655925753017,-1.832309908720046,-1.9009253629106813,-0.8164483741095138,-0.6025472843819042,-1.2273763439577936,-1.565584468712114,2.016804789103553,-2.9892525866771718,-2.5547031018212243,-1.4562951460123408,-1.6678824048617695,0.8391319065126039,-1.589226959105531,-0.1539248040661098,-2.355006533218301,-2.5506987201636955,-2.494579630545176,-0.7946058791398889,-2.557118928083929,-2.907694045462987,-2.395724872207489,0.3496460708193096,-0.3653136910817121,-1.339487077557081,-0.74183323613609,-2.3530239298629825,0.5692815210241778,-0.1086133575801776,-2.7250261670179583,-1.7533186737555957,-1.5384092420925104,-2.66320656401848,-0.8021196377498261,-2.432210203843608,-1.4445950342816958,-0.3049408878775662,-0.8433150951198426,-0.9389044406905442,-2.851041135881181,-1.0437776866461532,-0.73959136242118,-2.9598465274427594,0.580796888295458,-0.2384773456429538,-0.5229918357464003,0.0336201278254766,-1.734359046408224,-0.8348480912142575,-1.90608871371344,2.890914151967169,-0.4260593614544637,-0.3805548829146517,-0.7457734829236133,0.171129091300661,0.3553466896700749,-0.1498798973792832,-0.7314886372906689,-1.2078728817920552,-0.132076823566408,-0.5732491097641959,1.7905298438555823,-1.03924084486321,-0.3206588951211604,0.0987135659112879,-1.8047054954541364,-2.106589350207104,1.7679394800443042,-1.6627262918098948,1.5452283089267658,-0.2423853324119174,-1.5701397709492804,-0.7817075113026818,-2.661161209464689,-2.957730526339382,-0.4413891384494374,-0.688256665141082,-0.6416876458086139,0.0579092395724965,-1.0620707793572457,-2.5828319949242555,-0.0508825581700154,-1.8870759498775025,-2.3190739398805387,1.1116126012677066,-2.7083311178121408,-1.180481594253003,-2.2571228851924072,0.1649002249142818,0.4755589692068245,-1.5769938243797288,1.3441138002874962,-1.9604968067438189,-0.1709376899733263,-1.8847845888901769,-2.023953529303096,-1.955907196054814,1.5538484946533155,-2.3803636053269868,-1.3759681329722306,-0.7871756285961969,1.5311755601918589,-0.1709033740315839,1.4465244532222727,-0.0592014217950741,-2.493064512044403,-0.4886926873843072,-1.5960649756701066,-2.479219810247828,-2.4207936206662435,-1.8463310554584265,-1.118345110531954,0.8356900859163926,-0.2826463539572092,-0.3176452960455028,1.5082527731436943,-2.5518295248961884,-1.3322949973312892,1.256827299683753,-1.261395862046806,-1.1655063758971478,-2.990691493773028,2.023257721038391,2.3549095528540973,0.3969058424831991,-2.2342471811356086,-1.6153926987210676,-1.8486361779361664,-1.6658681779291076,-1.9373833089667143,0.6219318228847857,-0.3718415044025617,0.2427390778894044,-0.346133556500781,-0.6052329135644007,-1.0982181293999769,-0.1164684874774962,1.5177731121296325,-1.013969470386354,-2.937958395872307,0.5711438136453658,-2.0743301121074373,0.3306868030642212,-0.3447483241773794,0.3719204632298817,-1.8075325234417008,-0.5465165690147623,-0.016860439673936,-1.9221885404515648,-0.2045070301703671,0.869851259708386,-1.8255811669072544,-1.6871078335282703,-2.129704656567153,-2.9195263624389622,-2.4377203852947344,-0.2788895206948424,-2.0363766323702994,0.3184817052406466,-0.5407680752148738,-1.4810130967502837,-0.8653632715629679,-1.2819435133100954,-1.8218095299688997,2.0862533309406124,-0.1663995053512119,-1.13154844245952,0.5875164719707225,1.2911795481602522,1.3379405004808658,-1.1552453600187835,0.6103791470410922,-1.916898344250056,-0.7382754992282864,-1.996161592715119,-0.993603376095532,0.9172831939543398,-2.976080547652282,-2.081910924495042,-1.5230295850460085,-0.3235351409760508,-1.3637294217148226,-1.884895474237066,0.90135131072708,-0.0062023995878411,-2.01038517112715,-0.5883418212698548,0.4620924579224346,0.92355710153988,-1.3557387887682115,-0.9083058972302012,1.1453132878029308,2.622627968712691,0.8791498398868769,0.1391121806853471,-0.1514347130826366,-1.70890815880201,-2.1721500667916604,-0.8574423705348567,-1.7764422229920156,-1.3196029153158582,-0.2202534654688505,0.6690703702840843,0.1727276596459042,-0.1064788266099666,-1.7040710397834058,-1.3693524437903808,-1.882892091706399,-2.0353110369863754,-2.511629788496149,-1.1228402259508228,0.1896361857857456,-2.0535368422759697,-0.3141739625860965,-0.376361474925601,-2.4012277539791675,2.9013745889034106,-1.7221655633578097,-1.7297055102127226,0.1772012608408306,-1.8665362505379128,-2.214975676151248,-2.1319029657167112,1.0416005903561596,1.2053124759635985,2.0524449568100622,-2.445812165055529,1.6675908770865044,-1.2521812149179754,1.9901021482587788,1.038573280014439,2.3354484714935224,-0.6628871404330348,0.3326290376027134,0.4739207904295254,-2.7049419545866167,-2.2568839694655924,0.1762442113335521,-0.276072484226422,-1.45621097088438,1.4922256036114117,2.128598132706434,1.2508145029524194,-1.3365644861691572,-1.4947619006769786,-0.0095712825179361,-0.1595155531210293,2.4018984310360385,-0.4604928333108418,-0.588001158545403,-1.7772096415440686,-0.3572598951771901,0.2868190431096482,-1.79832555673046,-2.146753368752925,-1.025595723428988,-0.5420124211036934,1.7410574377853123,0.9355896258704404,-0.6932130916739536,-0.8938375296703003,-1.343737932352386,-1.428739583828274,-1.7246856550985548,-2.734156378605428,-0.383584555836834,0.3333278033961631,0.4939684502184843,0.0340925057697141,-0.4886947966186095,2.3855911802360303,2.396414516702928,0.289008273856798,-2.310061795548185,-0.0370502078593254,2.3411779751244293,0.8101889135816756,-2.4318211003659496,-0.0827627119133758,-0.3031356127265573,-2.034553630410816,-1.4154162038815583,2.594817737854118,1.6350795721486524,0.257678621021945,-0.9516401475505362,-0.5149400672685802,-2.015852173530385,0.314006646751246,-1.2291387383641488,-2.711149026732468,1.543531206939311,-1.258063169057893,-2.293547822999597,-1.4159983090625872,0.7362674276108577,-0.5783906535304381,-2.819830270261213,-1.2068345025776948,1.1441276300519587,-2.999245735668361,0.4177829307235428,-2.5563352929673164,-2.1673290719391995,0.5558109675186816,2.384228625426484,-2.0582871340308597,-2.165678358645982,-1.4249766362784833,-0.2124256915694827,-1.5696842964126532,2.7955276689966526,-1.4726686459335452,-0.0289801570521953,-0.1065660742395393,0.8522897690393157,-2.0523578978165373,1.2709319744608574,-1.5673853775345246,-0.0524911538061747,-1.4176208643863883,-0.2684896948569138,-1.299722670870639,-0.3380519093930753,-2.4186083631401654,-0.8761610731783858,-1.718578611426819,-1.7381160134130806,0.4534604247868609,1.2325167198068032,-0.5207159920160372,-0.7556093177887194,-1.6219904253318416,-0.4984261271764802,0.3267865797325466,0.509638919120483,-0.1954488224857212,-2.9701278617796945,-2.818355448662104,1.1322616605630582,2.0822390545744445,-0.5363670979028325,-2.484609171271055,1.6731745515518617,-1.4952666309130516,-1.958568224314207,1.5226775424386172,2.520637968346899,-0.1968543239193783,-1.647080704619413,-0.8021317882787024,1.781349631168801,0.7868248164082823,1.9463282926478545,0.4180885989491227,-2.5571883558891693,-1.802397580943813,-0.4744975962006296,-1.810198477752804,0.7740756717480771,-2.5231174712973985,1.6435910197190804,-0.62844274671984,0.6341883583244416,1.4219359510959677,-0.7600650353055497,-1.8642029611461757,-1.7573955837560056,-0.910773335492409,0.0855212011868138,0.1235679876689771,-2.1210153474685223,0.9300865383179572,2.5285438727055443,-0.3742071087348615,0.7970446560163712,-0.0691150040418891,-1.823932517626229,2.6046168874737807,0.8505360008396907,-0.7785800867313607,-1.408590314832363,1.3765233461599768,1.84551409254874,1.8979729299506125,-2.069936560650456,1.0465671144262814,2.3686077548519924,-0.4027258199879267,-0.6644923705975022,0.5910849653377279,2.253791961978649,-0.7290769983127324,-0.9981707393115286,-2.6070685313744786,-0.7543080144892093,-2.291864388233281,-0.2098230657694148,-0.3196982225205594,-0.3497875512975139,0.2435634052675586,1.3819073023150783,-0.1561275626909029,-0.8203460488599198,-1.467161492248356,2.7990238435512578,-1.625740405898508,0.2521878043512354,-1.716549022351386,0.0679432503627887,0.0662347647316278,1.7728882669037862,2.2002692686090675,-1.363114828506381,1.5076696340234126,0.8400545161785926,-1.5111023855615535,0.1353776914345092,-2.1646481080113973,2.557654221003119,0.0865719130109031,-0.53911467224369,-0.6383809305424027,0.1117223980111721,-0.5170952871303215,2.6909705352426925,-0.020116811776439,0.9755517003212114,-1.5143781369687104,-1.4622077217022549],"xbins":{"start":-8,"end":8,"size":0.25},"name":"within \u00b13","marker":{"color":"#c4c4c4"},"hovertemplate":"%{y} series<extra>within \u00b13</extra>"},{"type":"histogram","x":[-3.194854567422135,-3.480735841762405,-3.129424910282569,-3.1627495815524225,-3.220368930891817,-3.401844728550285,-3.4286552069244776,-3.1655179046204247,-3.2158407555439217,-3.483846302670924,-3.3768277161948155,-3.1574379990987347,-3.263716353819152,3.4871191548325378,-3.237429487984934,-3.47205824072766,-3.168599208993245,-3.240786545814472,-3.43873921714906,-3.381536408277918,-3.1072747599045853,3.4360055149764954,-3.3238045681448725,-3.2101405474337565,-3.1186016311046822,3.081748380823168,3.487119154832538,3.108837759173011,3.188246510287059,-3.430368896209989,3.487119154832538,-3.1599778373786185,3.394290008742347,-3.3332043033019536,-3.3658991905240123,3.4337961472490703],"xbins":{"start":-8,"end":8,"size":0.25},"name":"|TS| > 3, bias alarm","marker":{"color":"#dc3c3d"},"hovertemplate":"%{y} series<extra>bias alarm</extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"tracking signal (\u2212 under, + over)"},"automargin":true,"showline":true,"showgrid":true},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"series"},"automargin":true,"showline":true},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.05,"barcornerradius":3,"barmode":"overlay","shapes":[{"type":"line","x0":-3.0,"x1":-3.0,"y0":0,"y1":1,"yref":"paper","line":{"color":"#4a4a4a","width":1,"dash":"dash"}},{"type":"line","x0":3.0,"x1":3.0,"y0":0,"y1":1,"yref":"paper","line":{"color":"#4a4a4a","width":1,"dash":"dash"}}]})</script></figure></div></div><h2>Review list</h2><ul class='note'><li><b>Bias alarm.</b> |tracking signal| above 3: the model ran persistently high or low for that series (signal scaled for the 19 backtest months, so about 0.3% of series would cross it by chance).</li><li><b>Model risk.</b> Short history, dormant series, inputs outside the training range, or a raw model value above 2× the 24-month peak.</li><li><b>Big move.</b> The next 12 months differ from the last 12 by more than 40%.</li><li><b>Wide range.</b> P90 − P10 is more than 1.2× P50.</li></ul><p class="note"><b>Critical</b>: a top-20% volume series with a bias alarm, model risk or a big move. <b>Serious</b>: a bias alarm, or model risk together with a big move. <b>Warning</b>: any other sign.</p><form class="ctl" method="get"><input type="hidden" name="reg" value="India"><input type="hidden" name="tab" value="warning"><input type="hidden" name="ewf" value="1"><label class="chk"><input type="checkbox" name="lv" value="Critical" checked>⛔ Critical</label><label class="chk"><input type="checkbox" name="lv" value="Serious" checked>▲ Serious</label><label class="chk"><input type="checkbox" name="lv" value="Warning" checked>● Warning</label><label class="chk"><input type="checkbox" name="lv" value="OK">✓ OK</label><button type="submit">Show</button> <a class="btn" href="#" data-local-only="1">Download alert list (CSV)</a></form><p><b>61 series to review</b>, most severe and largest first.</p><div class="tbl" style="max-height:480px"><style type="text/css">
+#T_80be8 td.col3 {
+  text-align: right;
+}
+#T_80be8 td.col4 {
+  text-align: right;
+}
+#T_80be8 td.col5 {
+  text-align: right;
+}
+#T_80be8 td.col6 {
+  text-align: right;
+}
+</style>
+<table id="T_80be8">
+  <thead>
+    <tr>
+      <th id="T_80be8_level0_col0" class="col_heading level0 col0" >level</th>
+      <th id="T_80be8_level0_col1" class="col_heading level0 col1" >SKU_ID</th>
+      <th id="T_80be8_level0_col2" class="col_heading level0 col2" >Region</th>
+      <th id="T_80be8_level0_col3" class="col_heading level0 col3" >last_12m</th>
+      <th id="T_80be8_level0_col4" class="col_heading level0 col4" >next_12m</th>
+      <th id="T_80be8_level0_col5" class="col_heading level0 col5" >change</th>
+      <th id="T_80be8_level0_col6" class="col_heading level0 col6" >tracking_signal</th>
+      <th id="T_80be8_level0_col7" class="col_heading level0 col7" >why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_80be8_row0_col0" class="data row0 col0" >⛔ Critical</td>
+      <td id="T_80be8_row0_col1" class="data row0 col1" >BSS-017</td>
+      <td id="T_80be8_row0_col2" class="data row0 col2" >India</td>
+      <td id="T_80be8_row0_col3" class="data row0 col3" >2,078</td>
+      <td id="T_80be8_row0_col4" class="data row0 col4" >1,902</td>
+      <td id="T_80be8_row0_col5" class="data row0 col5" >-8%</td>
+      <td id="T_80be8_row0_col6" class="data row0 col6" >-3.2</td>
+      <td id="T_80be8_row0_col7" class="data row0 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row1_col0" class="data row1 col0" >⛔ Critical</td>
+      <td id="T_80be8_row1_col1" class="data row1 col1" >THM-008</td>
+      <td id="T_80be8_row1_col2" class="data row1 col2" >India</td>
+      <td id="T_80be8_row1_col3" class="data row1 col3" >1,758</td>
+      <td id="T_80be8_row1_col4" class="data row1 col4" >1,755</td>
+      <td id="T_80be8_row1_col5" class="data row1 col5" >-0%</td>
+      <td id="T_80be8_row1_col6" class="data row1 col6" >-3.5</td>
+      <td id="T_80be8_row1_col7" class="data row1 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row2_col0" class="data row2 col0" >⛔ Critical</td>
+      <td id="T_80be8_row2_col1" class="data row2 col1" >BSS-004</td>
+      <td id="T_80be8_row2_col2" class="data row2 col2" >India</td>
+      <td id="T_80be8_row2_col3" class="data row2 col3" >1,275</td>
+      <td id="T_80be8_row2_col4" class="data row2 col4" >1,114</td>
+      <td id="T_80be8_row2_col5" class="data row2 col5" >-13%</td>
+      <td id="T_80be8_row2_col6" class="data row2 col6" >-3.1</td>
+      <td id="T_80be8_row2_col7" class="data row2 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row3_col0" class="data row3 col0" >⛔ Critical</td>
+      <td id="T_80be8_row3_col1" class="data row3 col1" >BSS-059</td>
+      <td id="T_80be8_row3_col2" class="data row3 col2" >India</td>
+      <td id="T_80be8_row3_col3" class="data row3 col3" >1,174</td>
+      <td id="T_80be8_row3_col4" class="data row3 col4" >1,184</td>
+      <td id="T_80be8_row3_col5" class="data row3 col5" >+1%</td>
+      <td id="T_80be8_row3_col6" class="data row3 col6" >-3.2</td>
+      <td id="T_80be8_row3_col7" class="data row3 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row4_col0" class="data row4 col0" >⛔ Critical</td>
+      <td id="T_80be8_row4_col1" class="data row4 col1" >BSS-028</td>
+      <td id="T_80be8_row4_col2" class="data row4 col2" >India</td>
+      <td id="T_80be8_row4_col3" class="data row4 col3" >1,026</td>
+      <td id="T_80be8_row4_col4" class="data row4 col4" >972</td>
+      <td id="T_80be8_row4_col5" class="data row4 col5" >-5%</td>
+      <td id="T_80be8_row4_col6" class="data row4 col6" >-3.2</td>
+      <td id="T_80be8_row4_col7" class="data row4 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row5_col0" class="data row5 col0" >⛔ Critical</td>
+      <td id="T_80be8_row5_col1" class="data row5 col1" >PTC-085</td>
+      <td id="T_80be8_row5_col2" class="data row5 col2" >India</td>
+      <td id="T_80be8_row5_col3" class="data row5 col3" >991</td>
+      <td id="T_80be8_row5_col4" class="data row5 col4" >869</td>
+      <td id="T_80be8_row5_col5" class="data row5 col5" >-12%</td>
+      <td id="T_80be8_row5_col6" class="data row5 col6" >-3.4</td>
+      <td id="T_80be8_row5_col7" class="data row5 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row6_col0" class="data row6 col0" >⛔ Critical</td>
+      <td id="T_80be8_row6_col1" class="data row6 col1" >PTC-005</td>
+      <td id="T_80be8_row6_col2" class="data row6 col2" >India</td>
+      <td id="T_80be8_row6_col3" class="data row6 col3" >919</td>
+      <td id="T_80be8_row6_col4" class="data row6 col4" >528</td>
+      <td id="T_80be8_row6_col5" class="data row6 col5" >-43%</td>
+      <td id="T_80be8_row6_col6" class="data row6 col6" >-3.4</td>
+      <td id="T_80be8_row6_col7" class="data row6 col7" >bias alarm (TS -3.4, backtest under-forecast); moves -43% vs last 12m; rule: after_eol</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row7_col0" class="data row7 col0" >⛔ Critical</td>
+      <td id="T_80be8_row7_col1" class="data row7 col1" >BSS-019</td>
+      <td id="T_80be8_row7_col2" class="data row7 col2" >India</td>
+      <td id="T_80be8_row7_col3" class="data row7 col3" >904</td>
+      <td id="T_80be8_row7_col4" class="data row7 col4" >897</td>
+      <td id="T_80be8_row7_col5" class="data row7 col5" >-1%</td>
+      <td id="T_80be8_row7_col6" class="data row7 col6" >-2.5</td>
+      <td id="T_80be8_row7_col7" class="data row7 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row8_col0" class="data row8 col0" >⛔ Critical</td>
+      <td id="T_80be8_row8_col1" class="data row8 col1" >CSS-022</td>
+      <td id="T_80be8_row8_col2" class="data row8 col2" >India</td>
+      <td id="T_80be8_row8_col3" class="data row8 col3" >892</td>
+      <td id="T_80be8_row8_col4" class="data row8 col4" >783</td>
+      <td id="T_80be8_row8_col5" class="data row8 col5" >-12%</td>
+      <td id="T_80be8_row8_col6" class="data row8 col6" >-3.2</td>
+      <td id="T_80be8_row8_col7" class="data row8 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row9_col0" class="data row9 col0" >⛔ Critical</td>
+      <td id="T_80be8_row9_col1" class="data row9 col1" >HYD-070</td>
+      <td id="T_80be8_row9_col2" class="data row9 col2" >India</td>
+      <td id="T_80be8_row9_col3" class="data row9 col3" >886</td>
+      <td id="T_80be8_row9_col4" class="data row9 col4" >821</td>
+      <td id="T_80be8_row9_col5" class="data row9 col5" >-7%</td>
+      <td id="T_80be8_row9_col6" class="data row9 col6" >-3.2</td>
+      <td id="T_80be8_row9_col7" class="data row9 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row10_col0" class="data row10 col0" >⛔ Critical</td>
+      <td id="T_80be8_row10_col1" class="data row10 col1" >THM-047</td>
+      <td id="T_80be8_row10_col2" class="data row10 col2" >India</td>
+      <td id="T_80be8_row10_col3" class="data row10 col3" >885</td>
+      <td id="T_80be8_row10_col4" class="data row10 col4" >715</td>
+      <td id="T_80be8_row10_col5" class="data row10 col5" >-19%</td>
+      <td id="T_80be8_row10_col6" class="data row10 col6" >-3.5</td>
+      <td id="T_80be8_row10_col7" class="data row10 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row11_col0" class="data row11 col0" >▲ Serious</td>
+      <td id="T_80be8_row11_col1" class="data row11 col1" >CSS-023</td>
+      <td id="T_80be8_row11_col2" class="data row11 col2" >India</td>
+      <td id="T_80be8_row11_col3" class="data row11 col3" >858</td>
+      <td id="T_80be8_row11_col4" class="data row11 col4" >722</td>
+      <td id="T_80be8_row11_col5" class="data row11 col5" >-16%</td>
+      <td id="T_80be8_row11_col6" class="data row11 col6" >-3.4</td>
+      <td id="T_80be8_row11_col7" class="data row11 col7" >bias alarm (TS -3.4, backtest under-forecast); wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row12_col0" class="data row12 col0" >▲ Serious</td>
+      <td id="T_80be8_row12_col1" class="data row12 col1" >THM-029</td>
+      <td id="T_80be8_row12_col2" class="data row12 col2" >India</td>
+      <td id="T_80be8_row12_col3" class="data row12 col3" >810</td>
+      <td id="T_80be8_row12_col4" class="data row12 col4" >760</td>
+      <td id="T_80be8_row12_col5" class="data row12 col5" >-6%</td>
+      <td id="T_80be8_row12_col6" class="data row12 col6" >-3.2</td>
+      <td id="T_80be8_row12_col7" class="data row12 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row13_col0" class="data row13 col0" >▲ Serious</td>
+      <td id="T_80be8_row13_col1" class="data row13 col1" >PTC-068</td>
+      <td id="T_80be8_row13_col2" class="data row13 col2" >India</td>
+      <td id="T_80be8_row13_col3" class="data row13 col3" >716</td>
+      <td id="T_80be8_row13_col4" class="data row13 col4" >448</td>
+      <td id="T_80be8_row13_col5" class="data row13 col5" >-37%</td>
+      <td id="T_80be8_row13_col6" class="data row13 col6" >-3.3</td>
+      <td id="T_80be8_row13_col7" class="data row13 col7" >bias alarm (TS -3.3, backtest under-forecast); model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row14_col0" class="data row14 col0" >▲ Serious</td>
+      <td id="T_80be8_row14_col1" class="data row14 col1" >CSS-077</td>
+      <td id="T_80be8_row14_col2" class="data row14 col2" >India</td>
+      <td id="T_80be8_row14_col3" class="data row14 col3" >618</td>
+      <td id="T_80be8_row14_col4" class="data row14 col4" >686</td>
+      <td id="T_80be8_row14_col5" class="data row14 col5" >+11%</td>
+      <td id="T_80be8_row14_col6" class="data row14 col6" >+3.5</td>
+      <td id="T_80be8_row14_col7" class="data row14 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row15_col0" class="data row15 col0" >▲ Serious</td>
+      <td id="T_80be8_row15_col1" class="data row15 col1" >BSS-050</td>
+      <td id="T_80be8_row15_col2" class="data row15 col2" >India</td>
+      <td id="T_80be8_row15_col3" class="data row15 col3" >671</td>
+      <td id="T_80be8_row15_col4" class="data row15 col4" >667</td>
+      <td id="T_80be8_row15_col5" class="data row15 col5" >-1%</td>
+      <td id="T_80be8_row15_col6" class="data row15 col6" >-3.2</td>
+      <td id="T_80be8_row15_col7" class="data row15 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row16_col0" class="data row16 col0" >▲ Serious</td>
+      <td id="T_80be8_row16_col1" class="data row16 col1" >CSS-016</td>
+      <td id="T_80be8_row16_col2" class="data row16 col2" >India</td>
+      <td id="T_80be8_row16_col3" class="data row16 col3" >671</td>
+      <td id="T_80be8_row16_col4" class="data row16 col4" >618</td>
+      <td id="T_80be8_row16_col5" class="data row16 col5" >-8%</td>
+      <td id="T_80be8_row16_col6" class="data row16 col6" >-3.5</td>
+      <td id="T_80be8_row16_col7" class="data row16 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row17_col0" class="data row17 col0" >▲ Serious</td>
+      <td id="T_80be8_row17_col1" class="data row17 col1" >BSS-042</td>
+      <td id="T_80be8_row17_col2" class="data row17 col2" >India</td>
+      <td id="T_80be8_row17_col3" class="data row17 col3" >649</td>
+      <td id="T_80be8_row17_col4" class="data row17 col4" >638</td>
+      <td id="T_80be8_row17_col5" class="data row17 col5" >-2%</td>
+      <td id="T_80be8_row17_col6" class="data row17 col6" >-3.2</td>
+      <td id="T_80be8_row17_col7" class="data row17 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row18_col0" class="data row18 col0" >▲ Serious</td>
+      <td id="T_80be8_row18_col1" class="data row18 col1" >PTC-037</td>
+      <td id="T_80be8_row18_col2" class="data row18 col2" >India</td>
+      <td id="T_80be8_row18_col3" class="data row18 col3" >649</td>
+      <td id="T_80be8_row18_col4" class="data row18 col4" >579</td>
+      <td id="T_80be8_row18_col5" class="data row18 col5" >-11%</td>
+      <td id="T_80be8_row18_col6" class="data row18 col6" >-3.2</td>
+      <td id="T_80be8_row18_col7" class="data row18 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row19_col0" class="data row19 col0" >▲ Serious</td>
+      <td id="T_80be8_row19_col1" class="data row19 col1" >CSS-073</td>
+      <td id="T_80be8_row19_col2" class="data row19 col2" >India</td>
+      <td id="T_80be8_row19_col3" class="data row19 col3" >639</td>
+      <td id="T_80be8_row19_col4" class="data row19 col4" >641</td>
+      <td id="T_80be8_row19_col5" class="data row19 col5" >+0%</td>
+      <td id="T_80be8_row19_col6" class="data row19 col6" >-3.4</td>
+      <td id="T_80be8_row19_col7" class="data row19 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row20_col0" class="data row20 col0" >▲ Serious</td>
+      <td id="T_80be8_row20_col1" class="data row20 col1" >PMP-063</td>
+      <td id="T_80be8_row20_col2" class="data row20 col2" >India</td>
+      <td id="T_80be8_row20_col3" class="data row20 col3" >636</td>
+      <td id="T_80be8_row20_col4" class="data row20 col4" >577</td>
+      <td id="T_80be8_row20_col5" class="data row20 col5" >-9%</td>
+      <td id="T_80be8_row20_col6" class="data row20 col6" >-3.4</td>
+      <td id="T_80be8_row20_col7" class="data row20 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row21_col0" class="data row21 col0" >▲ Serious</td>
+      <td id="T_80be8_row21_col1" class="data row21 col1" >BSS-023</td>
+      <td id="T_80be8_row21_col2" class="data row21 col2" >India</td>
+      <td id="T_80be8_row21_col3" class="data row21 col3" >623</td>
+      <td id="T_80be8_row21_col4" class="data row21 col4" >581</td>
+      <td id="T_80be8_row21_col5" class="data row21 col5" >-7%</td>
+      <td id="T_80be8_row21_col6" class="data row21 col6" >-3.1</td>
+      <td id="T_80be8_row21_col7" class="data row21 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row22_col0" class="data row22 col0" >▲ Serious</td>
+      <td id="T_80be8_row22_col1" class="data row22 col1" >PMP-048</td>
+      <td id="T_80be8_row22_col2" class="data row22 col2" >India</td>
+      <td id="T_80be8_row22_col3" class="data row22 col3" >526</td>
+      <td id="T_80be8_row22_col4" class="data row22 col4" >588</td>
+      <td id="T_80be8_row22_col5" class="data row22 col5" >+12%</td>
+      <td id="T_80be8_row22_col6" class="data row22 col6" >+3.4</td>
+      <td id="T_80be8_row22_col7" class="data row22 col7" >bias alarm (TS +3.4, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row23_col0" class="data row23 col0" >▲ Serious</td>
+      <td id="T_80be8_row23_col1" class="data row23 col1" >CSS-029</td>
+      <td id="T_80be8_row23_col2" class="data row23 col2" >India</td>
+      <td id="T_80be8_row23_col3" class="data row23 col3" >569</td>
+      <td id="T_80be8_row23_col4" class="data row23 col4" >582</td>
+      <td id="T_80be8_row23_col5" class="data row23 col5" >+2%</td>
+      <td id="T_80be8_row23_col6" class="data row23 col6" >-3.3</td>
+      <td id="T_80be8_row23_col7" class="data row23 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row24_col0" class="data row24 col0" >▲ Serious</td>
+      <td id="T_80be8_row24_col1" class="data row24 col1" >BSS-005</td>
+      <td id="T_80be8_row24_col2" class="data row24 col2" >India</td>
+      <td id="T_80be8_row24_col3" class="data row24 col3" >573</td>
+      <td id="T_80be8_row24_col4" class="data row24 col4" >532</td>
+      <td id="T_80be8_row24_col5" class="data row24 col5" >-7%</td>
+      <td id="T_80be8_row24_col6" class="data row24 col6" >-3.2</td>
+      <td id="T_80be8_row24_col7" class="data row24 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row25_col0" class="data row25 col0" >▲ Serious</td>
+      <td id="T_80be8_row25_col1" class="data row25 col1" >BSS-061</td>
+      <td id="T_80be8_row25_col2" class="data row25 col2" >India</td>
+      <td id="T_80be8_row25_col3" class="data row25 col3" >512</td>
+      <td id="T_80be8_row25_col4" class="data row25 col4" >466</td>
+      <td id="T_80be8_row25_col5" class="data row25 col5" >-9%</td>
+      <td id="T_80be8_row25_col6" class="data row25 col6" >-3.1</td>
+      <td id="T_80be8_row25_col7" class="data row25 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row26_col0" class="data row26 col0" >▲ Serious</td>
+      <td id="T_80be8_row26_col1" class="data row26 col1" >HYD-021</td>
+      <td id="T_80be8_row26_col2" class="data row26 col2" >India</td>
+      <td id="T_80be8_row26_col3" class="data row26 col3" >481</td>
+      <td id="T_80be8_row26_col4" class="data row26 col4" >503</td>
+      <td id="T_80be8_row26_col5" class="data row26 col5" >+5%</td>
+      <td id="T_80be8_row26_col6" class="data row26 col6" >+3.1</td>
+      <td id="T_80be8_row26_col7" class="data row26 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row27_col0" class="data row27 col0" >▲ Serious</td>
+      <td id="T_80be8_row27_col1" class="data row27 col1" >PMP-051</td>
+      <td id="T_80be8_row27_col2" class="data row27 col2" >India</td>
+      <td id="T_80be8_row27_col3" class="data row27 col3" >500</td>
+      <td id="T_80be8_row27_col4" class="data row27 col4" >495</td>
+      <td id="T_80be8_row27_col5" class="data row27 col5" >-1%</td>
+      <td id="T_80be8_row27_col6" class="data row27 col6" >+3.5</td>
+      <td id="T_80be8_row27_col7" class="data row27 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row28_col0" class="data row28 col0" >▲ Serious</td>
+      <td id="T_80be8_row28_col1" class="data row28 col1" >PMP-050</td>
+      <td id="T_80be8_row28_col2" class="data row28 col2" >India</td>
+      <td id="T_80be8_row28_col3" class="data row28 col3" >411</td>
+      <td id="T_80be8_row28_col4" class="data row28 col4" >458</td>
+      <td id="T_80be8_row28_col5" class="data row28 col5" >+11%</td>
+      <td id="T_80be8_row28_col6" class="data row28 col6" >+3.1</td>
+      <td id="T_80be8_row28_col7" class="data row28 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row29_col0" class="data row29 col0" >▲ Serious</td>
+      <td id="T_80be8_row29_col1" class="data row29 col1" >ELA-005</td>
+      <td id="T_80be8_row29_col2" class="data row29 col2" >India</td>
+      <td id="T_80be8_row29_col3" class="data row29 col3" >337</td>
+      <td id="T_80be8_row29_col4" class="data row29 col4" >435</td>
+      <td id="T_80be8_row29_col5" class="data row29 col5" >+29%</td>
+      <td id="T_80be8_row29_col6" class="data row29 col6" >+3.2</td>
+      <td id="T_80be8_row29_col7" class="data row29 col7" >bias alarm (TS +3.2, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row30_col0" class="data row30 col0" >▲ Serious</td>
+      <td id="T_80be8_row30_col1" class="data row30 col1" >CSS-054</td>
+      <td id="T_80be8_row30_col2" class="data row30 col2" >India</td>
+      <td id="T_80be8_row30_col3" class="data row30 col3" >355</td>
+      <td id="T_80be8_row30_col4" class="data row30 col4" >414</td>
+      <td id="T_80be8_row30_col5" class="data row30 col5" >+17%</td>
+      <td id="T_80be8_row30_col6" class="data row30 col6" >-3.4</td>
+      <td id="T_80be8_row30_col7" class="data row30 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row31_col0" class="data row31 col0" >▲ Serious</td>
+      <td id="T_80be8_row31_col1" class="data row31 col1" >ELA-080</td>
+      <td id="T_80be8_row31_col2" class="data row31 col2" >India</td>
+      <td id="T_80be8_row31_col3" class="data row31 col3" >302</td>
+      <td id="T_80be8_row31_col4" class="data row31 col4" >365</td>
+      <td id="T_80be8_row31_col5" class="data row31 col5" >+21%</td>
+      <td id="T_80be8_row31_col6" class="data row31 col6" >+3.5</td>
+      <td id="T_80be8_row31_col7" class="data row31 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row32_col0" class="data row32 col0" >▲ Serious</td>
+      <td id="T_80be8_row32_col1" class="data row32 col1" >ELA-050</td>
+      <td id="T_80be8_row32_col2" class="data row32 col2" >India</td>
+      <td id="T_80be8_row32_col3" class="data row32 col3" >364</td>
+      <td id="T_80be8_row32_col4" class="data row32 col4" >302</td>
+      <td id="T_80be8_row32_col5" class="data row32 col5" >-17%</td>
+      <td id="T_80be8_row32_col6" class="data row32 col6" >-3.2</td>
+      <td id="T_80be8_row32_col7" class="data row32 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row33_col0" class="data row33 col0" >▲ Serious</td>
+      <td id="T_80be8_row33_col1" class="data row33 col1" >PTC-054</td>
+      <td id="T_80be8_row33_col2" class="data row33 col2" >India</td>
+      <td id="T_80be8_row33_col3" class="data row33 col3" >360</td>
+      <td id="T_80be8_row33_col4" class="data row33 col4" >214</td>
+      <td id="T_80be8_row33_col5" class="data row33 col5" >-41%</td>
+      <td id="T_80be8_row33_col6" class="data row33 col6" >-2.8</td>
+      <td id="T_80be8_row33_col7" class="data row33 col7" >model risk: inputs outside training range; moves -41% vs last 12m; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row34_col0" class="data row34 col0" >▲ Serious</td>
+      <td id="T_80be8_row34_col1" class="data row34 col1" >THM-035</td>
+      <td id="T_80be8_row34_col2" class="data row34 col2" >India</td>
+      <td id="T_80be8_row34_col3" class="data row34 col3" >313</td>
+      <td id="T_80be8_row34_col4" class="data row34 col4" >331</td>
+      <td id="T_80be8_row34_col5" class="data row34 col5" >+6%</td>
+      <td id="T_80be8_row34_col6" class="data row34 col6" >+3.4</td>
+      <td id="T_80be8_row34_col7" class="data row34 col7" >bias alarm (TS +3.4, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row35_col0" class="data row35 col0" >▲ Serious</td>
+      <td id="T_80be8_row35_col1" class="data row35 col1" >ELA-004</td>
+      <td id="T_80be8_row35_col2" class="data row35 col2" >India</td>
+      <td id="T_80be8_row35_col3" class="data row35 col3" >325</td>
+      <td id="T_80be8_row35_col4" class="data row35 col4" >295</td>
+      <td id="T_80be8_row35_col5" class="data row35 col5" >-9%</td>
+      <td id="T_80be8_row35_col6" class="data row35 col6" >-3.3</td>
+      <td id="T_80be8_row35_col7" class="data row35 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row36_col0" class="data row36 col0" >▲ Serious</td>
+      <td id="T_80be8_row36_col1" class="data row36 col1" >HYD-002</td>
+      <td id="T_80be8_row36_col2" class="data row36 col2" >India</td>
+      <td id="T_80be8_row36_col3" class="data row36 col3" >277</td>
+      <td id="T_80be8_row36_col4" class="data row36 col4" >244</td>
+      <td id="T_80be8_row36_col5" class="data row36 col5" >-12%</td>
+      <td id="T_80be8_row36_col6" class="data row36 col6" >-3.4</td>
+      <td id="T_80be8_row36_col7" class="data row36 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row37_col0" class="data row37 col0" >▲ Serious</td>
+      <td id="T_80be8_row37_col1" class="data row37 col1" >THM-011</td>
+      <td id="T_80be8_row37_col2" class="data row37 col2" >India</td>
+      <td id="T_80be8_row37_col3" class="data row37 col3" >63</td>
+      <td id="T_80be8_row37_col4" class="data row37 col4" >259</td>
+      <td id="T_80be8_row37_col5" class="data row37 col5" >+311%</td>
+      <td id="T_80be8_row37_col6" class="data row37 col6" >–</td>
+      <td id="T_80be8_row37_col7" class="data row37 col7" >model risk: short history (<12 months); moves +311% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row38_col0" class="data row38 col0" >▲ Serious</td>
+      <td id="T_80be8_row38_col1" class="data row38 col1" >ELA-017</td>
+      <td id="T_80be8_row38_col2" class="data row38 col2" >India</td>
+      <td id="T_80be8_row38_col3" class="data row38 col3" >61</td>
+      <td id="T_80be8_row38_col4" class="data row38 col4" >192</td>
+      <td id="T_80be8_row38_col5" class="data row38 col5" >+215%</td>
+      <td id="T_80be8_row38_col6" class="data row38 col6" >–</td>
+      <td id="T_80be8_row38_col7" class="data row38 col7" >model risk: short history (<12 months); moves +215% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row39_col0" class="data row39 col0" >▲ Serious</td>
+      <td id="T_80be8_row39_col1" class="data row39 col1" >BSS-082</td>
+      <td id="T_80be8_row39_col2" class="data row39 col2" >India</td>
+      <td id="T_80be8_row39_col3" class="data row39 col3" >160</td>
+      <td id="T_80be8_row39_col4" class="data row39 col4" >4</td>
+      <td id="T_80be8_row39_col5" class="data row39 col5" >-98%</td>
+      <td id="T_80be8_row39_col6" class="data row39 col6" >+2.8</td>
+      <td id="T_80be8_row39_col7" class="data row39 col7" >model risk: dormant (last 6 months zero); moves -98% vs last 12m; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row40_col0" class="data row40 col0" >▲ Serious</td>
+      <td id="T_80be8_row40_col1" class="data row40 col1" >PMP-022</td>
+      <td id="T_80be8_row40_col2" class="data row40 col2" >India</td>
+      <td id="T_80be8_row40_col3" class="data row40 col3" >118</td>
+      <td id="T_80be8_row40_col4" class="data row40 col4" >4</td>
+      <td id="T_80be8_row40_col5" class="data row40 col5" >-97%</td>
+      <td id="T_80be8_row40_col6" class="data row40 col6" >+1.8</td>
+      <td id="T_80be8_row40_col7" class="data row40 col7" >model risk: dormant (last 6 months zero); moves -97% vs last 12m; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row41_col0" class="data row41 col0" >▲ Serious</td>
+      <td id="T_80be8_row41_col1" class="data row41 col1" >PTC-009</td>
+      <td id="T_80be8_row41_col2" class="data row41 col2" >India</td>
+      <td id="T_80be8_row41_col3" class="data row41 col3" >86</td>
+      <td id="T_80be8_row41_col4" class="data row41 col4" >95</td>
+      <td id="T_80be8_row41_col5" class="data row41 col5" >+10%</td>
+      <td id="T_80be8_row41_col6" class="data row41 col6" >+3.4</td>
+      <td id="T_80be8_row41_col7" class="data row41 col7" >bias alarm (TS +3.4, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row42_col0" class="data row42 col0" >● Warning</td>
+      <td id="T_80be8_row42_col1" class="data row42 col1" >PTC-021</td>
+      <td id="T_80be8_row42_col2" class="data row42 col2" >India</td>
+      <td id="T_80be8_row42_col3" class="data row42 col3" >3,354</td>
+      <td id="T_80be8_row42_col4" class="data row42 col4" >2,656</td>
+      <td id="T_80be8_row42_col5" class="data row42 col5" >-21%</td>
+      <td id="T_80be8_row42_col6" class="data row42 col6" >-1.0</td>
+      <td id="T_80be8_row42_col7" class="data row42 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row43_col0" class="data row43 col0" >● Warning</td>
+      <td id="T_80be8_row43_col1" class="data row43 col1" >HYD-015</td>
+      <td id="T_80be8_row43_col2" class="data row43 col2" >India</td>
+      <td id="T_80be8_row43_col3" class="data row43 col3" >1,309</td>
+      <td id="T_80be8_row43_col4" class="data row43 col4" >1,040</td>
+      <td id="T_80be8_row43_col5" class="data row43 col5" >-21%</td>
+      <td id="T_80be8_row43_col6" class="data row43 col6" >-2.0</td>
+      <td id="T_80be8_row43_col7" class="data row43 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row44_col0" class="data row44 col0" >● Warning</td>
+      <td id="T_80be8_row44_col1" class="data row44 col1" >BSS-027</td>
+      <td id="T_80be8_row44_col2" class="data row44 col2" >India</td>
+      <td id="T_80be8_row44_col3" class="data row44 col3" >1,234</td>
+      <td id="T_80be8_row44_col4" class="data row44 col4" >932</td>
+      <td id="T_80be8_row44_col5" class="data row44 col5" >-24%</td>
+      <td id="T_80be8_row44_col6" class="data row44 col6" >-2.7</td>
+      <td id="T_80be8_row44_col7" class="data row44 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row45_col0" class="data row45 col0" >● Warning</td>
+      <td id="T_80be8_row45_col1" class="data row45 col1" >PMP-003</td>
+      <td id="T_80be8_row45_col2" class="data row45 col2" >India</td>
+      <td id="T_80be8_row45_col3" class="data row45 col3" >1,057</td>
+      <td id="T_80be8_row45_col4" class="data row45 col4" >686</td>
+      <td id="T_80be8_row45_col5" class="data row45 col5" >-35%</td>
+      <td id="T_80be8_row45_col6" class="data row45 col6" >+0.8</td>
+      <td id="T_80be8_row45_col7" class="data row45 col7" >wide P10-P90; rule: after_eol</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row46_col0" class="data row46 col0" >● Warning</td>
+      <td id="T_80be8_row46_col1" class="data row46 col1" >PTC-032</td>
+      <td id="T_80be8_row46_col2" class="data row46 col2" >India</td>
+      <td id="T_80be8_row46_col3" class="data row46 col3" >787</td>
+      <td id="T_80be8_row46_col4" class="data row46 col4" >508</td>
+      <td id="T_80be8_row46_col5" class="data row46 col5" >-35%</td>
+      <td id="T_80be8_row46_col6" class="data row46 col6" >-2.0</td>
+      <td id="T_80be8_row46_col7" class="data row46 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row47_col0" class="data row47 col0" >● Warning</td>
+      <td id="T_80be8_row47_col1" class="data row47 col1" >PMP-053</td>
+      <td id="T_80be8_row47_col2" class="data row47 col2" >India</td>
+      <td id="T_80be8_row47_col3" class="data row47 col3" >785</td>
+      <td id="T_80be8_row47_col4" class="data row47 col4" >527</td>
+      <td id="T_80be8_row47_col5" class="data row47 col5" >-33%</td>
+      <td id="T_80be8_row47_col6" class="data row47 col6" >-2.7</td>
+      <td id="T_80be8_row47_col7" class="data row47 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row48_col0" class="data row48 col0" >● Warning</td>
+      <td id="T_80be8_row48_col1" class="data row48 col1" >CSS-015</td>
+      <td id="T_80be8_row48_col2" class="data row48 col2" >India</td>
+      <td id="T_80be8_row48_col3" class="data row48 col3" >753</td>
+      <td id="T_80be8_row48_col4" class="data row48 col4" >549</td>
+      <td id="T_80be8_row48_col5" class="data row48 col5" >-27%</td>
+      <td id="T_80be8_row48_col6" class="data row48 col6" >-2.9</td>
+      <td id="T_80be8_row48_col7" class="data row48 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row49_col0" class="data row49 col0" >● Warning</td>
+      <td id="T_80be8_row49_col1" class="data row49 col1" >PTC-075</td>
+      <td id="T_80be8_row49_col2" class="data row49 col2" >India</td>
+      <td id="T_80be8_row49_col3" class="data row49 col3" >714</td>
+      <td id="T_80be8_row49_col4" class="data row49 col4" >654</td>
+      <td id="T_80be8_row49_col5" class="data row49 col5" >-8%</td>
+      <td id="T_80be8_row49_col6" class="data row49 col6" >-2.3</td>
+      <td id="T_80be8_row49_col7" class="data row49 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row50_col0" class="data row50 col0" >● Warning</td>
+      <td id="T_80be8_row50_col1" class="data row50 col1" >THM-001</td>
+      <td id="T_80be8_row50_col2" class="data row50 col2" >India</td>
+      <td id="T_80be8_row50_col3" class="data row50 col3" >709</td>
+      <td id="T_80be8_row50_col4" class="data row50 col4" >561</td>
+      <td id="T_80be8_row50_col5" class="data row50 col5" >-21%</td>
+      <td id="T_80be8_row50_col6" class="data row50 col6" >-2.2</td>
+      <td id="T_80be8_row50_col7" class="data row50 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row51_col0" class="data row51 col0" >● Warning</td>
+      <td id="T_80be8_row51_col1" class="data row51 col1" >THM-075</td>
+      <td id="T_80be8_row51_col2" class="data row51 col2" >India</td>
+      <td id="T_80be8_row51_col3" class="data row51 col3" >574</td>
+      <td id="T_80be8_row51_col4" class="data row51 col4" >374</td>
+      <td id="T_80be8_row51_col5" class="data row51 col5" >-35%</td>
+      <td id="T_80be8_row51_col6" class="data row51 col6" >-1.9</td>
+      <td id="T_80be8_row51_col7" class="data row51 col7" >model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row52_col0" class="data row52 col0" >● Warning</td>
+      <td id="T_80be8_row52_col1" class="data row52 col1" >ELA-045</td>
+      <td id="T_80be8_row52_col2" class="data row52 col2" >India</td>
+      <td id="T_80be8_row52_col3" class="data row52 col3" >549</td>
+      <td id="T_80be8_row52_col4" class="data row52 col4" >378</td>
+      <td id="T_80be8_row52_col5" class="data row52 col5" >-31%</td>
+      <td id="T_80be8_row52_col6" class="data row52 col6" >-2.5</td>
+      <td id="T_80be8_row52_col7" class="data row52 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row53_col0" class="data row53 col0" >● Warning</td>
+      <td id="T_80be8_row53_col1" class="data row53 col1" >PTC-073</td>
+      <td id="T_80be8_row53_col2" class="data row53 col2" >India</td>
+      <td id="T_80be8_row53_col3" class="data row53 col3" >400</td>
+      <td id="T_80be8_row53_col4" class="data row53 col4" >442</td>
+      <td id="T_80be8_row53_col5" class="data row53 col5" >+10%</td>
+      <td id="T_80be8_row53_col6" class="data row53 col6" >+1.4</td>
+      <td id="T_80be8_row53_col7" class="data row53 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row54_col0" class="data row54 col0" >● Warning</td>
+      <td id="T_80be8_row54_col1" class="data row54 col1" >HYD-064</td>
+      <td id="T_80be8_row54_col2" class="data row54 col2" >India</td>
+      <td id="T_80be8_row54_col3" class="data row54 col3" >404</td>
+      <td id="T_80be8_row54_col4" class="data row54 col4" >414</td>
+      <td id="T_80be8_row54_col5" class="data row54 col5" >+2%</td>
+      <td id="T_80be8_row54_col6" class="data row54 col6" >+1.0</td>
+      <td id="T_80be8_row54_col7" class="data row54 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row55_col0" class="data row55 col0" >● Warning</td>
+      <td id="T_80be8_row55_col1" class="data row55 col1" >PMP-006</td>
+      <td id="T_80be8_row55_col2" class="data row55 col2" >India</td>
+      <td id="T_80be8_row55_col3" class="data row55 col3" >294</td>
+      <td id="T_80be8_row55_col4" class="data row55 col4" >352</td>
+      <td id="T_80be8_row55_col5" class="data row55 col5" >+20%</td>
+      <td id="T_80be8_row55_col6" class="data row55 col6" >-1.1</td>
+      <td id="T_80be8_row55_col7" class="data row55 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row56_col0" class="data row56 col0" >● Warning</td>
+      <td id="T_80be8_row56_col1" class="data row56 col1" >PMP-020</td>
+      <td id="T_80be8_row56_col2" class="data row56 col2" >India</td>
+      <td id="T_80be8_row56_col3" class="data row56 col3" >0</td>
+      <td id="T_80be8_row56_col4" class="data row56 col4" >230</td>
+      <td id="T_80be8_row56_col5" class="data row56 col5" >–</td>
+      <td id="T_80be8_row56_col6" class="data row56 col6" >–</td>
+      <td id="T_80be8_row56_col7" class="data row56 col7" >wide P10-P90; rule: new_launch_ramp</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row57_col0" class="data row57 col0" >● Warning</td>
+      <td id="T_80be8_row57_col1" class="data row57 col1" >HYD-050</td>
+      <td id="T_80be8_row57_col2" class="data row57 col2" >India</td>
+      <td id="T_80be8_row57_col3" class="data row57 col3" >125</td>
+      <td id="T_80be8_row57_col4" class="data row57 col4" >177</td>
+      <td id="T_80be8_row57_col5" class="data row57 col5" >+42%</td>
+      <td id="T_80be8_row57_col6" class="data row57 col6" >+3.0</td>
+      <td id="T_80be8_row57_col7" class="data row57 col7" >moves +42% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row58_col0" class="data row58 col0" >● Warning</td>
+      <td id="T_80be8_row58_col1" class="data row58 col1" >CSS-045</td>
+      <td id="T_80be8_row58_col2" class="data row58 col2" >India</td>
+      <td id="T_80be8_row58_col3" class="data row58 col3" >0</td>
+      <td id="T_80be8_row58_col4" class="data row58 col4" >0</td>
+      <td id="T_80be8_row58_col5" class="data row58 col5" >–</td>
+      <td id="T_80be8_row58_col6" class="data row58 col6" >+2.7</td>
+      <td id="T_80be8_row58_col7" class="data row58 col7" >model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row59_col0" class="data row59 col0" >● Warning</td>
+      <td id="T_80be8_row59_col1" class="data row59 col1" >ELA-084</td>
+      <td id="T_80be8_row59_col2" class="data row59 col2" >India</td>
+      <td id="T_80be8_row59_col3" class="data row59 col3" >0</td>
+      <td id="T_80be8_row59_col4" class="data row59 col4" >0</td>
+      <td id="T_80be8_row59_col5" class="data row59 col5" >–</td>
+      <td id="T_80be8_row59_col6" class="data row59 col6" >+2.4</td>
+      <td id="T_80be8_row59_col7" class="data row59 col7" >model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+    <tr>
+      <td id="T_80be8_row60_col0" class="data row60 col0" >● Warning</td>
+      <td id="T_80be8_row60_col1" class="data row60 col1" >PMP-076</td>
+      <td id="T_80be8_row60_col2" class="data row60 col2" >India</td>
+      <td id="T_80be8_row60_col3" class="data row60 col3" >0</td>
+      <td id="T_80be8_row60_col4" class="data row60 col4" >0</td>
+      <td id="T_80be8_row60_col5" class="data row60 col5" >–</td>
+      <td id="T_80be8_row60_col6" class="data row60 col6" >+2.5</td>
+      <td id="T_80be8_row60_col7" class="data row60 col7" >model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>

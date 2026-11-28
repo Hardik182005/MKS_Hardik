@@ -1,0 +1,743 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="macro"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="BSS-001">BSS-001</option><option value="BSS-002">BSS-002</option><option value="BSS-003">BSS-003</option><option value="BSS-004">BSS-004</option><option value="BSS-005">BSS-005</option><option value="BSS-006">BSS-006</option><option value="BSS-007">BSS-007</option><option value="BSS-008">BSS-008</option><option value="BSS-009">BSS-009</option><option value="BSS-010">BSS-010</option><option value="BSS-011">BSS-011</option><option value="BSS-012">BSS-012</option><option value="BSS-013">BSS-013</option><option value="BSS-014">BSS-014</option><option value="BSS-015">BSS-015</option><option value="BSS-016">BSS-016</option><option value="BSS-017">BSS-017</option><option value="BSS-018">BSS-018</option><option value="BSS-019">BSS-019</option><option value="BSS-020">BSS-020</option><option value="BSS-021">BSS-021</option><option value="BSS-022">BSS-022</option><option value="BSS-023">BSS-023</option><option value="BSS-024">BSS-024</option><option value="BSS-025">BSS-025</option><option value="BSS-026">BSS-026</option><option value="BSS-027">BSS-027</option><option value="BSS-028">BSS-028</option><option value="BSS-029">BSS-029</option><option value="BSS-030">BSS-030</option><option value="BSS-031">BSS-031</option><option value="BSS-032">BSS-032</option><option value="BSS-033">BSS-033</option><option value="BSS-034">BSS-034</option><option value="BSS-035">BSS-035</option><option value="BSS-036">BSS-036</option><option value="BSS-037">BSS-037</option><option value="BSS-038">BSS-038</option><option value="BSS-039">BSS-039</option><option value="BSS-040">BSS-040</option><option value="BSS-041">BSS-041</option><option value="BSS-042">BSS-042</option><option value="BSS-043">BSS-043</option><option value="BSS-044">BSS-044</option><option value="BSS-045">BSS-045</option><option value="BSS-046">BSS-046</option><option value="BSS-047">BSS-047</option><option value="BSS-048">BSS-048</option><option value="BSS-049">BSS-049</option><option value="BSS-050">BSS-050</option><option value="BSS-051">BSS-051</option><option value="BSS-052">BSS-052</option><option value="BSS-053">BSS-053</option><option value="BSS-054">BSS-054</option><option value="BSS-055">BSS-055</option><option value="BSS-056">BSS-056</option><option value="BSS-057">BSS-057</option><option value="BSS-058">BSS-058</option><option value="BSS-059">BSS-059</option><option value="BSS-060">BSS-060</option><option value="BSS-061">BSS-061</option><option value="BSS-062">BSS-062</option><option value="BSS-063">BSS-063</option><option value="BSS-064">BSS-064</option><option value="BSS-065">BSS-065</option><option value="BSS-066">BSS-066</option><option value="BSS-067">BSS-067</option><option value="BSS-068">BSS-068</option><option value="BSS-069">BSS-069</option><option value="BSS-070">BSS-070</option><option value="BSS-071">BSS-071</option><option value="BSS-072">BSS-072</option><option value="BSS-073">BSS-073</option><option value="BSS-074">BSS-074</option><option value="BSS-075">BSS-075</option><option value="BSS-076">BSS-076</option><option value="BSS-077">BSS-077</option><option value="BSS-078">BSS-078</option><option value="BSS-079">BSS-079</option><option value="BSS-080">BSS-080</option><option value="BSS-081">BSS-081</option><option value="BSS-082">BSS-082</option><option value="BSS-083">BSS-083</option><option value="BSS-084">BSS-084</option><option value="CSS-001">CSS-001</option><option value="CSS-002">CSS-002</option><option value="CSS-003">CSS-003</option><option value="CSS-004">CSS-004</option><option value="CSS-005">CSS-005</option><option value="CSS-006">CSS-006</option><option value="CSS-007">CSS-007</option><option value="CSS-008">CSS-008</option><option value="CSS-009">CSS-009</option><option value="CSS-010">CSS-010</option><option value="CSS-011">CSS-011</option><option value="CSS-012">CSS-012</option><option value="CSS-013">CSS-013</option><option value="CSS-014">CSS-014</option><option value="CSS-015">CSS-015</option><option value="CSS-016">CSS-016</option><option value="CSS-017">CSS-017</option><option value="CSS-018">CSS-018</option><option value="CSS-019">CSS-019</option><option value="CSS-020">CSS-020</option><option value="CSS-021">CSS-021</option><option value="CSS-022">CSS-022</option><option value="CSS-023">CSS-023</option><option value="CSS-024">CSS-024</option><option value="CSS-025">CSS-025</option><option value="CSS-026">CSS-026</option><option value="CSS-027">CSS-027</option><option value="CSS-028">CSS-028</option><option value="CSS-029">CSS-029</option><option value="CSS-030">CSS-030</option><option value="CSS-031">CSS-031</option><option value="CSS-032">CSS-032</option><option value="CSS-033">CSS-033</option><option value="CSS-034">CSS-034</option><option value="CSS-035">CSS-035</option><option value="CSS-036">CSS-036</option><option value="CSS-037">CSS-037</option><option value="CSS-038">CSS-038</option><option value="CSS-039">CSS-039</option><option value="CSS-040">CSS-040</option><option value="CSS-041">CSS-041</option><option value="CSS-042">CSS-042</option><option value="CSS-043">CSS-043</option><option value="CSS-044">CSS-044</option><option value="CSS-045">CSS-045</option><option value="CSS-046">CSS-046</option><option value="CSS-047">CSS-047</option><option value="CSS-048">CSS-048</option><option value="CSS-049">CSS-049</option><option value="CSS-050">CSS-050</option><option value="CSS-051">CSS-051</option><option value="CSS-052">CSS-052</option><option value="CSS-053">CSS-053</option><option value="CSS-054">CSS-054</option><option value="CSS-055">CSS-055</option><option value="CSS-056">CSS-056</option><option value="CSS-057">CSS-057</option><option value="CSS-058">CSS-058</option><option value="CSS-059">CSS-059</option><option value="CSS-060">CSS-060</option><option value="CSS-061">CSS-061</option><option value="CSS-062">CSS-062</option><option value="CSS-063">CSS-063</option><option value="CSS-064">CSS-064</option><option value="CSS-065">CSS-065</option><option value="CSS-066">CSS-066</option><option value="CSS-067">CSS-067</option><option value="CSS-068">CSS-068</option><option value="CSS-069">CSS-069</option><option value="CSS-070">CSS-070</option><option value="CSS-071">CSS-071</option><option value="CSS-072">CSS-072</option><option value="CSS-073">CSS-073</option><option value="CSS-074">CSS-074</option><option value="CSS-075">CSS-075</option><option value="CSS-076">CSS-076</option><option value="CSS-077">CSS-077</option><option value="CSS-078">CSS-078</option><option value="CSS-079">CSS-079</option><option value="CSS-080">CSS-080</option><option value="CSS-081">CSS-081</option><option value="CSS-082">CSS-082</option><option value="CSS-083">CSS-083</option><option value="CSS-084">CSS-084</option><option value="CSS-085">CSS-085</option><option value="CSS-086">CSS-086</option><option value="CSS-087">CSS-087</option><option value="ELA-001">ELA-001</option><option value="ELA-002">ELA-002</option><option value="ELA-003">ELA-003</option><option value="ELA-004">ELA-004</option><option value="ELA-005">ELA-005</option><option value="ELA-006">ELA-006</option><option value="ELA-007">ELA-007</option><option value="ELA-008">ELA-008</option><option value="ELA-009">ELA-009</option><option value="ELA-010">ELA-010</option><option value="ELA-011">ELA-011</option><option value="ELA-012">ELA-012</option><option value="ELA-013">ELA-013</option><option value="ELA-014">ELA-014</option><option value="ELA-015">ELA-015</option><option value="ELA-016">ELA-016</option><option value="ELA-017">ELA-017</option><option value="ELA-018">ELA-018</option><option value="ELA-019">ELA-019</option><option value="ELA-020">ELA-020</option><option value="ELA-021">ELA-021</option><option value="ELA-022">ELA-022</option><option value="ELA-023">ELA-023</option><option value="ELA-024">ELA-024</option><option value="ELA-025">ELA-025</option><option value="ELA-026">ELA-026</option><option value="ELA-027">ELA-027</option><option value="ELA-028">ELA-028</option><option value="ELA-029">ELA-029</option><option value="ELA-030">ELA-030</option><option value="ELA-031">ELA-031</option><option value="ELA-032">ELA-032</option><option value="ELA-033">ELA-033</option><option value="ELA-034">ELA-034</option><option value="ELA-035">ELA-035</option><option value="ELA-036">ELA-036</option><option value="ELA-037">ELA-037</option><option value="ELA-038">ELA-038</option><option value="ELA-039">ELA-039</option><option value="ELA-040">ELA-040</option><option value="ELA-041">ELA-041</option><option value="ELA-042">ELA-042</option><option value="ELA-043">ELA-043</option><option value="ELA-044">ELA-044</option><option value="ELA-045">ELA-045</option><option value="ELA-046">ELA-046</option><option value="ELA-047">ELA-047</option><option value="ELA-048">ELA-048</option><option value="ELA-049">ELA-049</option><option value="ELA-050">ELA-050</option><option value="ELA-051">ELA-051</option><option value="ELA-052">ELA-052</option><option value="ELA-053">ELA-053</option><option value="ELA-054">ELA-054</option><option value="ELA-055">ELA-055</option><option value="ELA-056">ELA-056</option><option value="ELA-057">ELA-057</option><option value="ELA-058">ELA-058</option><option value="ELA-059">ELA-059</option><option value="ELA-060">ELA-060</option><option value="ELA-061">ELA-061</option><option value="ELA-062">ELA-062</option><option value="ELA-063">ELA-063</option><option value="ELA-064">ELA-064</option><option value="ELA-065">ELA-065</option><option value="ELA-066">ELA-066</option><option value="ELA-067">ELA-067</option><option value="ELA-068">ELA-068</option><option value="ELA-069">ELA-069</option><option value="ELA-070">ELA-070</option><option value="ELA-071">ELA-071</option><option value="ELA-072">ELA-072</option><option value="ELA-073">ELA-073</option><option value="ELA-074">ELA-074</option><option value="ELA-075">ELA-075</option><option value="ELA-076">ELA-076</option><option value="ELA-077">ELA-077</option><option value="ELA-078">ELA-078</option><option value="ELA-079">ELA-079</option><option value="ELA-080">ELA-080</option><option value="ELA-081">ELA-081</option><option value="ELA-082">ELA-082</option><option value="ELA-083">ELA-083</option><option value="ELA-084">ELA-084</option><option value="ELA-085">ELA-085</option><option value="ELA-086">ELA-086</option><option value="ELA-087">ELA-087</option><option value="HYD-001">HYD-001</option><option value="HYD-002">HYD-002</option><option value="HYD-003">HYD-003</option><option value="HYD-004">HYD-004</option><option value="HYD-005">HYD-005</option><option value="HYD-006">HYD-006</option><option value="HYD-007">HYD-007</option><option value="HYD-008">HYD-008</option><option value="HYD-009">HYD-009</option><option value="HYD-010">HYD-010</option><option value="HYD-011">HYD-011</option><option value="HYD-012">HYD-012</option><option value="HYD-013">HYD-013</option><option value="HYD-014">HYD-014</option><option value="HYD-015">HYD-015</option><option value="HYD-016">HYD-016</option><option value="HYD-017">HYD-017</option><option value="HYD-018">HYD-018</option><option value="HYD-019">HYD-019</option><option value="HYD-020">HYD-020</option><option value="HYD-021">HYD-021</option><option value="HYD-022">HYD-022</option><option value="HYD-023">HYD-023</option><option value="HYD-024">HYD-024</option><option value="HYD-025">HYD-025</option><option value="HYD-026">HYD-026</option><option value="HYD-027">HYD-027</option><option value="HYD-028">HYD-028</option><option value="HYD-029">HYD-029</option><option value="HYD-030">HYD-030</option><option value="HYD-031">HYD-031</option><option value="HYD-032">HYD-032</option><option value="HYD-033">HYD-033</option><option value="HYD-034">HYD-034</option><option value="HYD-035">HYD-035</option><option value="HYD-036">HYD-036</option><option value="HYD-037">HYD-037</option><option value="HYD-038">HYD-038</option><option value="HYD-039">HYD-039</option><option value="HYD-040">HYD-040</option><option value="HYD-041">HYD-041</option><option value="HYD-042">HYD-042</option><option value="HYD-043">HYD-043</option><option value="HYD-044">HYD-044</option><option value="HYD-045">HYD-045</option><option value="HYD-046">HYD-046</option><option value="HYD-047">HYD-047</option><option value="HYD-048">HYD-048</option><option value="HYD-049">HYD-049</option><option value="HYD-050">HYD-050</option><option value="HYD-051">HYD-051</option><option value="HYD-052">HYD-052</option><option value="HYD-053">HYD-053</option><option value="HYD-054">HYD-054</option><option value="HYD-055">HYD-055</option><option value="HYD-056">HYD-056</option><option value="HYD-057">HYD-057</option><option value="HYD-058">HYD-058</option><option value="HYD-059">HYD-059</option><option value="HYD-060">HYD-060</option><option value="HYD-061">HYD-061</option><option value="HYD-062">HYD-062</option><option value="HYD-063">HYD-063</option><option value="HYD-064">HYD-064</option><option value="HYD-065">HYD-065</option><option value="HYD-066">HYD-066</option><option value="HYD-067">HYD-067</option><option value="HYD-068">HYD-068</option><option value="HYD-069">HYD-069</option><option value="HYD-070">HYD-070</option><option value="HYD-071">HYD-071</option><option value="HYD-072">HYD-072</option><option value="HYD-073">HYD-073</option><option value="HYD-074">HYD-074</option><option value="HYD-075">HYD-075</option><option value="HYD-076">HYD-076</option><option value="HYD-077">HYD-077</option><option value="HYD-078">HYD-078</option><option value="HYD-079">HYD-079</option><option value="HYD-080">HYD-080</option><option value="HYD-081">HYD-081</option><option value="HYD-082">HYD-082</option><option value="HYD-083">HYD-083</option><option value="HYD-084">HYD-084</option><option value="HYD-085">HYD-085</option><option value="HYD-086">HYD-086</option><option value="HYD-087">HYD-087</option><option value="HYD-088">HYD-088</option><option value="HYD-089">HYD-089</option><option value="PMP-001">PMP-001</option><option value="PMP-002">PMP-002</option><option value="PMP-003">PMP-003</option><option value="PMP-004">PMP-004</option><option value="PMP-005">PMP-005</option><option value="PMP-006">PMP-006</option><option value="PMP-007">PMP-007</option><option value="PMP-008">PMP-008</option><option value="PMP-009">PMP-009</option><option value="PMP-010">PMP-010</option><option value="PMP-011">PMP-011</option><option value="PMP-012">PMP-012</option><option value="PMP-013">PMP-013</option><option value="PMP-014">PMP-014</option><option value="PMP-015">PMP-015</option><option value="PMP-016">PMP-016</option><option value="PMP-017">PMP-017</option><option value="PMP-018">PMP-018</option><option value="PMP-019">PMP-019</option><option value="PMP-020">PMP-020</option><option value="PMP-021">PMP-021</option><option value="PMP-022">PMP-022</option><option value="PMP-023">PMP-023</option><option value="PMP-024">PMP-024</option><option value="PMP-025">PMP-025</option><option value="PMP-026">PMP-026</option><option value="PMP-027">PMP-027</option><option value="PMP-028">PMP-028</option><option value="PMP-029">PMP-029</option><option value="PMP-030">PMP-030</option><option value="PMP-031">PMP-031</option><option value="PMP-032">PMP-032</option><option value="PMP-033">PMP-033</option><option value="PMP-034">PMP-034</option><option value="PMP-035">PMP-035</option><option value="PMP-036">PMP-036</option><option value="PMP-037">PMP-037</option><option value="PMP-038">PMP-038</option><option value="PMP-039">PMP-039</option><option value="PMP-040">PMP-040</option><option value="PMP-041">PMP-041</option><option value="PMP-042">PMP-042</option><option value="PMP-043">PMP-043</option><option value="PMP-044">PMP-044</option><option value="PMP-045">PMP-045</option><option value="PMP-046">PMP-046</option><option value="PMP-047">PMP-047</option><option value="PMP-048">PMP-048</option><option value="PMP-049">PMP-049</option><option value="PMP-050">PMP-050</option><option value="PMP-051">PMP-051</option><option value="PMP-052">PMP-052</option><option value="PMP-053">PMP-053</option><option value="PMP-054">PMP-054</option><option value="PMP-055">PMP-055</option><option value="PMP-056">PMP-056</option><option value="PMP-057">PMP-057</option><option value="PMP-058">PMP-058</option><option value="PMP-059">PMP-059</option><option value="PMP-060">PMP-060</option><option value="PMP-061">PMP-061</option><option value="PMP-062">PMP-062</option><option value="PMP-063">PMP-063</option><option value="PMP-064">PMP-064</option><option value="PMP-065">PMP-065</option><option value="PMP-066">PMP-066</option><option value="PMP-067">PMP-067</option><option value="PMP-068">PMP-068</option><option value="PMP-069">PMP-069</option><option value="PMP-070">PMP-070</option><option value="PMP-071">PMP-071</option><option value="PMP-072">PMP-072</option><option value="PMP-073">PMP-073</option><option value="PMP-074">PMP-074</option><option value="PMP-075">PMP-075</option><option value="PMP-076">PMP-076</option><option value="PMP-077">PMP-077</option><option value="PMP-078">PMP-078</option><option value="PMP-079">PMP-079</option><option value="PMP-080">PMP-080</option><option value="PMP-081">PMP-081</option><option value="PMP-082">PMP-082</option><option value="PMP-083">PMP-083</option><option value="PMP-084">PMP-084</option><option value="PMP-085">PMP-085</option><option value="PMP-086">PMP-086</option><option value="PMP-087">PMP-087</option><option value="PTC-001">PTC-001</option><option value="PTC-002">PTC-002</option><option value="PTC-003">PTC-003</option><option value="PTC-004">PTC-004</option><option value="PTC-005">PTC-005</option><option value="PTC-006">PTC-006</option><option value="PTC-007">PTC-007</option><option value="PTC-008">PTC-008</option><option value="PTC-009">PTC-009</option><option value="PTC-010">PTC-010</option><option value="PTC-011">PTC-011</option><option value="PTC-012">PTC-012</option><option value="PTC-013">PTC-013</option><option value="PTC-014">PTC-014</option><option value="PTC-015">PTC-015</option><option value="PTC-016">PTC-016</option><option value="PTC-017">PTC-017</option><option value="PTC-018">PTC-018</option><option value="PTC-019">PTC-019</option><option value="PTC-020">PTC-020</option><option value="PTC-021">PTC-021</option><option value="PTC-022">PTC-022</option><option value="PTC-023">PTC-023</option><option value="PTC-024">PTC-024</option><option value="PTC-025">PTC-025</option><option value="PTC-026">PTC-026</option><option value="PTC-027">PTC-027</option><option value="PTC-028">PTC-028</option><option value="PTC-029">PTC-029</option><option value="PTC-030">PTC-030</option><option value="PTC-031">PTC-031</option><option value="PTC-032">PTC-032</option><option value="PTC-033">PTC-033</option><option value="PTC-034">PTC-034</option><option value="PTC-035">PTC-035</option><option value="PTC-036">PTC-036</option><option value="PTC-037">PTC-037</option><option value="PTC-038">PTC-038</option><option value="PTC-039">PTC-039</option><option value="PTC-040">PTC-040</option><option value="PTC-041">PTC-041</option><option value="PTC-042">PTC-042</option><option value="PTC-043">PTC-043</option><option value="PTC-044">PTC-044</option><option value="PTC-045">PTC-045</option><option value="PTC-046">PTC-046</option><option value="PTC-047">PTC-047</option><option value="PTC-048">PTC-048</option><option value="PTC-049">PTC-049</option><option value="PTC-050">PTC-050</option><option value="PTC-051">PTC-051</option><option value="PTC-052">PTC-052</option><option value="PTC-053">PTC-053</option><option value="PTC-054">PTC-054</option><option value="PTC-055">PTC-055</option><option value="PTC-056">PTC-056</option><option value="PTC-057">PTC-057</option><option value="PTC-058">PTC-058</option><option value="PTC-059">PTC-059</option><option value="PTC-060">PTC-060</option><option value="PTC-061">PTC-061</option><option value="PTC-062">PTC-062</option><option value="PTC-063">PTC-063</option><option value="PTC-064">PTC-064</option><option value="PTC-065">PTC-065</option><option value="PTC-066">PTC-066</option><option value="PTC-067">PTC-067</option><option value="PTC-068">PTC-068</option><option value="PTC-069">PTC-069</option><option value="PTC-070">PTC-070</option><option value="PTC-071">PTC-071</option><option value="PTC-072">PTC-072</option><option value="PTC-073">PTC-073</option><option value="PTC-074">PTC-074</option><option value="PTC-075">PTC-075</option><option value="PTC-076">PTC-076</option><option value="PTC-077">PTC-077</option><option value="PTC-078">PTC-078</option><option value="PTC-079">PTC-079</option><option value="PTC-080">PTC-080</option><option value="PTC-081">PTC-081</option><option value="PTC-082">PTC-082</option><option value="PTC-083">PTC-083</option><option value="PTC-084">PTC-084</option><option value="PTC-085">PTC-085</option><option value="PTC-086">PTC-086</option><option value="PTC-087">PTC-087</option><option value="THM-001">THM-001</option><option value="THM-002">THM-002</option><option value="THM-003">THM-003</option><option value="THM-004">THM-004</option><option value="THM-005">THM-005</option><option value="THM-006">THM-006</option><option value="THM-007">THM-007</option><option value="THM-008">THM-008</option><option value="THM-009">THM-009</option><option value="THM-010">THM-010</option><option value="THM-011">THM-011</option><option value="THM-012">THM-012</option><option value="THM-013">THM-013</option><option value="THM-014">THM-014</option><option value="THM-015">THM-015</option><option value="THM-016">THM-016</option><option value="THM-017">THM-017</option><option value="THM-018">THM-018</option><option value="THM-019">THM-019</option><option value="THM-020">THM-020</option><option value="THM-021">THM-021</option><option value="THM-022">THM-022</option><option value="THM-023">THM-023</option><option value="THM-024">THM-024</option><option value="THM-025">THM-025</option><option value="THM-026">THM-026</option><option value="THM-027">THM-027</option><option value="THM-028">THM-028</option><option value="THM-029">THM-029</option><option value="THM-030">THM-030</option><option value="THM-031">THM-031</option><option value="THM-032">THM-032</option><option value="THM-033">THM-033</option><option value="THM-034">THM-034</option><option value="THM-035">THM-035</option><option value="THM-036">THM-036</option><option value="THM-037">THM-037</option><option value="THM-038">THM-038</option><option value="THM-039">THM-039</option><option value="THM-040">THM-040</option><option value="THM-041">THM-041</option><option value="THM-042">THM-042</option><option value="THM-043">THM-043</option><option value="THM-044">THM-044</option><option value="THM-045">THM-045</option><option value="THM-046">THM-046</option><option value="THM-047">THM-047</option><option value="THM-048">THM-048</option><option value="THM-049">THM-049</option><option value="THM-050">THM-050</option><option value="THM-051">THM-051</option><option value="THM-052">THM-052</option><option value="THM-053">THM-053</option><option value="THM-054">THM-054</option><option value="THM-055">THM-055</option><option value="THM-056">THM-056</option><option value="THM-057">THM-057</option><option value="THM-058">THM-058</option><option value="THM-059">THM-059</option><option value="THM-060">THM-060</option><option value="THM-061">THM-061</option><option value="THM-062">THM-062</option><option value="THM-063">THM-063</option><option value="THM-064">THM-064</option><option value="THM-065">THM-065</option><option value="THM-066">THM-066</option><option value="THM-067">THM-067</option><option value="THM-068">THM-068</option><option value="THM-069">THM-069</option><option value="THM-070">THM-070</option><option value="THM-071">THM-071</option><option value="THM-072">THM-072</option><option value="THM-073">THM-073</option><option value="THM-074">THM-074</option><option value="THM-075">THM-075</option><option value="THM-076">THM-076</option><option value="THM-077">THM-077</option><option value="THM-078">THM-078</option><option value="THM-079">THM-079</option><option value="THM-080">THM-080</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe" selected>Europe</option><option value="India">India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America">North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor">Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_4ed5bfd02e1d.html">Clear filters</a></form>
+<nav><a href="p_8684a645bcbc.html" class="">Executive overview</a><a href="p_3e85b027d897.html" class="">Data health</a><a href="p_ddbfd282b56d.html" class="">Demand explorer</a><a href="p_d9750352f2d2.html" class="">Anomaly monitor</a><a href="p_d74ee10bb145.html" class="">Forecast &amp; accuracy</a><a href="p_93cc992f789f.html" class="on">Macro lead/lag</a><a href="p_8029e02be508.html" class="">What-if</a><a href="p_36890493a85d.html" class="">Procurement (P90)</a><a href="p_c6ed3a8f6fad.html" class="">Lifecycle</a><a href="p_3d776594f8cc.html" class="">Stockouts &amp; lost sales</a><a href="p_0363182ff4d9.html" class="">Early warning</a><a href="p_81d7d858e02a.html" class="">Download</a></nav>
+<p class="scope">Showing Region Europe</p>
+<h2>Macro lead/lag</h2>
+<figure class="ch"><div class="hd"><h3>Which indicator leads which family</h3></div><p class="sub">Correlation of year-on-year demand growth with each indicator's year-on-year change, at the lead (months the indicator moves first) where it is strongest. COVID months excluded.</p><div id="c709" class="plot" style="height:446px" role="img" aria-label="Which indicator leads which family"></div><script>P("c709",[{"type":"heatmap","z":[[0.7969275552471089,0.1437273977879823,-0.5556762070049488,-0.4780307013573322,-0.212165702832208,-0.5138562063700568,-0.4924243117765802,0.340280504296748],[0.8450716220782754,0.2009913021194144,-0.4630634421600544,-0.5536033347711976,-0.4191233167664626,-0.6415313440729796,-0.5683680519593179,0.3577358570564053],[0.6295661892504789,0.1786516788756016,-0.4381586007613512,0.8513073545044011,-0.6872510068110499,0.9093126565501888,0.5875119047437605,-0.4192304892848254],[0.4150166216963547,0.1711476704648307,-0.5756200885009819,0.9319503007849916,0.7157699667150533,0.9046017622985572,0.6244166151206013,-0.5163257084069277],[0.8183063503217436,0.1929929951302406,-0.2426352912852665,0.6957840406954733,0.6064306709843451,0.8005325694392386,0.4683578257323115,-0.3556145967606911],[0.6884364021037328,0.2793592388457267,-0.2661679175098261,0.6995702581048643,0.640349461007764,0.7160610997972205,0.3004624987922948,-0.2778788908442179],[0.7580190198857368,0.1266262902272023,-0.4185622731479624,0.6049161572533249,-0.5154138409935278,-0.6249552929923237,-0.5031459171853854,0.4780913990206252]],"x":["Auto production YoY","EV adoption","Fuel price","ISM PMI","Industrial utilisation","New vehicle orders","Raw material cost","Vehicle inventory days"],"y":["Brake & Safety Systems","Chassis & Structural","Electrical Assemblies","Hydraulic Systems","Powertrain Components","Precision Machined Parts","Thermal Management"],"zmid":0,"zmin":-1,"zmax":1,"colorscale":[[0,"#1757ac"],[0.5,"#efefef"],[1,"#c0392b"]],"text":[["+0.80<br>lag 2","+0.14<br>lag 2","-0.56<br>lag 0","-0.48<br>lag 12","-0.21<br>lag 6","-0.51<br>lag 11","-0.49<br>lag 4","+0.34<br>lag 8"],["+0.85<br>lag 2","+0.20<br>lag 2","-0.46<br>lag 0","-0.55<br>lag 12","-0.42<br>lag 8","-0.64<br>lag 12","-0.57<br>lag 7","+0.36<br>lag 2"],["+0.63<br>lag 3","+0.18<br>lag 0","-0.44<br>lag 12","+0.85<br>lag 3","-0.69<br>lag 12","+0.91<br>lag 3","+0.59<br>lag 0","-0.42<br>lag 0"],["+0.42<br>lag 3","+0.17<br>lag 0","-0.58<br>lag 12","+0.93<br>lag 3","+0.72<br>lag 1","+0.90<br>lag 3","+0.62<br>lag 1","-0.52<br>lag 0"],["+0.82<br>lag 3","+0.19<br>lag 0","-0.24<br>lag 12","+0.70<br>lag 3","+0.61<br>lag 3","+0.80<br>lag 3","+0.47<br>lag 0","-0.36<br>lag 0"],["+0.69<br>lag 3","+0.28<br>lag 0","-0.27<br>lag 12","+0.70<br>lag 3","+0.64<br>lag 2","+0.72<br>lag 3","+0.30<br>lag 1","-0.28<br>lag 0"],["+0.76<br>lag 2","+0.13<br>lag 2","-0.42<br>lag 1","+0.60<br>lag 1","-0.52<br>lag 11","-0.62<br>lag 12","-0.50<br>lag 10","+0.48<br>lag 10"]],"texttemplate":"%{text}","textfont":{"size":11,"color":"#000000"},"xgap":3,"ygap":3,"customdata":[[2,2,0,12,6,11,4,8],[2,2,0,12,8,12,7,2],[3,0,12,3,12,3,0,0],[3,0,12,3,1,3,1,0],[3,0,12,3,3,3,0,0],[3,0,12,3,2,3,1,0],[2,2,1,1,11,12,10,10]],"colorbar":{"title":{"text":"correlation","side":"right"},"thickness":10,"outlinewidth":0},"hovertemplate":"<b>%{y}</b><br>%{x}<br>corr %{z:+.2f} at lag %{customdata} months<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":10,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"showgrid":true,"side":"top"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"autorange":"reversed"},"showlegend":false,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3})</script></figure><form class="ctl" method="get"><input type="hidden" name="reg" value="Europe"><input type="hidden" name="tab" value="macro"><label>Family<select name="mfam" onchange="this.form.submit()"><option value="Brake &amp; Safety Systems" selected>Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>Indicator<select name="mind" onchange="this.form.submit()"><option value="ISM_Manufacturing_PMI">ISM_Manufacturing_PMI</option><option value="Auto_Production_YoY_Pct" selected>Auto_Production_YoY_Pct</option><option value="Vehicle_Inventory_Days">Vehicle_Inventory_Days</option><option value="New_Vehicle_Orders_Index">New_Vehicle_Orders_Index</option><option value="Industrial_Util_Rate_Pct">Industrial_Util_Rate_Pct</option><option value="EV_Adoption_Index">EV_Adoption_Index</option><option value="Raw_Material_Cost_Index">Raw_Material_Cost_Index</option><option value="Fuel_Price_Index">Fuel_Price_Index</option></select></label></form><div class="row c2"><div><figure class="ch"><div class="hd"><h3>Brake &amp; Safety Systems: correlation by lead</h3></div><div id="c710" class="plot" style="height:378px" role="img" aria-label="Brake &amp; Safety Systems: correlation by lead"></div><script>P("c710",[{"type":"heatmap","z":[[0.545319726954767,0.769422879148522,0.7969275552471089,0.6860554397760222,0.4794276561419923,0.26118729696465,0.0931515790185445,-0.0315043065792703,-0.1051463520480915,-0.1947923141260574,-0.299204382307768,-0.4085480585054957,-0.5253900644608642],[0.1114120137574872,0.1265556545312679,0.1437273977879823,0.1385824748938719,0.1141888927064491,0.0915139284031048,0.0688961536324473,0.0413593430848698,0.0208705024135925,0.0032682455586329,-0.0173173621360066,-0.0218918067722223,-0.0256485404470178],[-0.5556762070049488,-0.5218878666285856,-0.4438456934987162,-0.3279886446575293,-0.2253318401776497,-0.1151001021942264,-0.0089726989683546,0.0643278448902209,0.1420485692966983,0.2003105864843153,0.2360272558802365,0.2693790208655287,0.305277950657534],[-0.0201634836780795,-0.003961220564669,-0.0083052314504634,-0.0464581827106237,-0.1422556882278977,-0.2627741943325302,-0.3406350848921241,-0.3821821427572641,-0.4113048170416757,-0.4262113959797166,-0.4416920037826469,-0.4614671065347723,-0.4780307013573322],[-0.1452669531132664,-0.0814301311454794,-0.0197370367327999,0.0175662920728714,-0.112794969777732,-0.1786048908367066,-0.212165702832208,-0.2091268701601803,-0.1930115525048089,-0.1629848897267669,-0.1258500831102567,-0.1124001189648972,-0.0837159121675736],[-0.0562867401170349,-0.0550262639034109,-0.0283901239247808,-0.0079378795109907,-0.1087876176817694,-0.2578351565657793,-0.3669505095475846,-0.4368872186900308,-0.4636224207928574,-0.4798204251927218,-0.5034873185968437,-0.5138562063700568,-0.5091355336445601],[-0.4096055587222592,-0.4300465002868568,-0.4593808737891922,-0.4812541432339161,-0.4924243117765802,-0.4773073497955615,-0.4872962407699459,-0.4852347465739354,-0.4482954610111356,-0.3841565280294666,-0.3081956951632433,-0.2123699910127503,-0.0948492659639991],[0.2076847128312124,0.237790870646839,0.2799612941220485,0.2880483356014518,0.2690135557631783,0.2775260641963808,0.3029921765201353,0.3272356697987095,0.340280504296748,0.3332635203862147,0.3101051881089483,0.2661285257080514,0.2225305393215181]],"x":["0","1","2","3","4","5","6","7","8","9","10","11","12"],"y":["Auto production YoY","EV adoption","Fuel price","ISM PMI","Industrial utilisation","New vehicle orders","Raw material cost","Vehicle inventory days"],"zmid":0,"zmin":-1,"zmax":1,"colorscale":[[0,"#1757ac"],[0.5,"#efefef"],[1,"#c0392b"]],"xgap":2,"ygap":2,"text":[["+0.55","+0.77","+0.80","+0.69","+0.48","+0.26","+0.09","-0.03","-0.11","-0.19","-0.30","-0.41","-0.53"],["+0.11","+0.13","+0.14","+0.14","+0.11","+0.09","+0.07","+0.04","+0.02","+0.00","-0.02","-0.02","-0.03"],["-0.56","-0.52","-0.44","-0.33","-0.23","-0.12","-0.01","+0.06","+0.14","+0.20","+0.24","+0.27","+0.31"],["-0.02","-0.00","-0.01","-0.05","-0.14","-0.26","-0.34","-0.38","-0.41","-0.43","-0.44","-0.46","-0.48"],["-0.15","-0.08","-0.02","+0.02","-0.11","-0.18","-0.21","-0.21","-0.19","-0.16","-0.13","-0.11","-0.08"],["-0.06","-0.06","-0.03","-0.01","-0.11","-0.26","-0.37","-0.44","-0.46","-0.48","-0.50","-0.51","-0.51"],["-0.41","-0.43","-0.46","-0.48","-0.49","-0.48","-0.49","-0.49","-0.45","-0.38","-0.31","-0.21","-0.09"],["+0.21","+0.24","+0.28","+0.29","+0.27","+0.28","+0.30","+0.33","+0.34","+0.33","+0.31","+0.27","+0.22"]],"texttemplate":"%{text}","textfont":{"size":10},"colorbar":{"thickness":10,"outlinewidth":0},"hovertemplate":"%{y}, lead %{x} months: %{z:+.2f}<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":10,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"lead (months)"},"automargin":true,"showline":false,"showgrid":true},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"autorange":"reversed"},"showlegend":false,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3})</script></figure></div><div><figure class="ch"><div class="hd"><h3>Does the indicator move first?</h3></div><p class="sub">Two panels, one time axis. Best lead for this pair: <b>2 months</b>.</p><div id="c711" class="plot" style="height:380px" role="img" aria-label="Does the indicator move first?"></div><script>P("c711",[{"type":"scatter","mode":"lines","x":["2019-01-01","2019-02-01","2019-03-01","2019-04-01","2019-05-01","2019-06-01","2019-07-01","2019-08-01","2019-09-01","2019-10-01","2019-11-01","2019-12-01","2020-01-01","2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01","2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[null,null,null,null,null,null,null,null,null,null,null,null,-4.9,-7.3999999999999995,-23.400000000000002,-43.5,-35.0,-19.8,-5.6000000000000005,0.5,5.1000000000000005,5.9,8.1,12.2,16.200000000000003,21.299999999999997,42.3,70.4,73.3,36.8,-1.9000000000000004,-11.600000000000001,-22.299999999999997,-22.2,-21.6,-21.9,-20.4,-19.6,-19.7,-25.0,-35.9,-12.0,12.200000000000001,23.1,29.9,25.9,21.5,19.1,15.7,14.4,12.7,8.8,6.9,7.3,2.8000000000000003,-3.6000000000000005,-2.0999999999999996,-1.3999999999999995,-0.20000000000000018,-1.0,-1.9999999999999996,-2.8000000000000003,-5.199999999999999,-4.4,-3.7,-6.3,-1.7999999999999998,-0.09999999999999964,-1.4000000000000004,-1.8000000000000003,-1.7999999999999998,-0.6000000000000001,-0.7000000000000002,-2.0,-2.2,-3.7,-3.8000000000000003,-3.6,-4.1000000000000005,-3.6,-3.1,-2.3,-1.5000000000000002,-1.5,-0.5999999999999999,0.6999999999999997,1.3,1.9000000000000001,2.2,2.1,2.4000000000000004,3.0,2.0,1.6,0.7,0.40000000000000013,0.0,-0.4999999999999998,-0.9000000000000001,-0.9000000000000001,-1.0,-1.1,-0.8000000000000003,-1.1999999999999997,0.0,0.19999999999999973,0.5,0.7,0.8,0.7,0.8,0.5999999999999999,0.7999999999999998],"name":"Auto production YoY, change vs a year ago","line":{"color":"#6a4ce2","width":2},"hovertemplate":"%{y:+.1f}","xaxis":"x","yaxis":"y"},{"type":"scatter","mode":"lines","x":["2019-01-01","2019-02-01","2019-03-01","2019-04-01","2019-05-01","2019-06-01","2019-07-01","2019-08-01","2019-09-01","2019-10-01","2019-11-01","2019-12-01","2020-01-01","2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01","2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01"],"y":[null,null,null,null,null,null,null,null,null,null,null,null,10.486597440231836,-12.139103737379697,-12.779753189709265,-52.09338981381144,-55.418020527102996,-28.734601124267435,-11.279792746113992,6.448726361629786,13.651785233453605,24.15921773914762,38.91642073612116,30.672656778878693,38.04710125129773,53.101270075935744,56.76258992805756,181.3078346699568,215.75659416936602,106.67953343962408,47.836243648893294,15.870880968392731,-0.36959818043972303,-17.405831112525362,-16.606541606541604,-19.031695944991288,-21.109088030398983,-18.51819338980819,-19.454642802508793,-23.5453216374269,-18.09555213600058,-22.752740560292327,-18.973690447973457,-7.399883923389439,12.988680681061538,20.98242234529255,23.38380197068013,43.811074918566774,9.97942903015403,16.553544494720974,23.920991405916148,24.47652739267616,17.897562066651762,30.111426469042367,32.83116376578421,25.138410111772693,12.712042766342545,7.495422338985747,-0.9661082976236801,-10.520142371784502,14.315693430656928,3.9885381522392294,-0.789302272117709,-2.77287042015516,-5.7595993322203665,-10.813976974348616,-13.910809322811524,-9.724946784089482,-6.442095828509542,4.284391779300134,4.31909369837149,4.827555033223341,11.517279910607382,13.906666666666666,12.076623025528143,17.39611313003635,15.174329656172002,15.943473140683029,7.900234491579616,7.637893568819631,2.2074085901325313,-8.11732121298203,-6.84389140271493,-7.580526928549869,-11.025622673919266,-13.847594521830741,-9.141971054445207,-3.0148048452220744,-0.09438249379521979,2.5705133213532294,20.886676149834038,11.236630728920582,14.001171646162858,19.431133096305466],"name":"Brake & Safety Systems demand, YoY growth","line":{"color":"#000000","width":2},"hovertemplate":"%{y:+.1f}%","xaxis":"x","yaxis":"y2"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"showgrid":false,"hoverformat":"%b %Y"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":true,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"indicator"},"automargin":true,"showline":true,"domain":[0.55,1],"zerolinecolor":"#c9c9c9"},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"x unified","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"yaxis2":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":true,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"demand"},"automargin":true,"showline":true,"domain":[0,0.45],"anchor":"x","ticksuffix":"%","zerolinecolor":"#c9c9c9"},"shapes":[{"type":"rect","x0":"2020-02-01","x1":"2021-06-01","y0":0,"y1":1,"yref":"paper","fillcolor":"#f2f2f2","line":{"width":0},"layer":"below"}],"annotations":[{"x":"2020-10-01","y":1,"yref":"paper","text":"COVID (excluded)","showarrow":false,"font":{"size":10.5,"color":"#4a4a4a"},"yanchor":"top"}]})</script></figure></div></div><h2>Is the lag stable?</h2><p class="note">Best lag found separately in 2019–22 and 2023–26.</p><div class="tbl" style="max-height:320px"><style type="text/css">
+#T_bf026 td.col2 {
+  text-align: right;
+}
+#T_bf026 td.col3 {
+  text-align: right;
+}
+#T_bf026 td.col4 {
+  text-align: right;
+}
+#T_bf026 td.col5 {
+  text-align: right;
+}
+#T_bf026 td.col6 {
+  text-align: right;
+}
+#T_bf026 td.col7 {
+  text-align: right;
+}
+#T_bf026 td.col8 {
+  text-align: right;
+}
+</style>
+<table id="T_bf026">
+  <thead>
+    <tr>
+      <th id="T_bf026_level0_col0" class="col_heading level0 col0" >family</th>
+      <th id="T_bf026_level0_col1" class="col_heading level0 col1" >indicator</th>
+      <th id="T_bf026_level0_col2" class="col_heading level0 col2" >lag</th>
+      <th id="T_bf026_level0_col3" class="col_heading level0 col3" >corr</th>
+      <th id="T_bf026_level0_col4" class="col_heading level0 col4" >lag_2019_22</th>
+      <th id="T_bf026_level0_col5" class="col_heading level0 col5" >corr_2019_22</th>
+      <th id="T_bf026_level0_col6" class="col_heading level0 col6" >lag_2023_26</th>
+      <th id="T_bf026_level0_col7" class="col_heading level0 col7" >corr_2023_26</th>
+      <th id="T_bf026_level0_col8" class="col_heading level0 col8" >stable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_bf026_row0_col0" class="data row0 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row0_col1" class="data row0 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row0_col2" class="data row0 col2" >2</td>
+      <td id="T_bf026_row0_col3" class="data row0 col3" >0.80</td>
+      <td id="T_bf026_row0_col4" class="data row0 col4" >2</td>
+      <td id="T_bf026_row0_col5" class="data row0 col5" >0.94</td>
+      <td id="T_bf026_row0_col6" class="data row0 col6" >6</td>
+      <td id="T_bf026_row0_col7" class="data row0 col7" >0.63</td>
+      <td id="T_bf026_row0_col8" class="data row0 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row1_col0" class="data row1 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row1_col1" class="data row1 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row1_col2" class="data row1 col2" >0</td>
+      <td id="T_bf026_row1_col3" class="data row1 col3" >-0.56</td>
+      <td id="T_bf026_row1_col4" class="data row1 col4" >0</td>
+      <td id="T_bf026_row1_col5" class="data row1 col5" >-0.56</td>
+      <td id="T_bf026_row1_col6" class="data row1 col6" >0</td>
+      <td id="T_bf026_row1_col7" class="data row1 col7" >-0.79</td>
+      <td id="T_bf026_row1_col8" class="data row1 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row2_col0" class="data row2 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row2_col1" class="data row2 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row2_col2" class="data row2 col2" >11</td>
+      <td id="T_bf026_row2_col3" class="data row2 col3" >-0.51</td>
+      <td id="T_bf026_row2_col4" class="data row2 col4" >10</td>
+      <td id="T_bf026_row2_col5" class="data row2 col5" >-0.73</td>
+      <td id="T_bf026_row2_col6" class="data row2 col6" >0</td>
+      <td id="T_bf026_row2_col7" class="data row2 col7" >-0.52</td>
+      <td id="T_bf026_row2_col8" class="data row2 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row3_col0" class="data row3 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row3_col1" class="data row3 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row3_col2" class="data row3 col2" >4</td>
+      <td id="T_bf026_row3_col3" class="data row3 col3" >-0.49</td>
+      <td id="T_bf026_row3_col4" class="data row3 col4" >7</td>
+      <td id="T_bf026_row3_col5" class="data row3 col5" >-0.93</td>
+      <td id="T_bf026_row3_col6" class="data row3 col6" >0</td>
+      <td id="T_bf026_row3_col7" class="data row3 col7" >-0.75</td>
+      <td id="T_bf026_row3_col8" class="data row3 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row4_col0" class="data row4 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row4_col1" class="data row4 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row4_col2" class="data row4 col2" >12</td>
+      <td id="T_bf026_row4_col3" class="data row4 col3" >-0.48</td>
+      <td id="T_bf026_row4_col4" class="data row4 col4" >12</td>
+      <td id="T_bf026_row4_col5" class="data row4 col5" >-0.80</td>
+      <td id="T_bf026_row4_col6" class="data row4 col6" >0</td>
+      <td id="T_bf026_row4_col7" class="data row4 col7" >-0.40</td>
+      <td id="T_bf026_row4_col8" class="data row4 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row5_col0" class="data row5 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row5_col1" class="data row5 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row5_col2" class="data row5 col2" >8</td>
+      <td id="T_bf026_row5_col3" class="data row5 col3" >0.34</td>
+      <td id="T_bf026_row5_col4" class="data row5 col4" >12</td>
+      <td id="T_bf026_row5_col5" class="data row5 col5" >0.64</td>
+      <td id="T_bf026_row5_col6" class="data row5 col6" >8</td>
+      <td id="T_bf026_row5_col7" class="data row5 col7" >0.25</td>
+      <td id="T_bf026_row5_col8" class="data row5 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row6_col0" class="data row6 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row6_col1" class="data row6 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row6_col2" class="data row6 col2" >6</td>
+      <td id="T_bf026_row6_col3" class="data row6 col3" >-0.21</td>
+      <td id="T_bf026_row6_col4" class="data row6 col4" >6</td>
+      <td id="T_bf026_row6_col5" class="data row6 col5" >-0.71</td>
+      <td id="T_bf026_row6_col6" class="data row6 col6" >6</td>
+      <td id="T_bf026_row6_col7" class="data row6 col7" >0.56</td>
+      <td id="T_bf026_row6_col8" class="data row6 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row7_col0" class="data row7 col0" >Brake &amp; Safety Systems</td>
+      <td id="T_bf026_row7_col1" class="data row7 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row7_col2" class="data row7 col2" >2</td>
+      <td id="T_bf026_row7_col3" class="data row7 col3" >0.14</td>
+      <td id="T_bf026_row7_col4" class="data row7 col4" >3</td>
+      <td id="T_bf026_row7_col5" class="data row7 col5" >0.23</td>
+      <td id="T_bf026_row7_col6" class="data row7 col6" >0</td>
+      <td id="T_bf026_row7_col7" class="data row7 col7" >0.38</td>
+      <td id="T_bf026_row7_col8" class="data row7 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row8_col0" class="data row8 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row8_col1" class="data row8 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row8_col2" class="data row8 col2" >2</td>
+      <td id="T_bf026_row8_col3" class="data row8 col3" >0.85</td>
+      <td id="T_bf026_row8_col4" class="data row8 col4" >2</td>
+      <td id="T_bf026_row8_col5" class="data row8 col5" >0.93</td>
+      <td id="T_bf026_row8_col6" class="data row8 col6" >6</td>
+      <td id="T_bf026_row8_col7" class="data row8 col7" >0.58</td>
+      <td id="T_bf026_row8_col8" class="data row8 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row9_col0" class="data row9 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row9_col1" class="data row9 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row9_col2" class="data row9 col2" >12</td>
+      <td id="T_bf026_row9_col3" class="data row9 col3" >-0.64</td>
+      <td id="T_bf026_row9_col4" class="data row9 col4" >12</td>
+      <td id="T_bf026_row9_col5" class="data row9 col5" >-0.80</td>
+      <td id="T_bf026_row9_col6" class="data row9 col6" >12</td>
+      <td id="T_bf026_row9_col7" class="data row9 col7" >-0.25</td>
+      <td id="T_bf026_row9_col8" class="data row9 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row10_col0" class="data row10 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row10_col1" class="data row10 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row10_col2" class="data row10 col2" >7</td>
+      <td id="T_bf026_row10_col3" class="data row10 col3" >-0.57</td>
+      <td id="T_bf026_row10_col4" class="data row10 col4" >8</td>
+      <td id="T_bf026_row10_col5" class="data row10 col5" >-0.89</td>
+      <td id="T_bf026_row10_col6" class="data row10 col6" >0</td>
+      <td id="T_bf026_row10_col7" class="data row10 col7" >-0.64</td>
+      <td id="T_bf026_row10_col8" class="data row10 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row11_col0" class="data row11 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row11_col1" class="data row11 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row11_col2" class="data row11 col2" >12</td>
+      <td id="T_bf026_row11_col3" class="data row11 col3" >-0.55</td>
+      <td id="T_bf026_row11_col4" class="data row11 col4" >12</td>
+      <td id="T_bf026_row11_col5" class="data row11 col5" >-0.75</td>
+      <td id="T_bf026_row11_col6" class="data row11 col6" >12</td>
+      <td id="T_bf026_row11_col7" class="data row11 col7" >-0.47</td>
+      <td id="T_bf026_row11_col8" class="data row11 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row12_col0" class="data row12 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row12_col1" class="data row12 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row12_col2" class="data row12 col2" >0</td>
+      <td id="T_bf026_row12_col3" class="data row12 col3" >-0.46</td>
+      <td id="T_bf026_row12_col4" class="data row12 col4" >11</td>
+      <td id="T_bf026_row12_col5" class="data row12 col5" >-0.56</td>
+      <td id="T_bf026_row12_col6" class="data row12 col6" >0</td>
+      <td id="T_bf026_row12_col7" class="data row12 col7" >-0.65</td>
+      <td id="T_bf026_row12_col8" class="data row12 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row13_col0" class="data row13 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row13_col1" class="data row13 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row13_col2" class="data row13 col2" >8</td>
+      <td id="T_bf026_row13_col3" class="data row13 col3" >-0.42</td>
+      <td id="T_bf026_row13_col4" class="data row13 col4" >7</td>
+      <td id="T_bf026_row13_col5" class="data row13 col5" >-0.75</td>
+      <td id="T_bf026_row13_col6" class="data row13 col6" >5</td>
+      <td id="T_bf026_row13_col7" class="data row13 col7" >0.40</td>
+      <td id="T_bf026_row13_col8" class="data row13 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row14_col0" class="data row14 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row14_col1" class="data row14 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row14_col2" class="data row14 col2" >2</td>
+      <td id="T_bf026_row14_col3" class="data row14 col3" >0.36</td>
+      <td id="T_bf026_row14_col4" class="data row14 col4" >12</td>
+      <td id="T_bf026_row14_col5" class="data row14 col5" >0.67</td>
+      <td id="T_bf026_row14_col6" class="data row14 col6" >5</td>
+      <td id="T_bf026_row14_col7" class="data row14 col7" >0.58</td>
+      <td id="T_bf026_row14_col8" class="data row14 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row15_col0" class="data row15 col0" >Chassis &amp; Structural</td>
+      <td id="T_bf026_row15_col1" class="data row15 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row15_col2" class="data row15 col2" >2</td>
+      <td id="T_bf026_row15_col3" class="data row15 col3" >0.20</td>
+      <td id="T_bf026_row15_col4" class="data row15 col4" >1</td>
+      <td id="T_bf026_row15_col5" class="data row15 col5" >-0.33</td>
+      <td id="T_bf026_row15_col6" class="data row15 col6" >0</td>
+      <td id="T_bf026_row15_col7" class="data row15 col7" >0.72</td>
+      <td id="T_bf026_row15_col8" class="data row15 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row16_col0" class="data row16 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row16_col1" class="data row16 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row16_col2" class="data row16 col2" >3</td>
+      <td id="T_bf026_row16_col3" class="data row16 col3" >0.91</td>
+      <td id="T_bf026_row16_col4" class="data row16 col4" >0</td>
+      <td id="T_bf026_row16_col5" class="data row16 col5" >0.92</td>
+      <td id="T_bf026_row16_col6" class="data row16 col6" >3</td>
+      <td id="T_bf026_row16_col7" class="data row16 col7" >0.88</td>
+      <td id="T_bf026_row16_col8" class="data row16 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row17_col0" class="data row17 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row17_col1" class="data row17 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row17_col2" class="data row17 col2" >3</td>
+      <td id="T_bf026_row17_col3" class="data row17 col3" >0.85</td>
+      <td id="T_bf026_row17_col4" class="data row17 col4" >2</td>
+      <td id="T_bf026_row17_col5" class="data row17 col5" >0.93</td>
+      <td id="T_bf026_row17_col6" class="data row17 col6" >1</td>
+      <td id="T_bf026_row17_col7" class="data row17 col7" >0.88</td>
+      <td id="T_bf026_row17_col8" class="data row17 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row18_col0" class="data row18 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row18_col1" class="data row18 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row18_col2" class="data row18 col2" >12</td>
+      <td id="T_bf026_row18_col3" class="data row18 col3" >-0.69</td>
+      <td id="T_bf026_row18_col4" class="data row18 col4" >3</td>
+      <td id="T_bf026_row18_col5" class="data row18 col5" >0.86</td>
+      <td id="T_bf026_row18_col6" class="data row18 col6" >1</td>
+      <td id="T_bf026_row18_col7" class="data row18 col7" >0.78</td>
+      <td id="T_bf026_row18_col8" class="data row18 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row19_col0" class="data row19 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row19_col1" class="data row19 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row19_col2" class="data row19 col2" >3</td>
+      <td id="T_bf026_row19_col3" class="data row19 col3" >0.63</td>
+      <td id="T_bf026_row19_col4" class="data row19 col4" >3</td>
+      <td id="T_bf026_row19_col5" class="data row19 col5" >0.83</td>
+      <td id="T_bf026_row19_col6" class="data row19 col6" >5</td>
+      <td id="T_bf026_row19_col7" class="data row19 col7" >-0.32</td>
+      <td id="T_bf026_row19_col8" class="data row19 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row20_col0" class="data row20 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row20_col1" class="data row20 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row20_col2" class="data row20 col2" >0</td>
+      <td id="T_bf026_row20_col3" class="data row20 col3" >0.59</td>
+      <td id="T_bf026_row20_col4" class="data row20 col4" >11</td>
+      <td id="T_bf026_row20_col5" class="data row20 col5" >-0.80</td>
+      <td id="T_bf026_row20_col6" class="data row20 col6" >5</td>
+      <td id="T_bf026_row20_col7" class="data row20 col7" >0.50</td>
+      <td id="T_bf026_row20_col8" class="data row20 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row21_col0" class="data row21 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row21_col1" class="data row21 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row21_col2" class="data row21 col2" >12</td>
+      <td id="T_bf026_row21_col3" class="data row21 col3" >-0.44</td>
+      <td id="T_bf026_row21_col4" class="data row21 col4" >10</td>
+      <td id="T_bf026_row21_col5" class="data row21 col5" >-0.88</td>
+      <td id="T_bf026_row21_col6" class="data row21 col6" >12</td>
+      <td id="T_bf026_row21_col7" class="data row21 col7" >-0.47</td>
+      <td id="T_bf026_row21_col8" class="data row21 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row22_col0" class="data row22 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row22_col1" class="data row22 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row22_col2" class="data row22 col2" >0</td>
+      <td id="T_bf026_row22_col3" class="data row22 col3" >-0.42</td>
+      <td id="T_bf026_row22_col4" class="data row22 col4" >5</td>
+      <td id="T_bf026_row22_col5" class="data row22 col5" >-0.69</td>
+      <td id="T_bf026_row22_col6" class="data row22 col6" >8</td>
+      <td id="T_bf026_row22_col7" class="data row22 col7" >0.69</td>
+      <td id="T_bf026_row22_col8" class="data row22 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row23_col0" class="data row23 col0" >Electrical Assemblies</td>
+      <td id="T_bf026_row23_col1" class="data row23 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row23_col2" class="data row23 col2" >0</td>
+      <td id="T_bf026_row23_col3" class="data row23 col3" >0.18</td>
+      <td id="T_bf026_row23_col4" class="data row23 col4" >1</td>
+      <td id="T_bf026_row23_col5" class="data row23 col5" >-0.76</td>
+      <td id="T_bf026_row23_col6" class="data row23 col6" >0</td>
+      <td id="T_bf026_row23_col7" class="data row23 col7" >0.34</td>
+      <td id="T_bf026_row23_col8" class="data row23 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row24_col0" class="data row24 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row24_col1" class="data row24 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row24_col2" class="data row24 col2" >3</td>
+      <td id="T_bf026_row24_col3" class="data row24 col3" >0.93</td>
+      <td id="T_bf026_row24_col4" class="data row24 col4" >2</td>
+      <td id="T_bf026_row24_col5" class="data row24 col5" >0.97</td>
+      <td id="T_bf026_row24_col6" class="data row24 col6" >2</td>
+      <td id="T_bf026_row24_col7" class="data row24 col7" >0.95</td>
+      <td id="T_bf026_row24_col8" class="data row24 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row25_col0" class="data row25 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row25_col1" class="data row25 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row25_col2" class="data row25 col2" >3</td>
+      <td id="T_bf026_row25_col3" class="data row25 col3" >0.90</td>
+      <td id="T_bf026_row25_col4" class="data row25 col4" >0</td>
+      <td id="T_bf026_row25_col5" class="data row25 col5" >0.96</td>
+      <td id="T_bf026_row25_col6" class="data row25 col6" >4</td>
+      <td id="T_bf026_row25_col7" class="data row25 col7" >0.88</td>
+      <td id="T_bf026_row25_col8" class="data row25 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row26_col0" class="data row26 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row26_col1" class="data row26 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row26_col2" class="data row26 col2" >1</td>
+      <td id="T_bf026_row26_col3" class="data row26 col3" >0.72</td>
+      <td id="T_bf026_row26_col4" class="data row26 col4" >3</td>
+      <td id="T_bf026_row26_col5" class="data row26 col5" >0.91</td>
+      <td id="T_bf026_row26_col6" class="data row26 col6" >12</td>
+      <td id="T_bf026_row26_col7" class="data row26 col7" >-0.77</td>
+      <td id="T_bf026_row26_col8" class="data row26 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row27_col0" class="data row27 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row27_col1" class="data row27 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row27_col2" class="data row27 col2" >1</td>
+      <td id="T_bf026_row27_col3" class="data row27 col3" >0.62</td>
+      <td id="T_bf026_row27_col4" class="data row27 col4" >11</td>
+      <td id="T_bf026_row27_col5" class="data row27 col5" >-0.85</td>
+      <td id="T_bf026_row27_col6" class="data row27 col6" >5</td>
+      <td id="T_bf026_row27_col7" class="data row27 col7" >0.59</td>
+      <td id="T_bf026_row27_col8" class="data row27 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row28_col0" class="data row28 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row28_col1" class="data row28 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row28_col2" class="data row28 col2" >12</td>
+      <td id="T_bf026_row28_col3" class="data row28 col3" >-0.58</td>
+      <td id="T_bf026_row28_col4" class="data row28 col4" >10</td>
+      <td id="T_bf026_row28_col5" class="data row28 col5" >-0.88</td>
+      <td id="T_bf026_row28_col6" class="data row28 col6" >12</td>
+      <td id="T_bf026_row28_col7" class="data row28 col7" >-0.63</td>
+      <td id="T_bf026_row28_col8" class="data row28 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row29_col0" class="data row29 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row29_col1" class="data row29 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row29_col2" class="data row29 col2" >0</td>
+      <td id="T_bf026_row29_col3" class="data row29 col3" >-0.52</td>
+      <td id="T_bf026_row29_col4" class="data row29 col4" >5</td>
+      <td id="T_bf026_row29_col5" class="data row29 col5" >-0.78</td>
+      <td id="T_bf026_row29_col6" class="data row29 col6" >9</td>
+      <td id="T_bf026_row29_col7" class="data row29 col7" >0.60</td>
+      <td id="T_bf026_row29_col8" class="data row29 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row30_col0" class="data row30 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row30_col1" class="data row30 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row30_col2" class="data row30 col2" >3</td>
+      <td id="T_bf026_row30_col3" class="data row30 col3" >0.42</td>
+      <td id="T_bf026_row30_col4" class="data row30 col4" >4</td>
+      <td id="T_bf026_row30_col5" class="data row30 col5" >0.79</td>
+      <td id="T_bf026_row30_col6" class="data row30 col6" >6</td>
+      <td id="T_bf026_row30_col7" class="data row30 col7" >-0.50</td>
+      <td id="T_bf026_row30_col8" class="data row30 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row31_col0" class="data row31 col0" >Hydraulic Systems</td>
+      <td id="T_bf026_row31_col1" class="data row31 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row31_col2" class="data row31 col2" >0</td>
+      <td id="T_bf026_row31_col3" class="data row31 col3" >0.17</td>
+      <td id="T_bf026_row31_col4" class="data row31 col4" >10</td>
+      <td id="T_bf026_row31_col5" class="data row31 col5" >-0.82</td>
+      <td id="T_bf026_row31_col6" class="data row31 col6" >0</td>
+      <td id="T_bf026_row31_col7" class="data row31 col7" >0.19</td>
+      <td id="T_bf026_row31_col8" class="data row31 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row32_col0" class="data row32 col0" >Powertrain Components</td>
+      <td id="T_bf026_row32_col1" class="data row32 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row32_col2" class="data row32 col2" >3</td>
+      <td id="T_bf026_row32_col3" class="data row32 col3" >0.82</td>
+      <td id="T_bf026_row32_col4" class="data row32 col4" >3</td>
+      <td id="T_bf026_row32_col5" class="data row32 col5" >0.95</td>
+      <td id="T_bf026_row32_col6" class="data row32 col6" >2</td>
+      <td id="T_bf026_row32_col7" class="data row32 col7" >0.27</td>
+      <td id="T_bf026_row32_col8" class="data row32 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row33_col0" class="data row33 col0" >Powertrain Components</td>
+      <td id="T_bf026_row33_col1" class="data row33 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row33_col2" class="data row33 col2" >3</td>
+      <td id="T_bf026_row33_col3" class="data row33 col3" >0.80</td>
+      <td id="T_bf026_row33_col4" class="data row33 col4" >0</td>
+      <td id="T_bf026_row33_col5" class="data row33 col5" >0.86</td>
+      <td id="T_bf026_row33_col6" class="data row33 col6" >3</td>
+      <td id="T_bf026_row33_col7" class="data row33 col7" >0.68</td>
+      <td id="T_bf026_row33_col8" class="data row33 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row34_col0" class="data row34 col0" >Powertrain Components</td>
+      <td id="T_bf026_row34_col1" class="data row34 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row34_col2" class="data row34 col2" >3</td>
+      <td id="T_bf026_row34_col3" class="data row34 col3" >0.70</td>
+      <td id="T_bf026_row34_col4" class="data row34 col4" >2</td>
+      <td id="T_bf026_row34_col5" class="data row34 col5" >0.84</td>
+      <td id="T_bf026_row34_col6" class="data row34 col6" >1</td>
+      <td id="T_bf026_row34_col7" class="data row34 col7" >0.52</td>
+      <td id="T_bf026_row34_col8" class="data row34 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row35_col0" class="data row35 col0" >Powertrain Components</td>
+      <td id="T_bf026_row35_col1" class="data row35 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row35_col2" class="data row35 col2" >3</td>
+      <td id="T_bf026_row35_col3" class="data row35 col3" >0.61</td>
+      <td id="T_bf026_row35_col4" class="data row35 col4" >8</td>
+      <td id="T_bf026_row35_col5" class="data row35 col5" >-0.83</td>
+      <td id="T_bf026_row35_col6" class="data row35 col6" >1</td>
+      <td id="T_bf026_row35_col7" class="data row35 col7" >0.86</td>
+      <td id="T_bf026_row35_col8" class="data row35 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row36_col0" class="data row36 col0" >Powertrain Components</td>
+      <td id="T_bf026_row36_col1" class="data row36 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row36_col2" class="data row36 col2" >0</td>
+      <td id="T_bf026_row36_col3" class="data row36 col3" >0.47</td>
+      <td id="T_bf026_row36_col4" class="data row36 col4" >10</td>
+      <td id="T_bf026_row36_col5" class="data row36 col5" >-0.83</td>
+      <td id="T_bf026_row36_col6" class="data row36 col6" >5</td>
+      <td id="T_bf026_row36_col7" class="data row36 col7" >0.36</td>
+      <td id="T_bf026_row36_col8" class="data row36 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row37_col0" class="data row37 col0" >Powertrain Components</td>
+      <td id="T_bf026_row37_col1" class="data row37 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row37_col2" class="data row37 col2" >0</td>
+      <td id="T_bf026_row37_col3" class="data row37 col3" >-0.36</td>
+      <td id="T_bf026_row37_col4" class="data row37 col4" >5</td>
+      <td id="T_bf026_row37_col5" class="data row37 col5" >-0.55</td>
+      <td id="T_bf026_row37_col6" class="data row37 col6" >6</td>
+      <td id="T_bf026_row37_col7" class="data row37 col7" >0.63</td>
+      <td id="T_bf026_row37_col8" class="data row37 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row38_col0" class="data row38 col0" >Powertrain Components</td>
+      <td id="T_bf026_row38_col1" class="data row38 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row38_col2" class="data row38 col2" >12</td>
+      <td id="T_bf026_row38_col3" class="data row38 col3" >-0.24</td>
+      <td id="T_bf026_row38_col4" class="data row38 col4" >11</td>
+      <td id="T_bf026_row38_col5" class="data row38 col5" >-0.83</td>
+      <td id="T_bf026_row38_col6" class="data row38 col6" >0</td>
+      <td id="T_bf026_row38_col7" class="data row38 col7" >-0.42</td>
+      <td id="T_bf026_row38_col8" class="data row38 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row39_col0" class="data row39 col0" >Powertrain Components</td>
+      <td id="T_bf026_row39_col1" class="data row39 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row39_col2" class="data row39 col2" >0</td>
+      <td id="T_bf026_row39_col3" class="data row39 col3" >0.19</td>
+      <td id="T_bf026_row39_col4" class="data row39 col4" >1</td>
+      <td id="T_bf026_row39_col5" class="data row39 col5" >-0.72</td>
+      <td id="T_bf026_row39_col6" class="data row39 col6" >0</td>
+      <td id="T_bf026_row39_col7" class="data row39 col7" >0.41</td>
+      <td id="T_bf026_row39_col8" class="data row39 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row40_col0" class="data row40 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row40_col1" class="data row40 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row40_col2" class="data row40 col2" >3</td>
+      <td id="T_bf026_row40_col3" class="data row40 col3" >0.72</td>
+      <td id="T_bf026_row40_col4" class="data row40 col4" >0</td>
+      <td id="T_bf026_row40_col5" class="data row40 col5" >0.73</td>
+      <td id="T_bf026_row40_col6" class="data row40 col6" >5</td>
+      <td id="T_bf026_row40_col7" class="data row40 col7" >0.75</td>
+      <td id="T_bf026_row40_col8" class="data row40 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row41_col0" class="data row41 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row41_col1" class="data row41 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row41_col2" class="data row41 col2" >3</td>
+      <td id="T_bf026_row41_col3" class="data row41 col3" >0.70</td>
+      <td id="T_bf026_row41_col4" class="data row41 col4" >2</td>
+      <td id="T_bf026_row41_col5" class="data row41 col5" >0.73</td>
+      <td id="T_bf026_row41_col6" class="data row41 col6" >2</td>
+      <td id="T_bf026_row41_col7" class="data row41 col7" >0.74</td>
+      <td id="T_bf026_row41_col8" class="data row41 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row42_col0" class="data row42 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row42_col1" class="data row42 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row42_col2" class="data row42 col2" >3</td>
+      <td id="T_bf026_row42_col3" class="data row42 col3" >0.69</td>
+      <td id="T_bf026_row42_col4" class="data row42 col4" >3</td>
+      <td id="T_bf026_row42_col5" class="data row42 col5" >0.92</td>
+      <td id="T_bf026_row42_col6" class="data row42 col6" >9</td>
+      <td id="T_bf026_row42_col7" class="data row42 col7" >-0.12</td>
+      <td id="T_bf026_row42_col8" class="data row42 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row43_col0" class="data row43 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row43_col1" class="data row43 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row43_col2" class="data row43 col2" >2</td>
+      <td id="T_bf026_row43_col3" class="data row43 col3" >0.64</td>
+      <td id="T_bf026_row43_col4" class="data row43 col4" >7</td>
+      <td id="T_bf026_row43_col5" class="data row43 col5" >-0.80</td>
+      <td id="T_bf026_row43_col6" class="data row43 col6" >2</td>
+      <td id="T_bf026_row43_col7" class="data row43 col7" >0.86</td>
+      <td id="T_bf026_row43_col8" class="data row43 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row44_col0" class="data row44 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row44_col1" class="data row44 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row44_col2" class="data row44 col2" >1</td>
+      <td id="T_bf026_row44_col3" class="data row44 col3" >0.30</td>
+      <td id="T_bf026_row44_col4" class="data row44 col4" >9</td>
+      <td id="T_bf026_row44_col5" class="data row44 col5" >-0.74</td>
+      <td id="T_bf026_row44_col6" class="data row44 col6" >6</td>
+      <td id="T_bf026_row44_col7" class="data row44 col7" >0.39</td>
+      <td id="T_bf026_row44_col8" class="data row44 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row45_col0" class="data row45 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row45_col1" class="data row45 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row45_col2" class="data row45 col2" >0</td>
+      <td id="T_bf026_row45_col3" class="data row45 col3" >0.28</td>
+      <td id="T_bf026_row45_col4" class="data row45 col4" >7</td>
+      <td id="T_bf026_row45_col5" class="data row45 col5" >-0.53</td>
+      <td id="T_bf026_row45_col6" class="data row45 col6" >0</td>
+      <td id="T_bf026_row45_col7" class="data row45 col7" >0.45</td>
+      <td id="T_bf026_row45_col8" class="data row45 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row46_col0" class="data row46 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row46_col1" class="data row46 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row46_col2" class="data row46 col2" >0</td>
+      <td id="T_bf026_row46_col3" class="data row46 col3" >-0.28</td>
+      <td id="T_bf026_row46_col4" class="data row46 col4" >12</td>
+      <td id="T_bf026_row46_col5" class="data row46 col5" >0.56</td>
+      <td id="T_bf026_row46_col6" class="data row46 col6" >8</td>
+      <td id="T_bf026_row46_col7" class="data row46 col7" >0.65</td>
+      <td id="T_bf026_row46_col8" class="data row46 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row47_col0" class="data row47 col0" >Precision Machined Parts</td>
+      <td id="T_bf026_row47_col1" class="data row47 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row47_col2" class="data row47 col2" >12</td>
+      <td id="T_bf026_row47_col3" class="data row47 col3" >-0.27</td>
+      <td id="T_bf026_row47_col4" class="data row47 col4" >10</td>
+      <td id="T_bf026_row47_col5" class="data row47 col5" >-0.69</td>
+      <td id="T_bf026_row47_col6" class="data row47 col6" >12</td>
+      <td id="T_bf026_row47_col7" class="data row47 col7" >-0.23</td>
+      <td id="T_bf026_row47_col8" class="data row47 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row48_col0" class="data row48 col0" >Thermal Management</td>
+      <td id="T_bf026_row48_col1" class="data row48 col1" >Auto_Production_YoY_Pct</td>
+      <td id="T_bf026_row48_col2" class="data row48 col2" >2</td>
+      <td id="T_bf026_row48_col3" class="data row48 col3" >0.76</td>
+      <td id="T_bf026_row48_col4" class="data row48 col4" >2</td>
+      <td id="T_bf026_row48_col5" class="data row48 col5" >0.95</td>
+      <td id="T_bf026_row48_col6" class="data row48 col6" >10</td>
+      <td id="T_bf026_row48_col7" class="data row48 col7" >0.32</td>
+      <td id="T_bf026_row48_col8" class="data row48 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row49_col0" class="data row49 col0" >Thermal Management</td>
+      <td id="T_bf026_row49_col1" class="data row49 col1" >New_Vehicle_Orders_Index</td>
+      <td id="T_bf026_row49_col2" class="data row49 col2" >12</td>
+      <td id="T_bf026_row49_col3" class="data row49 col3" >-0.62</td>
+      <td id="T_bf026_row49_col4" class="data row49 col4" >12</td>
+      <td id="T_bf026_row49_col5" class="data row49 col5" >-0.75</td>
+      <td id="T_bf026_row49_col6" class="data row49 col6" >5</td>
+      <td id="T_bf026_row49_col7" class="data row49 col7" >0.59</td>
+      <td id="T_bf026_row49_col8" class="data row49 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row50_col0" class="data row50 col0" >Thermal Management</td>
+      <td id="T_bf026_row50_col1" class="data row50 col1" >ISM_Manufacturing_PMI</td>
+      <td id="T_bf026_row50_col2" class="data row50 col2" >1</td>
+      <td id="T_bf026_row50_col3" class="data row50 col3" >0.60</td>
+      <td id="T_bf026_row50_col4" class="data row50 col4" >1</td>
+      <td id="T_bf026_row50_col5" class="data row50 col5" >0.62</td>
+      <td id="T_bf026_row50_col6" class="data row50 col6" >2</td>
+      <td id="T_bf026_row50_col7" class="data row50 col7" >0.61</td>
+      <td id="T_bf026_row50_col8" class="data row50 col8" >True</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row51_col0" class="data row51 col0" >Thermal Management</td>
+      <td id="T_bf026_row51_col1" class="data row51 col1" >Industrial_Util_Rate_Pct</td>
+      <td id="T_bf026_row51_col2" class="data row51 col2" >11</td>
+      <td id="T_bf026_row51_col3" class="data row51 col3" >-0.52</td>
+      <td id="T_bf026_row51_col4" class="data row51 col4" >7</td>
+      <td id="T_bf026_row51_col5" class="data row51 col5" >-0.75</td>
+      <td id="T_bf026_row51_col6" class="data row51 col6" >2</td>
+      <td id="T_bf026_row51_col7" class="data row51 col7" >0.61</td>
+      <td id="T_bf026_row51_col8" class="data row51 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row52_col0" class="data row52 col0" >Thermal Management</td>
+      <td id="T_bf026_row52_col1" class="data row52 col1" >Raw_Material_Cost_Index</td>
+      <td id="T_bf026_row52_col2" class="data row52 col2" >10</td>
+      <td id="T_bf026_row52_col3" class="data row52 col3" >-0.50</td>
+      <td id="T_bf026_row52_col4" class="data row52 col4" >8</td>
+      <td id="T_bf026_row52_col5" class="data row52 col5" >-0.80</td>
+      <td id="T_bf026_row52_col6" class="data row52 col6" >12</td>
+      <td id="T_bf026_row52_col7" class="data row52 col7" >-0.32</td>
+      <td id="T_bf026_row52_col8" class="data row52 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row53_col0" class="data row53 col0" >Thermal Management</td>
+      <td id="T_bf026_row53_col1" class="data row53 col1" >Vehicle_Inventory_Days</td>
+      <td id="T_bf026_row53_col2" class="data row53 col2" >10</td>
+      <td id="T_bf026_row53_col3" class="data row53 col3" >0.48</td>
+      <td id="T_bf026_row53_col4" class="data row53 col4" >12</td>
+      <td id="T_bf026_row53_col5" class="data row53 col5" >0.59</td>
+      <td id="T_bf026_row53_col6" class="data row53 col6" >9</td>
+      <td id="T_bf026_row53_col7" class="data row53 col7" >0.82</td>
+      <td id="T_bf026_row53_col8" class="data row53 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row54_col0" class="data row54 col0" >Thermal Management</td>
+      <td id="T_bf026_row54_col1" class="data row54 col1" >Fuel_Price_Index</td>
+      <td id="T_bf026_row54_col2" class="data row54 col2" >1</td>
+      <td id="T_bf026_row54_col3" class="data row54 col3" >-0.42</td>
+      <td id="T_bf026_row54_col4" class="data row54 col4" >10</td>
+      <td id="T_bf026_row54_col5" class="data row54 col5" >-0.60</td>
+      <td id="T_bf026_row54_col6" class="data row54 col6" >2</td>
+      <td id="T_bf026_row54_col7" class="data row54 col7" >-0.49</td>
+      <td id="T_bf026_row54_col8" class="data row54 col8" >False</td>
+    </tr>
+    <tr>
+      <td id="T_bf026_row55_col0" class="data row55 col0" >Thermal Management</td>
+      <td id="T_bf026_row55_col1" class="data row55 col1" >EV_Adoption_Index</td>
+      <td id="T_bf026_row55_col2" class="data row55 col2" >2</td>
+      <td id="T_bf026_row55_col3" class="data row55 col3" >0.13</td>
+      <td id="T_bf026_row55_col4" class="data row55 col4" >7</td>
+      <td id="T_bf026_row55_col5" class="data row55 col5" >-0.40</td>
+      <td id="T_bf026_row55_col6" class="data row55 col6" >0</td>
+      <td id="T_bf026_row55_col7" class="data row55 col7" >0.58</td>
+      <td id="T_bf026_row55_col8" class="data row55 col8" >False</td>
+    </tr>
+  </tbody>
+</table>
+</div><figure class="ch"><div class="hd"><h3>Shift to electric vehicles</h3></div><p class="sub">Share of demand by powertrain application</p><div id="c712" class="plot" style="height:300px" role="img" aria-label="Shift to electric vehicles"></div><script>P("c712",[{"type":"bar","x":["2019","2020","2021","2022","2023","2024","2025","2026"],"y":[24.17244604047432,21.88405172575308,20.41906935692646,18.4018671025759,15.64951691555638,13.888004662473872,13.030535365251389,13.004888817055459],"name":"ICE","marker":{"color":"#b8b8b8"},"hovertemplate":"ICE %{y:.1f}%<extra></extra>"},{"type":"bar","x":["2019","2020","2021","2022","2023","2024","2025","2026"],"y":[75.82486065911046,77.79884512626045,78.05249948838862,78.4795235594815,78.39213317241534,76.8646384593239,77.05013252028016,77.15103115498476],"name":"Universal","marker":{"color":"#257de0"},"hovertemplate":"Universal %{y:.1f}%<extra></extra>"},{"type":"bar","x":["2019","2020","2021","2022","2023","2024","2025","2026"],"y":[0.0026933004152171476,0.31710314798646,1.52843115468491,3.1186093379425897,5.95834991202826,9.24735687820223,9.91933211446845,9.84408002795977],"name":"EV","marker":{"color":"#00b894"},"hovertemplate":"EV %{y:.1f}%<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"showgrid":false},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"ticksuffix":"%","range":[0,112]},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.35,"barcornerradius":3,"barmode":"stack","annotations":[{"x":"2019","y":101,"text":"EV 0.0%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2020","y":101,"text":"EV 0.3%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2021","y":101,"text":"EV 1.5%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2022","y":101,"text":"EV 3.1%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2023","y":101,"text":"EV 6.0%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2024","y":101,"text":"EV 9.2%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2025","y":101,"text":"EV 9.9%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}},{"x":"2026","y":101,"text":"EV 9.8%","showarrow":false,"yanchor":"bottom","font":{"size":11,"color":"#4a4a4a"}}]})</script></figure>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>

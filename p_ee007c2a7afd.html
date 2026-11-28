@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="procure"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies" selected>Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="ELA-001">ELA-001</option><option value="ELA-002">ELA-002</option><option value="ELA-003">ELA-003</option><option value="ELA-004">ELA-004</option><option value="ELA-005">ELA-005</option><option value="ELA-006">ELA-006</option><option value="ELA-007">ELA-007</option><option value="ELA-008">ELA-008</option><option value="ELA-009">ELA-009</option><option value="ELA-010">ELA-010</option><option value="ELA-011">ELA-011</option><option value="ELA-012">ELA-012</option><option value="ELA-013">ELA-013</option><option value="ELA-014">ELA-014</option><option value="ELA-015">ELA-015</option><option value="ELA-016">ELA-016</option><option value="ELA-017">ELA-017</option><option value="ELA-018">ELA-018</option><option value="ELA-019">ELA-019</option><option value="ELA-020">ELA-020</option><option value="ELA-021">ELA-021</option><option value="ELA-022">ELA-022</option><option value="ELA-023">ELA-023</option><option value="ELA-024">ELA-024</option><option value="ELA-025">ELA-025</option><option value="ELA-026">ELA-026</option><option value="ELA-027">ELA-027</option><option value="ELA-028">ELA-028</option><option value="ELA-029">ELA-029</option><option value="ELA-030">ELA-030</option><option value="ELA-031">ELA-031</option><option value="ELA-032">ELA-032</option><option value="ELA-033">ELA-033</option><option value="ELA-034">ELA-034</option><option value="ELA-035">ELA-035</option><option value="ELA-036">ELA-036</option><option value="ELA-037">ELA-037</option><option value="ELA-038">ELA-038</option><option value="ELA-039">ELA-039</option><option value="ELA-040">ELA-040</option><option value="ELA-041">ELA-041</option><option value="ELA-042">ELA-042</option><option value="ELA-043">ELA-043</option><option value="ELA-044">ELA-044</option><option value="ELA-045">ELA-045</option><option value="ELA-046">ELA-046</option><option value="ELA-047">ELA-047</option><option value="ELA-048">ELA-048</option><option value="ELA-049">ELA-049</option><option value="ELA-050">ELA-050</option><option value="ELA-051">ELA-051</option><option value="ELA-052">ELA-052</option><option value="ELA-053">ELA-053</option><option value="ELA-054">ELA-054</option><option value="ELA-055">ELA-055</option><option value="ELA-056">ELA-056</option><option value="ELA-057">ELA-057</option><option value="ELA-058">ELA-058</option><option value="ELA-059">ELA-059</option><option value="ELA-060">ELA-060</option><option value="ELA-061">ELA-061</option><option value="ELA-062">ELA-062</option><option value="ELA-063">ELA-063</option><option value="ELA-064">ELA-064</option><option value="ELA-065">ELA-065</option><option value="ELA-066">ELA-066</option><option value="ELA-067">ELA-067</option><option value="ELA-068">ELA-068</option><option value="ELA-069">ELA-069</option><option value="ELA-070">ELA-070</option><option value="ELA-071">ELA-071</option><option value="ELA-072">ELA-072</option><option value="ELA-073">ELA-073</option><option value="ELA-074">ELA-074</option><option value="ELA-075">ELA-075</option><option value="ELA-076">ELA-076</option><option value="ELA-077">ELA-077</option><option value="ELA-078">ELA-078</option><option value="ELA-079">ELA-079</option><option value="ELA-080">ELA-080</option><option value="ELA-081">ELA-081</option><option value="ELA-082">ELA-082</option><option value="ELA-083">ELA-083</option><option value="ELA-084">ELA-084</option><option value="ELA-085">ELA-085</option><option value="ELA-086">ELA-086</option><option value="ELA-087">ELA-087</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe">Europe</option><option value="India">India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America">North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor">Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_6db86f177f57.html">Clear filters</a></form>
+<nav><a href="p_47892ca91895.html" class="">Executive overview</a><a href="p_4bb927ac5eea.html" class="">Data health</a><a href="p_ca857ebe31d3.html" class="">Demand explorer</a><a href="p_376dc6b76cbd.html" class="">Anomaly monitor</a><a href="p_67704cadc3e2.html" class="">Forecast &amp; accuracy</a><a href="p_736cbc1d45a4.html" class="">Macro lead/lag</a><a href="p_396930079f25.html" class="">What-if</a><a href="p_ee007c2a7afd.html" class="on">Procurement (P90)</a><a href="p_9c7a40b64195.html" class="">Lifecycle</a><a href="p_11e4d96458be.html" class="">Stockouts &amp; lost sales</a><a href="p_dade41305b3f.html" class="">Early warning</a><a href="p_8fd1bfc774d2.html" class="">Download</a></nav>
+<p class="scope">Showing Product family Electrical Assemblies</p>
+<h2>Procurement (P90)</h2>
+<section class="kpis"><div class="kpi"><div class="l">Expected units (P50), 19 months</div><div class="v">270.9k</div><div class="s"></div></div><div class="kpi"><div class="l">Plan to secure (P90), 19 months</div><div class="v">442.5k</div><div class="s"></div></div><div class="kpi"><div class="l">Safety buffer</div><div class="v">171.6k</div><div class="s">63% on top of P50</div></div><div class="kpi"><div class="l">Peak month to secure</div><div class="v">24.6k</div><div class="s">Apr 2028</div></div></section><div class="row c21"><div><figure class="ch"><div class="hd"><h3>Units to secure each month</h3></div><p class="sub">Plan to P90: expected demand plus a buffer for the high case</p><div id="c855" class="plot" style="height:340px" role="img" aria-label="Units to secure each month"></div><script>P("c855",[{"type":"bar","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[15682,14421,14731,13773,15453,15577,15032,13889,14428,12536,14644,14816,13648,12562,12914,12578,14593,14909,14680],"name":"P50, expected","marker":{"color":"#257de0"},"hovertemplate":"P50 %{y:,.0f}<extra></extra>"},{"type":"bar","x":["2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01"],"y":[8325,8326,8336,8497,8513,8491,8784,8795,8918,8910,8784,8785,9728,9752,9736,9742,9746,9736,9731],"name":"Buffer to P90","marker":{"color":"#b6d5f8"},"customdata":[24007,22747,23067,22270,23966,24068,23816,22684,23346,21446,23428,23601,23376,22314,22650,22320,24339,24645,24411],"hovertemplate":"buffer %{y:,.0f}<br>P90 %{customdata:,.0f}<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"showgrid":false,"hoverformat":"%b %Y"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"tickformat":"~s"},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"x unified","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.18,"barcornerradius":3,"barmode":"stack"})</script></figure></div><div><figure class="ch"><div class="hd"><h3>Buffer by family</h3></div><div id="c856" class="plot" style="height:94px" role="img" aria-label="Buffer by family"></div><script>P("c856",[{"type":"bar","orientation":"h","y":["Electrical Assemblies"],"x":[171635],"marker":{"color":"#b6d5f8"},"showlegend":false,"cliponaxis":false,"text":["171.6k"],"textposition":"outside","textfont":{"color":"#000000","size":11.5},"hovertemplate":"<b>%{y}</b><br>buffer %{x:,.0f} units (%{customdata:.0f}% of P50)<extra></extra>","customdata":[63.36528024927455]}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":10,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":true,"showgrid":true,"tickformat":"~s","range":[0,214543.75]},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11}},"automargin":true,"showline":false,"showgrid":false},"showlegend":false,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3})</script></figure></div></div><div class="seg"><a href="#" data-local-only="1" class="on">Family</a><a href="#" data-local-only="1" class="">Region</a><a href="#" data-local-only="1" class="">SKU</a></div> &nbsp; <a class="btn" href="#" data-local-only="1">Download P90 plan (CSV)</a><div class="tbl" style="max-height:380px"><style type="text/css">
+#T_2b540 td.col1 {
+  text-align: right;
+}
+#T_2b540 td.col2 {
+  text-align: right;
+}
+#T_2b540 td.col3 {
+  text-align: right;
+}
+#T_2b540 td.col4 {
+  text-align: right;
+}
+#T_2b540 td.col5 {
+  text-align: right;
+}
+#T_2b540 td.col6 {
+  text-align: right;
+}
+#T_2b540 td.col7 {
+  text-align: right;
+}
+#T_2b540 td.col8 {
+  text-align: right;
+}
+#T_2b540 td.col9 {
+  text-align: right;
+}
+#T_2b540 td.col10 {
+  text-align: right;
+}
+#T_2b540 td.col11 {
+  text-align: right;
+}
+#T_2b540 td.col12 {
+  text-align: right;
+}
+#T_2b540 td.col13 {
+  text-align: right;
+}
+#T_2b540 td.col14 {
+  text-align: right;
+}
+#T_2b540 td.col15 {
+  text-align: right;
+}
+#T_2b540 td.col16 {
+  text-align: right;
+}
+#T_2b540 td.col17 {
+  text-align: right;
+}
+#T_2b540 td.col18 {
+  text-align: right;
+}
+#T_2b540 td.col19 {
+  text-align: right;
+}
+#T_2b540 td.col20 {
+  text-align: right;
+}
+</style>
+<table id="T_2b540">
+  <thead>
+    <tr>
+      <th id="T_2b540_level0_col0" class="col_heading level0 col0" >Product_Family</th>
+      <th id="T_2b540_level0_col1" class="col_heading level0 col1" >Total P90</th>
+      <th id="T_2b540_level0_col2" class="col_heading level0 col2" >2026-11</th>
+      <th id="T_2b540_level0_col3" class="col_heading level0 col3" >2026-12</th>
+      <th id="T_2b540_level0_col4" class="col_heading level0 col4" >2027-01</th>
+      <th id="T_2b540_level0_col5" class="col_heading level0 col5" >2027-02</th>
+      <th id="T_2b540_level0_col6" class="col_heading level0 col6" >2027-03</th>
+      <th id="T_2b540_level0_col7" class="col_heading level0 col7" >2027-04</th>
+      <th id="T_2b540_level0_col8" class="col_heading level0 col8" >2027-05</th>
+      <th id="T_2b540_level0_col9" class="col_heading level0 col9" >2027-06</th>
+      <th id="T_2b540_level0_col10" class="col_heading level0 col10" >2027-07</th>
+      <th id="T_2b540_level0_col11" class="col_heading level0 col11" >2027-08</th>
+      <th id="T_2b540_level0_col12" class="col_heading level0 col12" >2027-09</th>
+      <th id="T_2b540_level0_col13" class="col_heading level0 col13" >2027-10</th>
+      <th id="T_2b540_level0_col14" class="col_heading level0 col14" >2027-11</th>
+      <th id="T_2b540_level0_col15" class="col_heading level0 col15" >2027-12</th>
+      <th id="T_2b540_level0_col16" class="col_heading level0 col16" >2028-01</th>
+      <th id="T_2b540_level0_col17" class="col_heading level0 col17" >2028-02</th>
+      <th id="T_2b540_level0_col18" class="col_heading level0 col18" >2028-03</th>
+      <th id="T_2b540_level0_col19" class="col_heading level0 col19" >2028-04</th>
+      <th id="T_2b540_level0_col20" class="col_heading level0 col20" >2028-05</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_2b540_row0_col0" class="data row0 col0" >Electrical Assemblies</td>
+      <td id="T_2b540_row0_col1" class="data row0 col1" >442,501</td>
+      <td id="T_2b540_row0_col2" class="data row0 col2" >24,007</td>
+      <td id="T_2b540_row0_col3" class="data row0 col3" >22,747</td>
+      <td id="T_2b540_row0_col4" class="data row0 col4" >23,067</td>
+      <td id="T_2b540_row0_col5" class="data row0 col5" >22,270</td>
+      <td id="T_2b540_row0_col6" class="data row0 col6" >23,966</td>
+      <td id="T_2b540_row0_col7" class="data row0 col7" >24,068</td>
+      <td id="T_2b540_row0_col8" class="data row0 col8" >23,816</td>
+      <td id="T_2b540_row0_col9" class="data row0 col9" >22,684</td>
+      <td id="T_2b540_row0_col10" class="data row0 col10" >23,346</td>
+      <td id="T_2b540_row0_col11" class="data row0 col11" >21,446</td>
+      <td id="T_2b540_row0_col12" class="data row0 col12" >23,428</td>
+      <td id="T_2b540_row0_col13" class="data row0 col13" >23,601</td>
+      <td id="T_2b540_row0_col14" class="data row0 col14" >23,376</td>
+      <td id="T_2b540_row0_col15" class="data row0 col15" >22,314</td>
+      <td id="T_2b540_row0_col16" class="data row0 col16" >22,650</td>
+      <td id="T_2b540_row0_col17" class="data row0 col17" >22,320</td>
+      <td id="T_2b540_row0_col18" class="data row0 col18" >24,339</td>
+      <td id="T_2b540_row0_col19" class="data row0 col19" >24,645</td>
+      <td id="T_2b540_row0_col20" class="data row0 col20" >24,411</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>

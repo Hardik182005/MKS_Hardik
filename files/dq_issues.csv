@@ -1,0 +1,31 @@
+file,issue_type,rows_affected,action,detail
+macro_indicators.csv,duplicate_month,1,kept last row,
+macro_indicators.csv,auto_production_as_fraction,12,multiplied by 100,
+macro_indicators.csv,decimal_shift_ISM_Manufacturing_PMI,1,multiplied by 10,
+macro_indicators.csv,missing_values,5,carried forward from the previous month,
+train.csv,duplicate_record_id,3682,kept latest Load_Timestamp,7364 rows shared a Record_ID
+train.csv,non_standard_date_format,9821,parsed to YYYY-MM,
+train.csv,corrupt_year_2062,30,corrected to 2026,
+train.csv,year_month_disagree_with_date,246,"Date trusted, Year/Month rebuilt",
+train.csv,sku_id_format,3683,normalised to AAA-NNN,
+train.csv,region_label_variant,5912,mapped to canonical,
+train.csv,channel_label_variant,3683,mapped to canonical,
+train.csv,customer_name_variant,2455,fuzzy-matched to 12 canonical customers,
+train.csv,missing_product_family,1228,filled from sku_master,
+train.csv,business_unit_contradicts_master,524,master value used,
+train.csv,missing_sku_description,982,filled from sku_master,
+train.csv,missing_region,942,inferred from SKU/customer gap,"940 inferred, 2 unresolved and dropped"
+train.csv,negative_units,491,sign flipped (revenue confirms magnitude),
+train.csv,unit_price_error_x100,614,replaced by SKU-year list price,
+train.csv,unit_price_error_x10,385,replaced by SKU-year list price,
+train.csv,unit_price_error_off_list,498,replaced by SKU-year list price,
+train.csv,missing_units,3588,recovered as Revenue / Price,"2589 from revenue, 667 zero-price rows set to 0, 332 left missing"
+train.csv,units_x100_vs_revenue,50,units rescaled (closer to series median),
+train.csv,units_x10_vs_revenue,271,units rescaled (closer to series median),
+train.csv,revenue_typo_units_x10,6,"units kept, revenue rebuilt",
+train.csv,units_div10_vs_revenue,403,units rescaled (closer to series median),
+train.csv,revenue_typo_units_div10,407,"units kept, revenue rebuilt",
+train.csv,zero_or_missing_price,36352,set to the SKU's price that month (rule 4),295 of them had units > 0
+train.csv,revenue_not_units_x_price,1361,revenue recomputed as units x price,
+train.csv,sale_before_launch_date,16,kept; master launch date flagged,
+train.csv,rows_in_out,248248,raw rows,244564 clean Date-SKU-Region rows

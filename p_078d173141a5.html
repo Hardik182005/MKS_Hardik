@@ -1,0 +1,1167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Celeris Control Tower</title>
+<style>
+:root{--ink:#000;--ink2:#4a4a4a;--muted:#8a8a8a;--rule:#e3e3e3;--line:#c9c9c9;--fcst:#257de0;
+--good:#0aac23;--good-t:#006c10;--bad:#dc3c3d;--bad-t:#b42318;--warn:#fbb315;--serious:#f18a59}
+*{box-sizing:border-box}
+html,body{background:#fff;color:var(--ink)}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 28px 56px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px;padding-bottom:14px}
+.brand{font-size:13px;color:var(--ink2);margin:0}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0;font-weight:700;letter-spacing:-.015em}
+.period{display:flex;gap:22px;font-size:13px;color:var(--ink2)}
+.period b{display:block;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.period .f b{color:var(--fcst)}
+h2{font-size:19px;margin:22px 0 4px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;margin:0;font-weight:650}
+p{margin:6px 0}
+ul{margin:6px 0 6px 18px;padding:0}
+.note{color:var(--ink2);font-size:13px;max-width:78ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--rule)}
+.filters label,.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+select{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 8px;min-width:150px;max-width:260px}
+select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fcst);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule)}
+nav a{padding:10px 12px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:13.5px;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:650}
+.scope{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:14px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:12px 18px 14px 0;margin-right:18px}
+.kpi+.kpi{border-left:1px solid var(--rule);padding-left:18px;margin-right:0}
+.kpi .l{font-size:12.5px;color:var(--ink2)}
+.kpi .v{font-size:28px;line-height:1.15;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.kpi.tone{border-top:4px solid var(--tone);padding-top:9px}
+.d{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d.good{color:var(--good-t)}.d.bad{color:var(--bad-t)}.d.flat{color:var(--ink2)}
+.row{display:grid;gap:28px;align-items:start;margin-top:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+@media (max-width:1000px){.c2,.c3,.c21,.c12{grid-template-columns:1fr}.wrap{padding:16px}}
+figure.ch{margin:18px 0 0}
+.row figure.ch{margin-top:0}
+.ch .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ch .sub{font-size:12.5px;color:var(--ink2);margin:2px 0 0;max-width:90ch}
+.plot{width:100%}
+.tbl{overflow:auto;max-height:440px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:8px 0 12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:#fff;color:var(--ink);text-align:left;font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:5px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.tbl tr:hover td{background:#f7f9fc}
+.info{padding:10px 14px;border-left:3px solid var(--warn);background:#fffaf0;margin:12px 0}
+.err{border-left-color:var(--bad);background:#fff5f5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.ctl .chk{flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--ink)}
+a.btn,button{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:5px 11px;text-decoration:none;cursor:pointer;display:inline-block}
+a.btn:hover,button:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.seg a{padding:5px 12px;color:var(--ink2);text-decoration:none;font-size:13px;border-right:1px solid var(--line)}
+.seg a:last-child{border-right:0}
+.seg a.on{background:var(--ink);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin:10px 0}
+.dl a{display:block;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{color:var(--fcst)}
+.dl span{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--rule);color:var(--ink2);font-size:12.5px;max-width:110ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="static/plotly.js"></script><script>
+const CFG={displaylogo:false,responsive:true,displayModeBar:"hover",
+ modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d","toggleSpikelines","hoverClosestCartesian","hoverCompareCartesian"],
+ toImageButtonOptions:{format:"png",scale:2}};
+function P(id,d,l){Plotly.newPlot(id,d,l,CFG);}
+</script></head><body><div id="static-note" style="font:13px system-ui;background:#fff8e1;border-bottom:1px solid #fbb315;padding:6px 16px">Static snapshot of the Celeris control tower. Each tab works with one filter at a time (view toggles and CSV exports without filters); for SKU-level and combined filters run <code>python dashboard/app.py</code> locally.<span id="static-miss" style="display:none;color:#b42318;margin-left:8px">That combination is only available in the local version.</span></div><script src="routes.js"></script><script src="static_nav.js"></script><div class="wrap">
+<header class="top"><div><p class="brand">Celeris Automobili</p><h1>Demand control tower</h1></div>
+<div class="period"><div>History<b>Jan 2019 – Oct 2026</b></div><div class="f">Forecast<b>Nov 2026 – May 2028</b></div></div></header>
+<form class="filters" method="get"><input type="hidden" name="tab" value="warning"><label>Product family<select name="fam" onchange="this.form.submit()"><option value="">(all)</option><option value="Brake &amp; Safety Systems">Brake &amp; Safety Systems</option><option value="Chassis &amp; Structural">Chassis &amp; Structural</option><option value="Electrical Assemblies">Electrical Assemblies</option><option value="Hydraulic Systems">Hydraulic Systems</option><option value="Powertrain Components">Powertrain Components</option><option value="Precision Machined Parts">Precision Machined Parts</option><option value="Thermal Management">Thermal Management</option></select></label><label>SKU<select name="sku" onchange="this.form.submit()"><option value="">(all)</option><option value="BSS-001">BSS-001</option><option value="BSS-002">BSS-002</option><option value="BSS-003">BSS-003</option><option value="BSS-004">BSS-004</option><option value="BSS-005">BSS-005</option><option value="BSS-006">BSS-006</option><option value="BSS-007">BSS-007</option><option value="BSS-008">BSS-008</option><option value="BSS-009">BSS-009</option><option value="BSS-010">BSS-010</option><option value="BSS-011">BSS-011</option><option value="BSS-012">BSS-012</option><option value="BSS-013">BSS-013</option><option value="BSS-014">BSS-014</option><option value="BSS-015">BSS-015</option><option value="BSS-016">BSS-016</option><option value="BSS-017">BSS-017</option><option value="BSS-018">BSS-018</option><option value="BSS-019">BSS-019</option><option value="BSS-020">BSS-020</option><option value="BSS-021">BSS-021</option><option value="BSS-022">BSS-022</option><option value="BSS-023">BSS-023</option><option value="BSS-024">BSS-024</option><option value="BSS-025">BSS-025</option><option value="BSS-026">BSS-026</option><option value="BSS-027">BSS-027</option><option value="BSS-028">BSS-028</option><option value="BSS-029">BSS-029</option><option value="BSS-030">BSS-030</option><option value="BSS-031">BSS-031</option><option value="BSS-032">BSS-032</option><option value="BSS-033">BSS-033</option><option value="BSS-034">BSS-034</option><option value="BSS-035">BSS-035</option><option value="BSS-036">BSS-036</option><option value="BSS-037">BSS-037</option><option value="BSS-038">BSS-038</option><option value="BSS-039">BSS-039</option><option value="BSS-040">BSS-040</option><option value="BSS-041">BSS-041</option><option value="BSS-042">BSS-042</option><option value="BSS-043">BSS-043</option><option value="BSS-044">BSS-044</option><option value="BSS-045">BSS-045</option><option value="BSS-046">BSS-046</option><option value="BSS-047">BSS-047</option><option value="BSS-048">BSS-048</option><option value="BSS-049">BSS-049</option><option value="BSS-050">BSS-050</option><option value="BSS-051">BSS-051</option><option value="BSS-052">BSS-052</option><option value="BSS-053">BSS-053</option><option value="BSS-054">BSS-054</option><option value="BSS-055">BSS-055</option><option value="BSS-056">BSS-056</option><option value="BSS-057">BSS-057</option><option value="BSS-058">BSS-058</option><option value="BSS-059">BSS-059</option><option value="BSS-060">BSS-060</option><option value="BSS-061">BSS-061</option><option value="BSS-062">BSS-062</option><option value="BSS-063">BSS-063</option><option value="BSS-064">BSS-064</option><option value="BSS-065">BSS-065</option><option value="BSS-066">BSS-066</option><option value="BSS-067">BSS-067</option><option value="BSS-068">BSS-068</option><option value="BSS-069">BSS-069</option><option value="BSS-070">BSS-070</option><option value="BSS-071">BSS-071</option><option value="BSS-072">BSS-072</option><option value="BSS-073">BSS-073</option><option value="BSS-074">BSS-074</option><option value="BSS-075">BSS-075</option><option value="BSS-076">BSS-076</option><option value="BSS-077">BSS-077</option><option value="BSS-078">BSS-078</option><option value="BSS-079">BSS-079</option><option value="BSS-080">BSS-080</option><option value="BSS-081">BSS-081</option><option value="BSS-082">BSS-082</option><option value="BSS-083">BSS-083</option><option value="BSS-084">BSS-084</option><option value="CSS-001">CSS-001</option><option value="CSS-002">CSS-002</option><option value="CSS-003">CSS-003</option><option value="CSS-004">CSS-004</option><option value="CSS-005">CSS-005</option><option value="CSS-006">CSS-006</option><option value="CSS-007">CSS-007</option><option value="CSS-008">CSS-008</option><option value="CSS-009">CSS-009</option><option value="CSS-010">CSS-010</option><option value="CSS-011">CSS-011</option><option value="CSS-012">CSS-012</option><option value="CSS-013">CSS-013</option><option value="CSS-014">CSS-014</option><option value="CSS-015">CSS-015</option><option value="CSS-016">CSS-016</option><option value="CSS-017">CSS-017</option><option value="CSS-018">CSS-018</option><option value="CSS-019">CSS-019</option><option value="CSS-020">CSS-020</option><option value="CSS-021">CSS-021</option><option value="CSS-022">CSS-022</option><option value="CSS-023">CSS-023</option><option value="CSS-024">CSS-024</option><option value="CSS-025">CSS-025</option><option value="CSS-026">CSS-026</option><option value="CSS-027">CSS-027</option><option value="CSS-028">CSS-028</option><option value="CSS-029">CSS-029</option><option value="CSS-030">CSS-030</option><option value="CSS-031">CSS-031</option><option value="CSS-032">CSS-032</option><option value="CSS-033">CSS-033</option><option value="CSS-034">CSS-034</option><option value="CSS-035">CSS-035</option><option value="CSS-036">CSS-036</option><option value="CSS-037">CSS-037</option><option value="CSS-038">CSS-038</option><option value="CSS-039">CSS-039</option><option value="CSS-040">CSS-040</option><option value="CSS-041">CSS-041</option><option value="CSS-042">CSS-042</option><option value="CSS-043">CSS-043</option><option value="CSS-044">CSS-044</option><option value="CSS-045">CSS-045</option><option value="CSS-046">CSS-046</option><option value="CSS-047">CSS-047</option><option value="CSS-048">CSS-048</option><option value="CSS-049">CSS-049</option><option value="CSS-050">CSS-050</option><option value="CSS-051">CSS-051</option><option value="CSS-052">CSS-052</option><option value="CSS-053">CSS-053</option><option value="CSS-054">CSS-054</option><option value="CSS-055">CSS-055</option><option value="CSS-056">CSS-056</option><option value="CSS-057">CSS-057</option><option value="CSS-058">CSS-058</option><option value="CSS-059">CSS-059</option><option value="CSS-060">CSS-060</option><option value="CSS-061">CSS-061</option><option value="CSS-062">CSS-062</option><option value="CSS-063">CSS-063</option><option value="CSS-064">CSS-064</option><option value="CSS-065">CSS-065</option><option value="CSS-066">CSS-066</option><option value="CSS-067">CSS-067</option><option value="CSS-068">CSS-068</option><option value="CSS-069">CSS-069</option><option value="CSS-070">CSS-070</option><option value="CSS-071">CSS-071</option><option value="CSS-072">CSS-072</option><option value="CSS-073">CSS-073</option><option value="CSS-074">CSS-074</option><option value="CSS-075">CSS-075</option><option value="CSS-076">CSS-076</option><option value="CSS-077">CSS-077</option><option value="CSS-078">CSS-078</option><option value="CSS-079">CSS-079</option><option value="CSS-080">CSS-080</option><option value="CSS-081">CSS-081</option><option value="CSS-082">CSS-082</option><option value="CSS-083">CSS-083</option><option value="CSS-084">CSS-084</option><option value="CSS-085">CSS-085</option><option value="CSS-086">CSS-086</option><option value="CSS-087">CSS-087</option><option value="ELA-001">ELA-001</option><option value="ELA-002">ELA-002</option><option value="ELA-003">ELA-003</option><option value="ELA-004">ELA-004</option><option value="ELA-005">ELA-005</option><option value="ELA-006">ELA-006</option><option value="ELA-007">ELA-007</option><option value="ELA-008">ELA-008</option><option value="ELA-009">ELA-009</option><option value="ELA-010">ELA-010</option><option value="ELA-011">ELA-011</option><option value="ELA-012">ELA-012</option><option value="ELA-013">ELA-013</option><option value="ELA-014">ELA-014</option><option value="ELA-015">ELA-015</option><option value="ELA-016">ELA-016</option><option value="ELA-017">ELA-017</option><option value="ELA-018">ELA-018</option><option value="ELA-019">ELA-019</option><option value="ELA-020">ELA-020</option><option value="ELA-021">ELA-021</option><option value="ELA-022">ELA-022</option><option value="ELA-023">ELA-023</option><option value="ELA-024">ELA-024</option><option value="ELA-025">ELA-025</option><option value="ELA-026">ELA-026</option><option value="ELA-027">ELA-027</option><option value="ELA-028">ELA-028</option><option value="ELA-029">ELA-029</option><option value="ELA-030">ELA-030</option><option value="ELA-031">ELA-031</option><option value="ELA-032">ELA-032</option><option value="ELA-033">ELA-033</option><option value="ELA-034">ELA-034</option><option value="ELA-035">ELA-035</option><option value="ELA-036">ELA-036</option><option value="ELA-037">ELA-037</option><option value="ELA-038">ELA-038</option><option value="ELA-039">ELA-039</option><option value="ELA-040">ELA-040</option><option value="ELA-041">ELA-041</option><option value="ELA-042">ELA-042</option><option value="ELA-043">ELA-043</option><option value="ELA-044">ELA-044</option><option value="ELA-045">ELA-045</option><option value="ELA-046">ELA-046</option><option value="ELA-047">ELA-047</option><option value="ELA-048">ELA-048</option><option value="ELA-049">ELA-049</option><option value="ELA-050">ELA-050</option><option value="ELA-051">ELA-051</option><option value="ELA-052">ELA-052</option><option value="ELA-053">ELA-053</option><option value="ELA-054">ELA-054</option><option value="ELA-055">ELA-055</option><option value="ELA-056">ELA-056</option><option value="ELA-057">ELA-057</option><option value="ELA-058">ELA-058</option><option value="ELA-059">ELA-059</option><option value="ELA-060">ELA-060</option><option value="ELA-061">ELA-061</option><option value="ELA-062">ELA-062</option><option value="ELA-063">ELA-063</option><option value="ELA-064">ELA-064</option><option value="ELA-065">ELA-065</option><option value="ELA-066">ELA-066</option><option value="ELA-067">ELA-067</option><option value="ELA-068">ELA-068</option><option value="ELA-069">ELA-069</option><option value="ELA-070">ELA-070</option><option value="ELA-071">ELA-071</option><option value="ELA-072">ELA-072</option><option value="ELA-073">ELA-073</option><option value="ELA-074">ELA-074</option><option value="ELA-075">ELA-075</option><option value="ELA-076">ELA-076</option><option value="ELA-077">ELA-077</option><option value="ELA-078">ELA-078</option><option value="ELA-079">ELA-079</option><option value="ELA-080">ELA-080</option><option value="ELA-081">ELA-081</option><option value="ELA-082">ELA-082</option><option value="ELA-083">ELA-083</option><option value="ELA-084">ELA-084</option><option value="ELA-085">ELA-085</option><option value="ELA-086">ELA-086</option><option value="ELA-087">ELA-087</option><option value="HYD-001">HYD-001</option><option value="HYD-002">HYD-002</option><option value="HYD-003">HYD-003</option><option value="HYD-004">HYD-004</option><option value="HYD-005">HYD-005</option><option value="HYD-006">HYD-006</option><option value="HYD-007">HYD-007</option><option value="HYD-008">HYD-008</option><option value="HYD-009">HYD-009</option><option value="HYD-010">HYD-010</option><option value="HYD-011">HYD-011</option><option value="HYD-012">HYD-012</option><option value="HYD-013">HYD-013</option><option value="HYD-014">HYD-014</option><option value="HYD-015">HYD-015</option><option value="HYD-016">HYD-016</option><option value="HYD-017">HYD-017</option><option value="HYD-018">HYD-018</option><option value="HYD-019">HYD-019</option><option value="HYD-020">HYD-020</option><option value="HYD-021">HYD-021</option><option value="HYD-022">HYD-022</option><option value="HYD-023">HYD-023</option><option value="HYD-024">HYD-024</option><option value="HYD-025">HYD-025</option><option value="HYD-026">HYD-026</option><option value="HYD-027">HYD-027</option><option value="HYD-028">HYD-028</option><option value="HYD-029">HYD-029</option><option value="HYD-030">HYD-030</option><option value="HYD-031">HYD-031</option><option value="HYD-032">HYD-032</option><option value="HYD-033">HYD-033</option><option value="HYD-034">HYD-034</option><option value="HYD-035">HYD-035</option><option value="HYD-036">HYD-036</option><option value="HYD-037">HYD-037</option><option value="HYD-038">HYD-038</option><option value="HYD-039">HYD-039</option><option value="HYD-040">HYD-040</option><option value="HYD-041">HYD-041</option><option value="HYD-042">HYD-042</option><option value="HYD-043">HYD-043</option><option value="HYD-044">HYD-044</option><option value="HYD-045">HYD-045</option><option value="HYD-046">HYD-046</option><option value="HYD-047">HYD-047</option><option value="HYD-048">HYD-048</option><option value="HYD-049">HYD-049</option><option value="HYD-050">HYD-050</option><option value="HYD-051">HYD-051</option><option value="HYD-052">HYD-052</option><option value="HYD-053">HYD-053</option><option value="HYD-054">HYD-054</option><option value="HYD-055">HYD-055</option><option value="HYD-056">HYD-056</option><option value="HYD-057">HYD-057</option><option value="HYD-058">HYD-058</option><option value="HYD-059">HYD-059</option><option value="HYD-060">HYD-060</option><option value="HYD-061">HYD-061</option><option value="HYD-062">HYD-062</option><option value="HYD-063">HYD-063</option><option value="HYD-064">HYD-064</option><option value="HYD-065">HYD-065</option><option value="HYD-066">HYD-066</option><option value="HYD-067">HYD-067</option><option value="HYD-068">HYD-068</option><option value="HYD-069">HYD-069</option><option value="HYD-070">HYD-070</option><option value="HYD-071">HYD-071</option><option value="HYD-072">HYD-072</option><option value="HYD-073">HYD-073</option><option value="HYD-074">HYD-074</option><option value="HYD-075">HYD-075</option><option value="HYD-076">HYD-076</option><option value="HYD-077">HYD-077</option><option value="HYD-078">HYD-078</option><option value="HYD-079">HYD-079</option><option value="HYD-080">HYD-080</option><option value="HYD-081">HYD-081</option><option value="HYD-082">HYD-082</option><option value="HYD-083">HYD-083</option><option value="HYD-084">HYD-084</option><option value="HYD-085">HYD-085</option><option value="HYD-086">HYD-086</option><option value="HYD-087">HYD-087</option><option value="HYD-088">HYD-088</option><option value="HYD-089">HYD-089</option><option value="PMP-001">PMP-001</option><option value="PMP-002">PMP-002</option><option value="PMP-003">PMP-003</option><option value="PMP-004">PMP-004</option><option value="PMP-005">PMP-005</option><option value="PMP-006">PMP-006</option><option value="PMP-007">PMP-007</option><option value="PMP-008">PMP-008</option><option value="PMP-009">PMP-009</option><option value="PMP-010">PMP-010</option><option value="PMP-011">PMP-011</option><option value="PMP-012">PMP-012</option><option value="PMP-013">PMP-013</option><option value="PMP-014">PMP-014</option><option value="PMP-015">PMP-015</option><option value="PMP-016">PMP-016</option><option value="PMP-017">PMP-017</option><option value="PMP-018">PMP-018</option><option value="PMP-019">PMP-019</option><option value="PMP-020">PMP-020</option><option value="PMP-021">PMP-021</option><option value="PMP-022">PMP-022</option><option value="PMP-023">PMP-023</option><option value="PMP-024">PMP-024</option><option value="PMP-025">PMP-025</option><option value="PMP-026">PMP-026</option><option value="PMP-027">PMP-027</option><option value="PMP-028">PMP-028</option><option value="PMP-029">PMP-029</option><option value="PMP-030">PMP-030</option><option value="PMP-031">PMP-031</option><option value="PMP-032">PMP-032</option><option value="PMP-033">PMP-033</option><option value="PMP-034">PMP-034</option><option value="PMP-035">PMP-035</option><option value="PMP-036">PMP-036</option><option value="PMP-037">PMP-037</option><option value="PMP-038">PMP-038</option><option value="PMP-039">PMP-039</option><option value="PMP-040">PMP-040</option><option value="PMP-041">PMP-041</option><option value="PMP-042">PMP-042</option><option value="PMP-043">PMP-043</option><option value="PMP-044">PMP-044</option><option value="PMP-045">PMP-045</option><option value="PMP-046">PMP-046</option><option value="PMP-047">PMP-047</option><option value="PMP-048">PMP-048</option><option value="PMP-049">PMP-049</option><option value="PMP-050">PMP-050</option><option value="PMP-051">PMP-051</option><option value="PMP-052">PMP-052</option><option value="PMP-053">PMP-053</option><option value="PMP-054">PMP-054</option><option value="PMP-055">PMP-055</option><option value="PMP-056">PMP-056</option><option value="PMP-057">PMP-057</option><option value="PMP-058">PMP-058</option><option value="PMP-059">PMP-059</option><option value="PMP-060">PMP-060</option><option value="PMP-061">PMP-061</option><option value="PMP-062">PMP-062</option><option value="PMP-063">PMP-063</option><option value="PMP-064">PMP-064</option><option value="PMP-065">PMP-065</option><option value="PMP-066">PMP-066</option><option value="PMP-067">PMP-067</option><option value="PMP-068">PMP-068</option><option value="PMP-069">PMP-069</option><option value="PMP-070">PMP-070</option><option value="PMP-071">PMP-071</option><option value="PMP-072">PMP-072</option><option value="PMP-073">PMP-073</option><option value="PMP-074">PMP-074</option><option value="PMP-075">PMP-075</option><option value="PMP-076">PMP-076</option><option value="PMP-077">PMP-077</option><option value="PMP-078">PMP-078</option><option value="PMP-079">PMP-079</option><option value="PMP-080">PMP-080</option><option value="PMP-081">PMP-081</option><option value="PMP-082">PMP-082</option><option value="PMP-083">PMP-083</option><option value="PMP-084">PMP-084</option><option value="PMP-085">PMP-085</option><option value="PMP-086">PMP-086</option><option value="PMP-087">PMP-087</option><option value="PTC-001">PTC-001</option><option value="PTC-002">PTC-002</option><option value="PTC-003">PTC-003</option><option value="PTC-004">PTC-004</option><option value="PTC-005">PTC-005</option><option value="PTC-006">PTC-006</option><option value="PTC-007">PTC-007</option><option value="PTC-008">PTC-008</option><option value="PTC-009">PTC-009</option><option value="PTC-010">PTC-010</option><option value="PTC-011">PTC-011</option><option value="PTC-012">PTC-012</option><option value="PTC-013">PTC-013</option><option value="PTC-014">PTC-014</option><option value="PTC-015">PTC-015</option><option value="PTC-016">PTC-016</option><option value="PTC-017">PTC-017</option><option value="PTC-018">PTC-018</option><option value="PTC-019">PTC-019</option><option value="PTC-020">PTC-020</option><option value="PTC-021">PTC-021</option><option value="PTC-022">PTC-022</option><option value="PTC-023">PTC-023</option><option value="PTC-024">PTC-024</option><option value="PTC-025">PTC-025</option><option value="PTC-026">PTC-026</option><option value="PTC-027">PTC-027</option><option value="PTC-028">PTC-028</option><option value="PTC-029">PTC-029</option><option value="PTC-030">PTC-030</option><option value="PTC-031">PTC-031</option><option value="PTC-032">PTC-032</option><option value="PTC-033">PTC-033</option><option value="PTC-034">PTC-034</option><option value="PTC-035">PTC-035</option><option value="PTC-036">PTC-036</option><option value="PTC-037">PTC-037</option><option value="PTC-038">PTC-038</option><option value="PTC-039">PTC-039</option><option value="PTC-040">PTC-040</option><option value="PTC-041">PTC-041</option><option value="PTC-042">PTC-042</option><option value="PTC-043">PTC-043</option><option value="PTC-044">PTC-044</option><option value="PTC-045">PTC-045</option><option value="PTC-046">PTC-046</option><option value="PTC-047">PTC-047</option><option value="PTC-048">PTC-048</option><option value="PTC-049">PTC-049</option><option value="PTC-050">PTC-050</option><option value="PTC-051">PTC-051</option><option value="PTC-052">PTC-052</option><option value="PTC-053">PTC-053</option><option value="PTC-054">PTC-054</option><option value="PTC-055">PTC-055</option><option value="PTC-056">PTC-056</option><option value="PTC-057">PTC-057</option><option value="PTC-058">PTC-058</option><option value="PTC-059">PTC-059</option><option value="PTC-060">PTC-060</option><option value="PTC-061">PTC-061</option><option value="PTC-062">PTC-062</option><option value="PTC-063">PTC-063</option><option value="PTC-064">PTC-064</option><option value="PTC-065">PTC-065</option><option value="PTC-066">PTC-066</option><option value="PTC-067">PTC-067</option><option value="PTC-068">PTC-068</option><option value="PTC-069">PTC-069</option><option value="PTC-070">PTC-070</option><option value="PTC-071">PTC-071</option><option value="PTC-072">PTC-072</option><option value="PTC-073">PTC-073</option><option value="PTC-074">PTC-074</option><option value="PTC-075">PTC-075</option><option value="PTC-076">PTC-076</option><option value="PTC-077">PTC-077</option><option value="PTC-078">PTC-078</option><option value="PTC-079">PTC-079</option><option value="PTC-080">PTC-080</option><option value="PTC-081">PTC-081</option><option value="PTC-082">PTC-082</option><option value="PTC-083">PTC-083</option><option value="PTC-084">PTC-084</option><option value="PTC-085">PTC-085</option><option value="PTC-086">PTC-086</option><option value="PTC-087">PTC-087</option><option value="THM-001">THM-001</option><option value="THM-002">THM-002</option><option value="THM-003">THM-003</option><option value="THM-004">THM-004</option><option value="THM-005">THM-005</option><option value="THM-006">THM-006</option><option value="THM-007">THM-007</option><option value="THM-008">THM-008</option><option value="THM-009">THM-009</option><option value="THM-010">THM-010</option><option value="THM-011">THM-011</option><option value="THM-012">THM-012</option><option value="THM-013">THM-013</option><option value="THM-014">THM-014</option><option value="THM-015">THM-015</option><option value="THM-016">THM-016</option><option value="THM-017">THM-017</option><option value="THM-018">THM-018</option><option value="THM-019">THM-019</option><option value="THM-020">THM-020</option><option value="THM-021">THM-021</option><option value="THM-022">THM-022</option><option value="THM-023">THM-023</option><option value="THM-024">THM-024</option><option value="THM-025">THM-025</option><option value="THM-026">THM-026</option><option value="THM-027">THM-027</option><option value="THM-028">THM-028</option><option value="THM-029">THM-029</option><option value="THM-030">THM-030</option><option value="THM-031">THM-031</option><option value="THM-032">THM-032</option><option value="THM-033">THM-033</option><option value="THM-034">THM-034</option><option value="THM-035">THM-035</option><option value="THM-036">THM-036</option><option value="THM-037">THM-037</option><option value="THM-038">THM-038</option><option value="THM-039">THM-039</option><option value="THM-040">THM-040</option><option value="THM-041">THM-041</option><option value="THM-042">THM-042</option><option value="THM-043">THM-043</option><option value="THM-044">THM-044</option><option value="THM-045">THM-045</option><option value="THM-046">THM-046</option><option value="THM-047">THM-047</option><option value="THM-048">THM-048</option><option value="THM-049">THM-049</option><option value="THM-050">THM-050</option><option value="THM-051">THM-051</option><option value="THM-052">THM-052</option><option value="THM-053">THM-053</option><option value="THM-054">THM-054</option><option value="THM-055">THM-055</option><option value="THM-056">THM-056</option><option value="THM-057">THM-057</option><option value="THM-058">THM-058</option><option value="THM-059">THM-059</option><option value="THM-060">THM-060</option><option value="THM-061">THM-061</option><option value="THM-062">THM-062</option><option value="THM-063">THM-063</option><option value="THM-064">THM-064</option><option value="THM-065">THM-065</option><option value="THM-066">THM-066</option><option value="THM-067">THM-067</option><option value="THM-068">THM-068</option><option value="THM-069">THM-069</option><option value="THM-070">THM-070</option><option value="THM-071">THM-071</option><option value="THM-072">THM-072</option><option value="THM-073">THM-073</option><option value="THM-074">THM-074</option><option value="THM-075">THM-075</option><option value="THM-076">THM-076</option><option value="THM-077">THM-077</option><option value="THM-078">THM-078</option><option value="THM-079">THM-079</option><option value="THM-080">THM-080</option></select></label><label>Region<select name="reg" onchange="this.form.submit()"><option value="">(all)</option><option value="Asia Pacific">Asia Pacific</option><option value="Europe">Europe</option><option value="India">India</option><option value="Latin America">Latin America</option><option value="Middle East &amp; Africa">Middle East &amp; Africa</option><option value="North America">North America</option></select></label><label>Channel<select name="chn" onchange="this.form.submit()"><option value="">(all)</option><option value="Aftermarket">Aftermarket</option><option value="Direct OEM">Direct OEM</option><option value="Export">Export</option><option value="Tier-1 Distributor" selected>Tier-1 Distributor</option></select></label><label>Customer<select name="cus" onchange="this.form.submit()"><option value="">(all)</option><option value="Apex Tier One">Apex Tier One</option><option value="Atlas Mideast Components">Atlas Mideast Components</option><option value="Crestline Manufacturing">Crestline Manufacturing</option><option value="Falcon Gulf Motors">Falcon Gulf Motors</option><option value="Helios Auto Parts">Helios Auto Parts</option><option value="Kestrel Mobility">Kestrel Mobility</option><option value="Meridian Assembly">Meridian Assembly</option><option value="Nexon Motor Group">Nexon Motor Group</option><option value="Orion Driveline">Orion Driveline</option><option value="Quantum Drive Systems">Quantum Drive Systems</option><option value="Solaris Automotive">Solaris Automotive</option><option value="Vantara Auto">Vantara Auto</option></select></label><a class="btn" href="p_6ee1e7d6b0bb.html">Clear filters</a></form>
+<nav><a href="p_8dfb0aa0c84e.html" class="">Executive overview</a><a href="p_71959848258a.html" class="">Data health</a><a href="p_df8fdca8fbff.html" class="">Demand explorer</a><a href="p_06798b1b878d.html" class="">Anomaly monitor</a><a href="p_c5c5564e984d.html" class="">Forecast &amp; accuracy</a><a href="p_b77619cd6e21.html" class="">Macro lead/lag</a><a href="p_e65a06166d2a.html" class="">What-if</a><a href="p_9f44b92cc0bc.html" class="">Procurement (P90)</a><a href="p_b24ad9924868.html" class="">Lifecycle</a><a href="p_9731e1f96fab.html" class="">Stockouts &amp; lost sales</a><a href="p_078d173141a5.html" class="on">Early warning</a><a href="p_984ba47f3515.html" class="">Download</a></nav>
+<p class="scope">Showing Channel Tier-1 Distributor</p>
+<h2>Early warning</h2>
+<section class="kpis"><div class="kpi tone" style="--tone:#dc3c3d"><div class="l">⛔ Critical</div><div class="v">17 series</div><div class="s">4% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#f18a59"><div class="l">▲ Serious</div><div class="v">52 series</div><div class="s">4% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#fbb315"><div class="l">● Warning</div><div class="v">36 series</div><div class="s">3% of next-12-month volume</div></div><div class="kpi tone" style="--tone:#0aac23"><div class="l">✓ OK</div><div class="v">870 series</div><div class="s">89% of next-12-month volume</div></div></section><div class="row c2"><div><figure class="ch"><div class="hd"><h3>Every series: size against expected change</h3></div><p class="sub">Dotted lines mark a ±40% move. Hover a point for the reasons. Click a level in the legend to hide it.</p><div id="c1126" class="plot" style="height:420px" role="img" aria-label="Every series: size against expected change"></div><script>P("c1126",[{"type":"scattergl","mode":"markers","x":[2626.0,2512.0,2434.0,2421.0,2397.0,2276.0,2202.0,2006.0,1943.0,1919.0,1917.0,1831.0,1731.0,1679.0,1642.0,1629.0,1604.0,1602.0,1584.0,1584.0,1559.0,1517.0,1508.0,1461.0,1448.0,1407.0,1385.0,1377.0,1365.0,1361.0,1352.0,1345.0,1337.0,1327.0,1320.0,1313.0,1307.0,1293.0,1279.0,1272.0,1256.0,1250.0,1230.0,1226.0,1220.0,1213.0,1212.0,1203.0,1195.0,1194.0,1192.0,1180.0,1178.0,1176.0,1175.0,1171.0,1164.0,1160.0,1148.0,1147.0,1145.0,1143.0,1133.0,1129.0,1127.0,1126.0,1122.0,1114.0,1114.0,1110.0,1087.0,1087.0,1082.0,1076.0,1069.0,1069.0,1062.0,1060.0,1051.0,1050.0,1048.0,1041.0,1033.0,1032.0,1029.0,1027.0,1026.0,1019.0,1014.0,1006.0,1005.0,1001.0,999.0,997.0,996.0,996.0,992.0,984.0,980.0,979.0,978.0,973.0,963.0,963.0,959.0,946.0,946.0,946.0,944.0,930.0,929.0,929.0,927.0,924.0,924.0,919.0,917.0,915.0,915.0,914.0,913.0,905.0,903.0,902.0,902.0,901.0,899.0,899.0,896.0,890.0,888.0,882.0,880.0,879.0,877.0,876.0,874.0,873.0,869.0,862.0,861.0,860.0,860.0,858.0,857.0,856.0,854.0,854.0,847.0,847.0,843.0,837.0,837.0,831.0,831.0,829.0,828.0,828.0,828.0,826.0,826.0,823.0,823.0,823.0,822.0,821.0,820.0,819.0,813.0,812.0,811.0,809.0,809.0,806.0,805.0,804.0,802.0,798.0,792.0,792.0,791.0,791.0,790.0,787.0,787.0,784.0,781.0,781.0,781.0,780.0,778.0,777.0,776.0,773.0,770.0,769.0,766.0,766.0,762.0,762.0,760.0,760.0,759.0,758.0,757.0,756.0,756.0,755.0,752.0,752.0,752.0,751.0,751.0,748.0,746.0,744.0,744.0,743.0,742.0,741.0,738.0,737.0,736.0,735.0,730.0,728.0,724.0,723.0,722.0,722.0,718.0,716.0,716.0,716.0,715.0,711.0,705.0,704.0,704.0,703.0,703.0,702.0,701.0,700.0,699.0,698.0,695.0,694.0,693.0,691.0,690.0,690.0,690.0,690.0,690.0,686.0,682.0,682.0,681.0,681.0,680.0,680.0,679.0,678.0,676.0,676.0,673.0,668.0,664.0,664.0,664.0,663.0,663.0,659.0,658.0,658.0,658.0,657.0,656.0,655.0,653.0,652.0,652.0,650.0,650.0,649.0,648.0,648.0,646.0,645.0,644.0,644.0,643.0,642.0,641.0,639.0,637.0,637.0,637.0,636.0,635.0,634.0,634.0,634.0,632.0,631.0,630.0,629.0,627.0,626.0,625.0,625.0,623.0,622.0,622.0,615.0,614.0,613.0,612.0,612.0,611.0,611.0,611.0,610.0,608.0,607.0,607.0,607.0,607.0,606.0,606.0,606.0,605.0,605.0,604.0,603.0,603.0,602.0,600.0,599.0,599.0,598.0,598.0,598.0,598.0,595.0,594.0,593.0,590.0,589.0,589.0,589.0,585.0,585.0,584.0,583.0,583.0,583.0,582.0,581.0,581.0,581.0,581.0,580.0,580.0,575.0,574.0,573.0,573.0,571.0,571.0,570.0,569.0,568.0,561.0,560.0,560.0,556.0,554.0,553.0,552.0,551.0,551.0,551.0,551.0,551.0,549.0,549.0,548.0,547.0,546.0,544.0,543.0,543.0,543.0,542.0,542.0,542.0,542.0,542.0,541.0,540.0,540.0,539.0,538.0,538.0,537.0,536.0,536.0,536.0,535.0,535.0,535.0,535.0,533.0,533.0,532.0,531.0,530.0,530.0,529.0,529.0,529.0,528.0,527.0,526.0,524.0,524.0,523.0,523.0,523.0,522.0,521.0,521.0,521.0,520.0,519.0,519.0,519.0,515.0,514.0,512.0,511.0,510.0,508.0,507.0,507.0,507.0,506.0,504.0,502.0,499.0,498.0,498.0,497.0,497.0,497.0,496.0,496.0,495.0,494.0,494.0,494.0,493.0,492.0,492.0,492.0,491.0,491.0,491.0,489.0,488.0,487.0,487.0,486.0,485.0,484.0,484.0,482.0,481.0,479.0,479.0,476.0,476.0,476.0,475.0,475.0,474.0,473.0,471.0,469.0,469.0,468.0,466.0,466.0,466.0,464.0,463.0,462.0,462.0,461.0,461.0,461.0,460.0,460.0,457.0,456.0,455.0,452.0,451.0,451.0,451.0,449.0,449.0,449.0,448.0,447.0,447.0,446.0,445.0,445.0,444.0,444.0,443.0,443.0,443.0,442.0,442.0,438.0,438.0,437.0,437.0,433.0,432.0,429.0,427.0,427.0,426.0,426.0,425.0,425.0,424.0,424.0,423.0,423.0,423.0,422.0,422.0,422.0,421.0,419.0,419.0,419.0,419.0,419.0,418.0,418.0,417.0,417.0,417.0,417.0,416.0,416.0,412.0,412.0,411.0,411.0,411.0,409.0,409.0,409.0,409.0,408.0,406.0,403.0,403.0,401.0,401.0,401.0,400.0,398.0,396.0,395.0,395.0,395.0,394.0,394.0,393.0,393.0,393.0,392.0,391.0,391.0,391.0,391.0,391.0,391.0,390.0,389.0,387.0,385.0,384.0,384.0,383.0,382.0,381.0,381.0,380.0,380.0,379.0,377.0,375.0,375.0,375.0,374.0,374.0,373.0,373.0,371.0,371.0,371.0,370.0,370.0,369.0,369.0,368.0,367.0,367.0,367.0,367.0,366.0,365.0,363.0,361.0,360.0,359.0,359.0,359.0,358.0,358.0,357.0,356.0,356.0,356.0,356.0,356.0,355.0,354.0,354.0,352.0,352.0,351.0,350.0,349.0,349.0,348.0,347.0,347.0,347.0,346.0,344.0,344.0,344.0,344.0,343.0,343.0,342.0,341.0,340.0,340.0,338.0,337.0,337.0,337.0,336.0,336.0,331.0,330.0,330.0,330.0,329.0,326.0,325.0,323.0,322.0,320.0,319.0,318.0,317.0,315.0,315.0,314.0,312.0,312.0,311.0,310.0,309.0,309.0,308.0,308.0,307.0,307.0,307.0,303.0,303.0,302.0,301.0,298.0,297.0,296.0,296.0,296.0,296.0,294.0,293.0,292.0,292.0,292.0,292.0,291.0,290.0,289.0,289.0,289.0,286.0,286.0,284.0,284.0,282.0,281.0,280.0,280.0,278.0,278.0,278.0,277.0,277.0,273.0,273.0,272.0,271.0,271.0,270.0,269.0,269.0,268.0,267.0,267.0,267.0,266.0,266.0,265.0,264.0,264.0,263.0,263.0,263.0,262.0,261.0,260.0,259.0,259.0,258.0,257.0,255.0,254.0,254.0,252.0,251.0,249.0,249.0,249.0,248.0,247.0,245.0,244.0,244.0,244.0,241.0,241.0,240.0,240.0,239.0,239.0,238.0,238.0,237.0,236.0,235.0,231.0,230.0,227.0,227.0,227.0,223.0,223.0,223.0,221.0,221.0,219.0,218.0,215.0,214.0,214.0,212.0,210.0,209.0,207.0,207.0,205.0,204.0,202.0,201.0,200.0,199.0,199.0,199.0,198.0,198.0,198.0,198.0,198.0,197.0,195.0,194.0,193.0,189.0,186.0,184.0,184.0,183.0,183.0,181.0,180.0,180.0,179.0,178.0,177.0,176.0,174.0,172.0,169.0,164.0,159.0,153.0,153.0,150.0,150.0,147.0,145.0,145.0,144.0,143.0,142.0,138.0,138.0,128.0,126.0,121.0,120.0,117.0,110.0,107.0,101.0,94.0,74.0,60.0,54.0,51.0,38.0],"y":[-9.748667174409748,-0.6767515923566879,-6.039441248972884,0.9170487703209671,3.452740612861459,-1.6256590509666082,1.756007393715342,8.140161725067385,-0.5661348430262481,0.10432968179447052,9.8567335243553,6.950934579439252,5.484460694698354,-0.8933889219773675,-11.0231425091352,-17.986494782074892,5.735003295978905,3.6222509702457955,6.237424547283702,3.597122302158273,9.020979020979022,-14.831905075807514,-14.456233421750664,-1.4373716632443532,-1.7265193370165748,11.049723756906078,-6.931407942238267,1.4738393515106853,-15.384615384615385,-5.9515062454077885,-9.319526627218936,4.996096799375488,6.53386454183267,-0.6782215523737753,9.000825763831543,0.382262996941896,16.905187835420392,-2.3975251353441607,3.899268887083672,-2.20125786163522,-5.493630573248407,-0.48,-0.24390243902439024,6.70147954743255,-3.524590163934426,4.478897502153316,-3.8778877887788776,12.640449438202248,0.16764459346186086,-9.882747068676718,3.6521739130434785,-6.440677966101695,8.47145488029466,-13.945578231292515,6.142728093947606,9.235074626865671,1.2173913043478262,-0.9482758620689655,-0.2613240418118467,-6.9747166521360064,-0.6986899563318777,-10.673665791776028,9.893307468477207,5.711610486891386,-10.115350488021296,-5.239786856127886,16.632016632016633,-7.719928186714542,10.845771144278608,2.209944751381215,-9.659613615455381,-16.283348666053357,6.182531894013739,-9.293680297397769,11.354166666666666,-3.4611786716557527,13.340448239060832,-6.132075471698113,-5.233111322549953,13.02475780409042,-7.538167938931298,-0.8645533141210375,0.7804878048780488,4.878048780487805,-6.025267249757046,-2.4342745861733204,6.875000000000001,-4.906771344455349,4.320987654320987,13.160854893138357,-7.860696517412935,-6.293706293706294,3.8461538461538463,7.5512405609492985,3.966597077244259,-4.819277108433735,-0.8064516129032258,7.540983606557377,19.80440097799511,17.809867629362213,7.354555433589462,-9.660842754367934,-2.1806853582554515,-0.4153686396677051,-10.740354535974973,8.36197021764032,7.622298065984073,16.646115906288532,6.666666666666667,10.059171597633137,4.499437570303712,-3.1216361679224973,-1.4023732470334414,6.451612903225806,23.200000000000003,-0.1088139281828074,2.5727069351230423,4.3329532497149374,11.178614823815309,8.551068883610451,-7.667031763417305,1.1173184357541899,-0.6644518272425249,-7.206208425720622,-9.201773835920177,2.853881278538813,2.508551881413911,-0.6674082313681869,1.9340159271899888,3.608847497089639,18.55807743658211,-0.11337868480725624,-6.363636363636363,-5.1194539249146755,22.657342657342657,-10.616438356164384,2.5821596244131455,0.9248554913294799,2.235294117647059,-1.8561484918793503,-3.6004645760743323,7.634543178973717,2.137767220902613,4.12621359223301,9.73111395646607,-0.9345794392523363,-3.9812646370023423,1.1848341232227488,-0.47225501770956313,-13.695395513577333,5.9045226130653266,10.860927152317881,-5.854241338112306,-4.813477737665464,5.323193916349809,17.256011315417254,-7.246376811594203,-8.333333333333332,7.8125,-1.2106537530266344,12.075983717774763,-0.3645200486026731,4.840764331210192,-11.7861482381531,11.989100817438691,7.180156657963447,0.1221001221001221,3.018867924528302,6.553079947575361,0.24691358024691357,-1.3563501849568433,3.585147247119078,20.02967359050445,3.865979381443299,3.870967741935484,-10.199004975124378,1.1349306431273645,-4.761904761904762,14.949201741654573,9.241379310344827,0.8928571428571428,-3.4134007585335016,9.116022099447514,-5.844980940279543,-4.955527318932655,14.285714285714285,2.3591087811271296,25.967741935483872,9.845288326300984,7.586206896551724,14.076246334310852,16.49175412293853,10.227272727272728,5.0271739130434785,-5.194805194805195,6.36237897648686,1.0554089709762533,-8.355091383812011,25.12315270935961,-4.986876640419948,4.395604395604396,9.038737446197992,-3.4255599472990776,20.70063694267516,-2.2457067371202113,11.834319526627219,16.129032258064516,20.8,5.322128851540616,-1.196808510638298,-4.122340425531915,13.444108761329304,37.79816513761468,0.9446693657219973,15.123456790123457,6.134094151212553,-2.0161290322580645,16.82389937106918,2.912621359223301,10.762331838565023,-0.27100271002710025,-2.4423337856173677,0.4092769440654843,10.36036036036036,-6.712328767123288,9.30930930930931,1.5427769985974753,-2.627939142461964,-18.559556786703602,3.4383954154727796,0.5602240896358543,4.069767441860465,27.857142857142858,-8.659217877094973,8.006042296072508,-5.344585091420535,-1.8439716312056738,7.64525993883792,13.731825525040387,12.841091492776885,5.239520958083832,6.042296072507553,8.179012345679013,6.0606060606060606,9.048361934477379,13.680781758957655,0.2886002886002886,11.755233494363928,8.791208791208792,18.32191780821918,-1.3043478260869565,1.4705882352941175,-0.8695652173913043,9.872611464968154,7.8125,8.201892744479496,17.38382099827883,13.2890365448505,9.66183574879227,8.959999999999999,11.292962356792144,4.294478527607362,2.878787878787879,-10.766961651917404,7.301587301587302,-0.591715976331361,-2.080237741456166,-3.293413173652695,-9.63855421686747,1.6845329249617151,9.390444810543658,1.3761467889908259,9.586776859504132,-3.793626707132018,30.039525691699602,11.14864864864865,-2.2796352583586628,-16.7427701674277,13.494809688581316,6.677524429967427,-7.656967840735068,3.821656050955414,12.99826689774697,25.482625482625483,-11.23076923076923,-4.776579352850539,-3.7037037037037033,0.9345794392523363,13.333333333333334,16.216216216216218,4.376012965964344,-6.366459627329192,4.723127035830619,-12.149532710280374,8.277027027027026,-0.4694835680751174,7.0588235294117645,19.065420560747665,22.736030828516377,13.368983957219251,1.4376996805111821,1.2779552715654952,-9.779179810725552,18.50467289719626,-6.170886075949367,9.73913043478261,7.6923076923076925,8.261617900172118,8.477508650519031,7.0085470085470085,-6.08,-7.5200000000000005,-1.2841091492776886,0.974025974025974,5.423728813559322,4.060913705583756,3.1932773109243695,-1.794453507340946,6.065857885615252,-2.450980392156863,7.570422535211267,-19.312602291325696,9.107142857142856,17.307692307692307,4.647160068846816,1.5050167224080269,5.565217391304348,15.399239543726237,9.36936936936937,1.6778523489932886,2.364864864864865,3.4129692832764507,-3.6363636363636362,-9.090909090909092,3.6020583190394513,17.0873786407767,4.145077720207254,4.878048780487805,9.090909090909092,6.205673758865248,-3.8397328881469113,-7.5250836120401345,17.025440313111545,-5.016722408026756,-7.859531772575251,3.8394415357766145,-6.228956228956229,16.046966731898237,-2.0338983050847457,5.745062836624776,-1.3582342954159592,-15.110356536502549,-10.76923076923077,-9.572649572649574,10.18867924528302,4.66786355475763,3.5523978685612785,0.1718213058419244,5.626134301270418,5.636363636363637,-0.34423407917383825,-9.46643717728055,9.829867674858223,-10.0,4.882459312839059,2.862254025044723,1.773049645390071,10.617760617760617,5.330882352941177,-14.535901926444833,-0.17513134851138354,13.320079522862823,16.359918200409,21.627408993576015,-4.991087344028521,18.39323467230444,3.3210332103321036,-3.0575539568345325,8.414872798434441,8.858267716535433,4.3478260869565215,9.325396825396826,-8.711433756805807,2.990654205607477,18.240343347639485,9.542743538767395,12.5,-3.4608378870673953,17.34475374732334,10.953346855983773,13.987473903966595,-9.926470588235293,-2.0257826887661143,2.6465028355387523,4.222648752399232,11.522633744855968,-0.36900369003690037,6.2745098039215685,-0.5535055350553505,-10.885608856088561,14.8619957537155,2.857142857142857,5.6751467710371815,-0.3710575139146568,11.387163561076605,-0.5576208178438662,-2.0484171322160147,1.1320754716981132,0.9416195856873822,1.5151515151515151,-5.794392523364486,0.0,-10.093457943925234,-2.4299065420560746,-2.0637898686679175,4.715127701375246,12.0,-3.5781544256120528,4.743083003952568,-2.0754716981132075,6.653225806451612,7.520325203252034,-1.890359168241966,8.641975308641975,4.150197628458498,2.935420743639922,-1.1450381679389312,9.623430962343097,6.73469387755102,-7.45697896749522,2.75049115913556,4.609218436873747,13.260869565217392,10.38135593220339,9.224318658280922,7.883817427385892,-5.780346820809249,-1.5414258188824663,2.1653543307086616,-11.262135922330096,17.084282460136674,11.546840958605664,16.40091116173121,-1.3725490196078431,9.719222462203025,8.333333333333332,-1.7751479289940828,-19.92110453648915,0.3968253968253968,-4.166666666666666,-1.593625498007968,-5.811623246492986,6.638115631691649,2.2587268993839835,3.7578288100208765,2.263374485596708,9.230769230769232,4.201680672268908,-2.0161290322580645,27.577319587628867,-2.0242914979757085,18.465227817745802,11.26126126126126,-4.86815415821501,4.0169133192389,24.242424242424242,-1.8292682926829267,-1.4256619144602851,10.585585585585585,8.388520971302428,-0.6134969325153374,3.389830508474576,1.2474012474012475,8.94854586129754,2.100840336134454,-10.103092783505154,-1.859504132231405,1.4675052410901468,12.88056206088993,7.847533632286996,19.154228855721392,-4.801670146137787,5.077262693156733,0.42194092827004215,1.4925373134328357,-0.8421052631578947,-6.526315789473684,-12.869198312236287,-2.1141649048625792,10.56338028169014,0.4282655246252677,-10.44776119402985,-2.3504273504273505,2.643171806167401,5.6689342403628125,0.8658008658008658,-3.8793103448275863,8.685446009389672,32.0,0.6535947712418301,1.5418502202643172,7.962529274004685,-12.79826464208243,4.545454545454546,16.161616161616163,-1.5317286652078774,14.000000000000002,10.16949152542373,12.158808933002481,-3.5476718403547673,12.468827930174564,17.142857142857142,-1.3363028953229399,4.4186046511627906,19.733333333333334,7.951807228915662,-4.921700223713646,8.232445520581114,2.7649769585253456,18.351063829787233,-11.910112359550562,1.36986301369863,0.6802721088435374,3.5046728971962615,3.263403263403263,-4.966139954853273,14.805194805194805,-2.7149321266968327,-2.73972602739726,9.226932668329177,13.506493506493506,-0.4576659038901602,4.842615012106537,15.2,3.6231884057971016,16.666666666666664,1.4251781472684086,6.7669172932330826,2.158273381294964,6.25,2.1634615384615383,3.1630170316301705,3.6674816625916873,-2.8368794326241136,11.023622047244094,3.1707317073170733,-6.161137440758294,3.431372549019608,6.8354430379746836,5.778894472361809,5.808080808080808,-1.431980906921241,3.970223325062035,2.444987775061125,1.6990291262135921,-5.263157894736842,-12.918660287081341,3.4739454094292808,11.796246648793565,7.474226804123711,13.31521739130435,4.785894206549118,-6.490384615384616,21.176470588235293,7.853403141361256,-2.18978102189781,10.781671159029651,0.4889975550122249,23.939393939393938,17.52873563218391,-3.6674816625916873,18.55072463768116,13.966480446927374,23.03030303030303,16.473988439306357,1.7676767676767675,1.5189873417721518,1.7766497461928936,1.7766497461928936,37.45704467353952,24.375,15.11627906976744,9.116022099447514,1.0230179028132993,13.8328530259366,-3.2994923857868024,13.872832369942195,14.244186046511627,10.393258426966293,5.080213903743315,3.978779840848806,-0.2557544757033248,7.417582417582418,-12.27621483375959,12.35632183908046,8.011049723756907,17.065868263473057,-2.051282051282051,6.575342465753424,-3.6175710594315245,6.944444444444445,1.3192612137203166,-4.6875,15.36144578313253,4.657534246575342,1.8716577540106951,-9.186351706036746,3.825136612021858,-6.052631578947368,-1.3192612137203166,2.168021680216802,0.8064516129032258,4.456824512534819,0.267379679144385,19.871794871794872,7.163323782234957,7.803468208092486,4.189944134078212,21.241830065359476,13.803680981595093,3.6312849162011176,-14.054054054054054,23.333333333333332,10.81081081081081,9.171597633136095,0.2724795640326975,0.273224043715847,3.672316384180791,9.226190476190476,-0.544959128065395,11.585365853658537,7.988165680473373,-12.396694214876034,-2.7700831024930745,8.108108108108109,7.807807807807808,5.278592375366569,10.802469135802468,12.578616352201259,18.151815181518153,7.530120481927711,-5.337078651685393,8.206686930091186,16.33986928104575,-5.056179775280898,6.26865671641791,2.0114942528735633,2.9069767441860463,2.0172910662824206,4.451038575667656,-3.4090909090909087,-5.698005698005698,5.740181268882175,3.5608308605341246,-5.730659025787966,10.476190476190476,1.461988304093567,17.22972972972973,4.518072289156627,-13.583815028901732,13.157894736842104,13.531353135313532,4.242424242424243,-8.430232558139535,19.93006993006993,0.5865102639296188,-2.3391812865497075,-0.5865102639296188,4.938271604938271,-5.294117647058823,2.4242424242424243,6.984126984126984,-6.824925816023739,23.44322344322344,27.756653992395435,-5.654761904761905,3.4375000000000004,1.2269938650306749,8.91089108910891,5.769230769230769,18.345323741007196,-5.214723926380368,19.485294117647058,10.238907849829351,27.27272727272727,11.498257839721255,0.949367088607595,-1.5723270440251573,-7.570977917981073,13.309352517985612,-10.158730158730158,-4.777070063694268,12.23021582733813,-4.166666666666666,22.440944881889763,15.241635687732341,-3.559870550161812,-4.854368932038835,-15.584415584415584,12.0,-5.211726384364821,19.921875,12.867647058823529,10.181818181818182,5.574912891986063,14.82889733840304,14.44866920152091,15.057915057915059,12.5,-0.6756756756756757,-5.743243243243244,2.7777777777777777,-2.364864864864865,7.2992700729927,5.776173285198556,26.406926406926406,24.25531914893617,10.606060606060606,6.569343065693431,-8.59106529209622,-0.6896551724137931,-3.1141868512110724,7.037037037037037,7.037037037037037,1.0600706713780919,30.59360730593607,6.7669172932330826,-0.7042253521126761,-9.219858156028367,5.2434456928838955,-2.5,21.21212121212121,4.511278195488721,9.019607843137255,16.80672268907563,6.94980694980695,-4.332129963898916,15.677966101694915,9.2,12.396694214876034,19.383259911894275,10.16260162601626,3.8461538461538463,-4.089219330855019,9.34959349593496,22.93577981651376,5.118110236220472,8.979591836734693,14.592274678111588,15.151515151515152,-5.639097744360902,-0.37735849056603776,34.69387755102041,0.7633587786259541,-8.365019011406844,3.9525691699604746,9.583333333333334,6.0728744939271255,1.953125,1.9607843137254901,2.7777777777777777,0.3875968992248062,5.3061224489795915,20.093457943925234,13.839285714285715,-1.1811023622047243,9.482758620689655,2.4390243902439024,15.668202764976957,-6.827309236947792,8.26086956521739,18.009478672985782,-4.435483870967742,-11.740890688259109,9.865470852017937,1.6666666666666667,8.444444444444445,15.09433962264151,8.558558558558559,8.071748878923767,17.073170731707318,-14.583333333333334,-2.928870292887029,3.0172413793103448,6.25,-8.823529411764707,26.737967914438503,0.0,15.763546798029557,-3.463203463203463,8.49056603773585,4.6082949308755765,-12.77533039647577,9.66183574879227,-2.242152466367713,5.687203791469194,-7.623318385650224,-4.524886877828054,-0.4524886877828055,5.288461538461538,7.389162561576355,2.380952380952381,1.9047619047619049,-5.607476635514018,23.976608187134502,-0.9523809523809524,8.290155440414509,-14.492753623188406,23.214285714285715,24.242424242424242,7.368421052631578,11.602209944751381,20.35928143712575,12.359550561797752,-4.0201005025125625,1.015228426395939,-3.5175879396984926,15.11627906976744,13.793103448275861,2.0618556701030926,-3.0303030303030303,2.5906735751295336,-3.5532994923857872,9.550561797752808,2.1052631578947367,7.222222222222221,-1.0582010582010581,6.2857142857142865,-10.326086956521738,14.285714285714285,-1.639344262295082,11.585365853658537,1.6853932584269662,16.883116883116884,17.647058823529413,38.759689922480625,21.08843537414966,1.1428571428571428,-5.113636363636364,1.1627906976744187,-4.069767441860465,30.0,16.312056737588655,20.454545454545457,10.071942446043165,8.51063829787234,-6.666666666666667,4.166666666666666,7.2992700729927,5.072463768115942,-2.0689655172413794,-0.6944444444444444,5.9259259259259265,4.411764705882353,1.4705882352941175,6.976744186046512,-0.78125,11.504424778761061,23.46938775510204,33.33333333333333,-5.128205128205128,-3.6363636363636362,-4.672897196261682,13.48314606741573,3.296703296703297,-6.756756756756757,17.647058823529413,-5.555555555555555,2.0,8.571428571428571],"name":"\u2713 OK","marker":{"color":"#0aac23","size":7,"opacity":0.45,"line":{"color":"#fff","width":1}},"customdata":[["CSS-033","Latin America",""],["PTC-021","Europe",""],["BSS-031","North America",""],["BSS-003","Asia Pacific",""],["BSS-003","Europe",""],["PMP-009","India",""],["PMP-004","Europe",""],["BSS-069","India",""],["HYD-005","Europe",""],["HYD-010","North America",""],["BSS-083","Asia Pacific",""],["BSS-083","Europe",""],["BSS-008","India",""],["PMP-007","India",""],["PTC-017","North America","rule: customer_shutdown_EV062"],["CSS-001","North America",""],["THM-050","Latin America",""],["BSS-015","North America",""],["CSS-072","Europe",""],["THM-067","North America",""],["BSS-008","Europe",""],["ELA-008","North America",""],["BSS-061","Latin America",""],["PMP-071","Latin America",""],["CSS-006","India",""],["BSS-033","Europe",""],["BSS-005","Asia Pacific",""],["BSS-007","Asia Pacific",""],["PMP-037","India",""],["THM-026","Latin America",""],["PMP-010","India",""],["BSS-055","North America",""],["THM-031","India",""],["BSS-045","Asia Pacific",""],["BSS-033","North America",""],["HYD-046","North America",""],["BSS-001","North America",""],["BSS-066","India",""],["BSS-060","India",""],["CSS-056","Asia Pacific",""],["BSS-027","Latin America",""],["ELA-003","Asia Pacific",""],["PMP-087","Latin America",""],["THM-071","Asia Pacific",""],["PTC-082","North America",""],["BSS-003","India",""],["CSS-043","North America",""],["BSS-068","Asia Pacific",""],["BSS-016","Latin America",""],["PTC-021","Latin America",""],["PTC-086","Asia Pacific",""],["THM-006","Asia Pacific",""],["PMP-012","Europe",""],["THM-051","Europe",""],["BSS-075","Asia Pacific",""],["THM-057","Europe",""],["CSS-038","India",""],["CSS-006","Middle East & Africa",""],["THM-013","Latin America",""],["BSS-066","Europe",""],["THM-043","Asia Pacific",""],["PMP-057","Europe",""],["HYD-057","North America",""],["HYD-043","North America",""],["CSS-032","Latin America",""],["ELA-013","North America","rule: customer_shutdown_EV062"],["BSS-016","North America",""],["BSS-019","North America","rule: customer_shutdown_EV062"],["BSS-058","Asia Pacific",""],["CSS-068","India",""],["PTC-023","North America",""],["THM-043","India",""],["HYD-015","North America",""],["PTC-053","Europe",""],["BSS-071","Latin America",""],["CSS-040","Asia Pacific",""],["BSS-083","India",""],["PMP-085","India",""],["THM-051","Asia Pacific",""],["BSS-047","India",""],["THM-050","North America","rule: customer_shutdown_EV062"],["BSS-048","North America",""],["PTC-022","India",""],["BSS-025","India",""],["BSS-020","Latin America",""],["BSS-073","Asia Pacific",""],["PMP-025","Europe",""],["THM-007","Asia Pacific",""],["HYD-012","North America",""],["HYD-074","India",""],["CSS-082","Latin America",""],["CSS-021","India",""],["CSS-062","Europe",""],["THM-010","Asia Pacific",""],["CSS-060","Latin America",""],["PTC-080","Asia Pacific",""],["BSS-018","Latin America",""],["PMP-061","India",""],["PMP-083","Asia Pacific",""],["BSS-070","North America",""],["THM-061","North America",""],["BSS-027","Europe",""],["PMP-058","North America","rule: customer_shutdown_EV062"],["PTC-018","Europe",""],["CSS-048","Asia Pacific",""],["BSS-084","India",""],["CSS-029","Europe",""],["PTC-059","Europe",""],["CSS-070","Europe",""],["CSS-010","Middle East & Africa",""],["CSS-001","Asia Pacific",""],["PMP-065","North America",""],["BSS-053","Europe",""],["BSS-031","Europe",""],["PTC-016","Asia Pacific",""],["BSS-049","India",""],["CSS-068","North America",""],["PTC-002","Asia Pacific",""],["PTC-034","Asia Pacific",""],["THM-030","Asia Pacific",""],["THM-069","Latin America",""],["PTC-011","Middle East & Africa",""],["PTC-039","Latin America",""],["PTC-031","Europe",""],["PTC-048","Europe",""],["BSS-062","North America",""],["BSS-002","India",""],["HYD-049","India",""],["BSS-048","India",""],["CSS-062","India",""],["BSS-070","Latin America",""],["THM-055","India",""],["THM-055","Asia Pacific",""],["PTC-022","North America",""],["PMP-073","North America",""],["PMP-066","Latin America",""],["PTC-022","Europe",""],["HYD-064","North America",""],["THM-074","Europe",""],["CSS-082","India",""],["CSS-030","Asia Pacific",""],["ELA-028","Latin America",""],["THM-028","North America",""],["PMP-025","Latin America",""],["BSS-069","Asia Pacific",""],["BSS-068","Latin America",""],["BSS-056","Latin America",""],["PMP-058","Europe",""],["CSS-007","India",""],["CSS-007","Middle East & Africa",""],["HYD-008","North America",""],["BSS-080","North America",""],["THM-073","North America",""],["ELA-003","Latin America",""],["PMP-005","India",""],["HYD-054","Europe",""],["BSS-013","Middle East & Africa",""],["CSS-018","Asia Pacific",""],["PTC-037","Asia Pacific",""],["BSS-002","Latin America",""],["CSS-063","Latin America",""],["BSS-076","Asia Pacific",""],["PMP-035","North America",""],["PTC-011","Latin America",""],["PMP-086","Europe",""],["BSS-056","Asia Pacific",""],["BSS-035","India",""],["THM-074","India",""],["THM-024","North America",""],["BSS-040","Latin America",""],["CSS-035","North America",""],["ELA-008","Middle East & Africa",""],["PTC-034","Latin America",""],["THM-027","India",""],["THM-026","North America",""],["BSS-041","Latin America",""],["THM-078","India",""],["CSS-056","North America",""],["BSS-003","Middle East & Africa",""],["PMP-030","Asia Pacific",""],["PMP-031","Asia Pacific",""],["PMP-031","North America",""],["THM-028","Europe",""],["PTC-082","Latin America",""],["THM-048","Latin America",""],["CSS-008","Asia Pacific",""],["PMP-011","Europe",""],["PMP-072","Middle East & Africa",""],["THM-034","Asia Pacific",""],["PTC-022","Middle East & Africa",""],["ELA-032","India",""],["ELA-026","Europe",""],["PTC-072","Asia Pacific",""],["HYD-065","North America",""],["CSS-003","Europe",""],["THM-073","Europe",""],["CSS-060","India",""],["PMP-047","North America",""],["CSS-080","Latin America",""],["PMP-048","Europe",""],["BSS-024","North America",""],["PMP-026","North America",""],["THM-052","India",""],["PMP-006","North America",""],["CSS-072","Asia Pacific",""],["THM-006","Latin America",""],["THM-064","North America","rule: customer_shutdown_EV062"],["THM-063","Latin America",""],["BSS-025","North America",""],["BSS-063","Asia Pacific",""],["HYD-012","India",""],["PMP-078","Europe",""],["THM-061","Asia Pacific",""],["THM-013","Europe",""],["CSS-078","India",""],["HYD-042","Latin America",""],["PTC-084","Asia Pacific",""],["PMP-062","Latin America",""],["THM-056","North America",""],["HYD-041","Latin America",""],["PTC-055","Asia Pacific",""],["THM-046","Latin America",""],["ELA-040","Latin America",""],["CSS-071","India",""],["ELA-050","Latin America",""],["CSS-076","Europe",""],["CSS-005","Asia Pacific",""],["HYD-007","Asia Pacific",""],["PTC-003","Asia Pacific",""],["THM-044","India",""],["PTC-051","Asia Pacific",""],["PMP-007","North America",""],["PMP-061","Latin America",""],["PTC-064","India",""],["CSS-070","India",""],["PMP-005","Asia Pacific",""],["PMP-085","Asia Pacific",""],["CSS-035","Asia Pacific",""],["CSS-086","Latin America",""],["CSS-059","Europe",""],["THM-058","Europe",""],["ELA-069","India",""],["CSS-081","India",""],["PMP-047","Europe",""],["PMP-014","North America",""],["BSS-071","North America",""],["PTC-017","Europe",""],["HYD-017","Asia Pacific",""],["HYD-016","Asia Pacific",""],["CSS-070","Asia Pacific",""],["BSS-062","Latin America",""],["CSS-079","Latin America",""],["ELA-033","North America",""],["PMP-079","Europe",""],["PTC-056","Europe",""],["BSS-059","Europe",""],["BSS-026","Latin America",""],["BSS-071","Middle East & Africa",""],["ELA-041","Europe",""],["PMP-086","India",""],["BSS-009","North America",""],["BSS-032","Asia Pacific",""],["THM-045","India",""],["PMP-052","Middle East & Africa",""],["ELA-039","Latin America",""],["THM-031","Latin America",""],["HYD-040","Asia Pacific",""],["THM-043","Latin America",""],["CSS-005","Europe",""],["PMP-027","Europe",""],["THM-080","Europe",""],["BSS-080","Asia Pacific",""],["THM-071","Latin America",""],["PTC-020","India",""],["HYD-032","Latin America",""],["PMP-071","Europe",""],["PTC-023","Europe",""],["BSS-039","India",""],["HYD-039","Asia Pacific",""],["PTC-048","Latin America",""],["PTC-042","India",""],["CSS-001","Middle East & Africa",""],["HYD-007","Europe",""],["PMP-077","Latin America",""],["THM-022","North America",""],["ELA-037","Asia Pacific",""],["CSS-003","Latin America",""],["PTC-017","Latin America",""],["PMP-054","India",""],["HYD-063","India",""],["BSS-072","Europe",""],["PMP-042","Asia Pacific",""],["THM-003","India",""],["ELA-039","Middle East & Africa",""],["THM-037","Latin America",""],["ELA-066","North America",""],["BSS-046","Asia Pacific",""],["ELA-027","Asia Pacific",""],["PMP-039","North America",""],["HYD-089","India",""],["PTC-053","North America",""],["CSS-049","North America",""],["HYD-045","Asia Pacific",""],["THM-064","India",""],["ELA-050","Asia Pacific",""],["HYD-054","Middle East & Africa",""],["CSS-083","Latin America",""],["PMP-079","Asia Pacific",""],["PMP-033","North America",""],["ELA-006","North America",""],["CSS-020","Europe",""],["THM-040","North America",""],["HYD-029","Europe",""],["CSS-052","Europe",""],["PTC-012","North America",""],["ELA-062","North America",""],["HYD-030","Asia Pacific",""],["HYD-070","North America",""],["BSS-060","Asia Pacific",""],["HYD-003","Asia Pacific",""],["ELA-073","India",""],["ELA-075","Latin America",""],["HYD-005","Middle East & Africa",""],["BSS-041","Asia Pacific",""],["CSS-067","India",""],["CSS-007","Asia Pacific",""],["CSS-062","North America",""],["HYD-084","India",""],["PMP-059","Asia Pacific",""],["BSS-074","Asia Pacific",""],["PTC-020","North America",""],["PTC-040","Latin America",""],["HYD-016","India",""],["THM-068","Latin America",""],["THM-039","Latin America",""],["CSS-010","Asia Pacific",""],["PMP-023","Latin America",""],["PMP-072","India",""],["ELA-033","Europe",""],["PMP-084","Europe",""],["THM-023","Latin America",""],["CSS-065","India",""],["HYD-003","North America",""],["HYD-073","Europe",""],["PTC-043","Europe",""],["PMP-068","North America","rule: customer_shutdown_EV062"],["ELA-086","Europe",""],["PMP-068","Asia Pacific",""],["PMP-005","Latin America",""],["HYD-018","Europe",""],["PMP-043","Latin America",""],["PTC-044","Latin America",""],["ELA-038","India",""],["HYD-015","Latin America",""],["PMP-025","Middle East & Africa",""],["ELA-040","Europe",""],["PTC-037","Latin America",""],["PTC-086","Europe",""],["PTC-036","India",""],["CSS-080","India",""],["CSS-084","Europe",""],["ELA-075","Europe",""],["PTC-077","Latin America",""],["BSS-051","India",""],["THM-041","Latin America",""],["HYD-008","Europe",""],["CSS-028","Asia Pacific",""],["BSS-045","Europe",""],["PMP-045","Latin America",""],["ELA-051","Latin America",""],["PMP-062","Europe",""],["BSS-011","Latin America",""],["HYD-015","Middle East & Africa",""],["PMP-014","Latin America",""],["PTC-002","India",""],["HYD-028","Latin America",""],["HYD-066","Asia Pacific",""],["CSS-039","North America",""],["CSS-066","Asia Pacific",""],["BSS-064","North America",""],["CSS-073","Asia Pacific",""],["CSS-024","North America",""],["CSS-045","Asia Pacific",""],["CSS-067","Middle East & Africa",""],["HYD-054","Asia Pacific",""],["PTC-030","India",""],["THM-033","North America",""],["THM-042","India",""],["PMP-055","Middle East & Africa",""],["THM-022","Asia Pacific",""],["HYD-058","India",""],["ELA-046","North America",""],["BSS-068","India",""],["HYD-088","Europe",""],["THM-059","Latin America",""],["BSS-034","Europe",""],["CSS-032","Asia Pacific",""],["ELA-032","Europe",""],["HYD-059","North America",""],["PMP-016","India",""],["PMP-047","Latin America",""],["BSS-055","Asia Pacific",""],["PMP-057","North America",""],["PTC-031","Asia Pacific",""],["PMP-069","Asia Pacific",""],["PMP-081","North America",""],["HYD-051","Europe",""],["BSS-025","Asia Pacific",""],["ELA-060","North America",""],["PMP-087","Asia Pacific",""],["CSS-051","Asia Pacific",""],["CSS-065","Europe",""],["HYD-064","Asia Pacific",""],["PMP-074","Asia Pacific",""],["ELA-056","Europe",""],["THM-044","Latin America",""],["HYD-026","Asia Pacific",""],["CSS-075","North America",""],["ELA-073","North America",""],["THM-068","North America",""],["PMP-061","Asia Pacific",""],["PTC-069","North America",""],["PTC-078","Asia Pacific",""],["CSS-057","Latin America",""],["CSS-050","Europe",""],["CSS-058","Asia Pacific",""],["CSS-051","Latin America",""],["ELA-015","North America",""],["BSS-006","India",""],["PTC-042","Latin America",""],["THM-003","North America",""],["ELA-016","North America",""],["ELA-071","India",""],["ELA-081","India",""],["HYD-016","Middle East & Africa",""],["HYD-032","Europe",""],["BSS-045","India",""],["CSS-080","Europe",""],["THM-020","Europe",""],["ELA-062","India",""],["PMP-026","Europe",""],["ELA-070","North America",""],["PMP-068","Europe",""],["PMP-085","Middle East & Africa",""],["THM-039","Europe",""],["CSS-076","India",""],["PTC-060","India",""],["THM-001","Middle East & Africa",""],["CSS-045","North America",""],["CSS-004","India",""],["CSS-086","North America",""],["HYD-006","North America",""],["BSS-028","Latin America",""],["CSS-037","Asia Pacific",""],["BSS-037","India",""],["CSS-044","India",""],["HYD-027","India",""],["BSS-065","Europe",""],["PMP-040","North America",""],["PMP-059","North America",""],["BSS-073","Middle East & Africa",""],["CSS-011","India",""],["PTC-060","Europe",""],["ELA-032","Asia Pacific",""],["HYD-049","Latin America",""],["PTC-053","Middle East & Africa",""],["THM-035","Europe",""],["CSS-063","Asia Pacific",""],["ELA-016","India",""],["HYD-042","Europe",""],["ELA-044","India",""],["CSS-084","India",""],["CSS-039","Latin America",""],["ELA-062","Europe",""],["HYD-028","Asia Pacific",""],["HYD-083","India",""],["CSS-067","North America",""],["PTC-030","Latin America",""],["THM-015","Latin America",""],["PMP-047","India",""],["PTC-081","North America",""],["THM-075","Asia Pacific",""],["CSS-025","Asia Pacific",""],["PMP-008","North America",""],["PTC-017","Middle East & Africa",""],["HYD-075","Europe",""],["PTC-082","India",""],["THM-001","Latin America",""],["BSS-008","Middle East & Africa",""],["CSS-029","North America",""],["HYD-045","North America",""],["THM-021","Middle East & Africa",""],["PTC-003","Middle East & Africa",""],["CSS-004","Europe",""],["ELA-035","North America",""],["ELA-040","India",""],["ELA-056","Latin America",""],["CSS-087","Middle East & Africa",""],["ELA-040","Asia Pacific",""],["PTC-074","Europe",""],["CSS-035","Latin America",""],["ELA-011","Europe",""],["ELA-071","Middle East & Africa",""],["BSS-059","Middle East & Africa",""],["PMP-029","Latin America",""],["THM-046","Asia Pacific",""],["HYD-062","Latin America",""],["BSS-082","Middle East & Africa",""],["PMP-035","Middle East & Africa",""],["HYD-043","Asia Pacific",""],["PTC-028","North America",""],["THM-034","India",""],["ELA-021","Latin America",""],["ELA-042","Asia Pacific",""],["PTC-060","Latin America",""],["HYD-026","Latin America",""],["HYD-037","Asia Pacific",""],["PMP-013","Europe",""],["HYD-066","Europe",""],["HYD-038","North America",""],["PTC-080","Latin America",""],["ELA-020","Latin America",""],["PMP-064","Asia Pacific",""],["CSS-025","India",""],["PMP-053","North America",""],["THM-052","Europe",""],["THM-014","India",""],["THM-025","Latin America",""],["ELA-060","India",""],["ELA-070","Asia Pacific",""],["ELA-028","Europe",""],["ELA-043","Asia Pacific",""],["PMP-050","Asia Pacific",""],["PTC-004","Asia Pacific",""],["PMP-082","Asia Pacific",""],["HYD-053","India",""],["THM-038","Latin America",""],["CSS-029","Latin America",""],["THM-019","Middle East & Africa",""],["BSS-077","Middle East & Africa",""],["PTC-028","Latin America",""],["ELA-043","Latin America",""],["PMP-086","Asia Pacific",""],["CSS-086","Middle East & Africa",""],["HYD-006","India",""],["PMP-084","Latin America",""],["CSS-047","Asia Pacific",""],["HYD-055","Europe",""],["THM-039","Asia Pacific",""],["CSS-074","Asia Pacific",""],["BSS-076","North America",""],["CSS-016","Europe",""],["ELA-004","Latin America",""],["ELA-079","Europe",""],["ELA-085","North America",""],["ELA-011","India",""],["HYD-037","India",""],["CSS-018","India",""],["HYD-044","Asia Pacific",""],["HYD-070","Europe",""],["THM-078","Asia Pacific",""],["PTC-004","North America",""],["PTC-045","Europe",""],["CSS-027","North America",""],["HYD-016","Europe",""],["BSS-028","Middle East & Africa",""],["PMP-002","Asia Pacific",""],["PTC-014","India",""],["ELA-028","North America",""],["HYD-032","Asia Pacific",""],["PMP-018","Latin America",""],["PTC-069","Latin America",""],["ELA-028","Asia Pacific",""],["CSS-013","Middle East & Africa",""],["HYD-032","India",""],["THM-067","Europe",""],["CSS-022","Asia Pacific",""],["HYD-035","Asia Pacific",""],["PTC-032","Latin America",""],["PTC-035","India",""],["CSS-010","Latin America",""],["PTC-082","Europe",""],["BSS-020","North America",""],["CSS-079","Middle East & Africa",""],["PTC-058","India",""],["CSS-048","Latin America",""],["HYD-056","Asia Pacific",""],["CSS-051","Middle East & Africa",""],["ELA-015","Latin America",""],["PMP-047","Asia Pacific",""],["HYD-037","Europe",""],["CSS-040","Middle East & Africa",""],["ELA-006","Asia Pacific",""],["ELA-022","North America",""],["PMP-073","Asia Pacific",""],["PTC-071","Asia Pacific",""],["THM-035","Middle East & Africa",""],["BSS-034","Middle East & Africa",""],["THM-008","Europe",""],["HYD-067","Latin America",""],["HYD-032","Middle East & Africa",""],["ELA-027","North America",""],["PMP-045","India",""],["PMP-014","Middle East & Africa",""],["PTC-081","Latin America",""],["HYD-055","Asia Pacific",""],["PMP-051","Europe",""],["CSS-009","Asia Pacific",""],["PTC-084","Europe",""],["CSS-083","Europe",""],["ELA-079","Latin America",""],["BSS-005","Latin America",""],["ELA-013","Latin America",""],["PTC-068","Europe",""],["ELA-025","Latin America",""],["PTC-064","Latin America",""],["CSS-067","Asia Pacific",""],["HYD-008","Asia Pacific",""],["ELA-037","Europe",""],["HYD-089","Middle East & Africa",""],["PMP-051","Asia Pacific",""],["ELA-024","India",""],["PMP-063","Middle East & Africa",""],["THM-032","North America",""],["THM-077","Middle East & Africa",""],["CSS-078","Latin America",""],["CSS-003","Middle East & Africa",""],["CSS-079","North America",""],["ELA-034","Latin America",""],["PMP-026","Latin America",""],["HYD-072","Europe",""],["HYD-077","Asia Pacific",""],["ELA-077","Latin America",""],["HYD-035","Middle East & Africa",""],["CSS-071","North America",""],["PTC-082","Middle East & Africa",""],["THM-060","Middle East & Africa",""],["THM-076","Latin America",""],["PMP-024","Asia Pacific",""],["PTC-051","North America",""],["THM-065","India",""],["BSS-015","Middle East & Africa",""],["BSS-021","Middle East & Africa",""],["HYD-022","Latin America",""],["PMP-042","Latin America",""],["THM-059","Middle East & Africa",""],["THM-003","Europe",""],["PTC-016","Latin America",""],["THM-070","Middle East & Africa",""],["HYD-040","North America",""],["THM-040","Latin America",""],["ELA-039","Europe",""],["CSS-040","India",""],["PMP-037","Asia Pacific",""],["THM-029","Latin America",""],["BSS-081","Europe",""],["BSS-040","Middle East & Africa",""],["HYD-031","Latin America",""],["PTC-052","Middle East & Africa",""],["ELA-019","India",""],["HYD-019","Europe",""],["PTC-038","India",""],["THM-037","India",""],["THM-040","Middle East & Africa",""],["HYD-076","India",""],["THM-069","Middle East & Africa",""],["HYD-052","Latin America",""],["HYD-019","Asia Pacific",""],["PMP-001","Asia Pacific",""],["PMP-022","North America",""],["PMP-078","Asia Pacific",""],["CSS-009","Europe",""],["ELA-058","Asia Pacific",""],["PMP-055","Latin America",""],["ELA-074","India",""],["PTC-023","India",""],["HYD-012","Middle East & Africa",""],["HYD-006","Middle East & Africa",""],["HYD-033","India",""],["THM-073","Middle East & Africa",""],["HYD-028","India",""],["CSS-068","Europe",""],["ELA-025","Asia Pacific",""],["HYD-086","Latin America",""],["HYD-024","North America",""],["HYD-002","North America",""],["PMP-050","Latin America",""],["CSS-085","Middle East & Africa",""],["ELA-032","Latin America",""],["HYD-080","Europe",""],["PTC-023","Middle East & Africa",""],["HYD-087","North America",""],["BSS-002","Middle East & Africa",""],["PTC-076","India",""],["ELA-007","Europe",""],["HYD-078","India",""],["BSS-011","Middle East & Africa",""],["HYD-013","Asia Pacific",""],["ELA-009","India",""],["THM-064","Middle East & Africa",""],["ELA-046","Europe",""],["THM-063","Middle East & Africa",""],["THM-080","Latin America",""],["PTC-063","Asia Pacific",""],["PTC-086","India",""],["HYD-087","India",""],["ELA-007","India",""],["BSS-009","Latin America",""],["ELA-067","Latin America",""],["ELA-021","Asia Pacific",""],["ELA-024","North America",""],["ELA-058","India",""],["PMP-057","Latin America",""],["PTC-033","India",""],["CSS-069","Asia Pacific",""],["PMP-030","Middle East & Africa",""],["PMP-059","Middle East & Africa",""],["PTC-008","Middle East & Africa",""],["PTC-039","Middle East & Africa",""],["PTC-066","India",""],["BSS-022","Europe",""],["CSS-019","Middle East & Africa",""],["CSS-031","Asia Pacific",""],["HYD-070","Middle East & Africa",""],["CSS-035","Europe",""],["HYD-025","India",""],["HYD-038","Asia Pacific",""],["PTC-042","Asia Pacific",""],["ELA-009","North America",""],["ELA-026","India",""],["CSS-020","Latin America",""],["THM-074","Middle East & Africa",""],["HYD-072","Latin America",""],["PMP-008","India",""],["PTC-045","Latin America",""],["ELA-087","Asia Pacific",""],["PTC-068","Middle East & Africa",""],["HYD-011","Middle East & Africa",""],["PMP-045","Middle East & Africa",""],["HYD-079","Middle East & Africa",""],["HYD-029","India",""],["HYD-078","Europe",""],["PMP-016","Middle East & Africa",""],["CSS-018","Middle East & Africa",""],["HYD-086","North America",""],["THM-051","India",""],["CSS-034","Asia Pacific",""],["CSS-045","Latin America",""],["PMP-011","Latin America",""],["HYD-076","Latin America",""],["PTC-024","Latin America",""],["HYD-008","India",""],["CSS-049","Asia Pacific",""],["HYD-035","Latin America",""],["BSS-058","Middle East & Africa",""],["PTC-004","India",""],["THM-066","Middle East & Africa",""],["PMP-053","Middle East & Africa",""],["CSS-002","Latin America",""],["PTC-061","Europe",""],["CSS-009","Middle East & Africa",""],["HYD-024","Latin America",""],["HYD-019","North America",""],["ELA-074","North America",""],["PMP-008","Latin America",""],["CSS-038","Latin America",""],["ELA-038","North America",""],["PTC-015","North America",""],["BSS-036","Middle East & Africa",""],["ELA-036","North America",""],["HYD-065","Middle East & Africa",""],["THM-031","Middle East & Africa",""],["ELA-046","India",""],["HYD-041","Middle East & Africa",""],["HYD-049","North America",""],["BSS-077","Asia Pacific",""],["CSS-074","Middle East & Africa",""],["HYD-018","Latin America",""],["ELA-064","Asia Pacific",""],["ELA-074","Middle East & Africa",""],["ELA-061","Europe",""],["ELA-078","Asia Pacific",""],["PMP-021","Latin America",""],["PMP-066","Middle East & Africa",""],["ELA-029","Middle East & Africa",""],["HYD-013","India",""],["THM-079","Middle East & Africa",""],["CSS-076","Middle East & Africa",""],["ELA-084","Europe",""],["PTC-014","Latin America",""],["ELA-041","Latin America",""],["ELA-085","India",""],["ELA-087","Middle East & Africa",""],["PTC-004","Middle East & Africa",""],["ELA-040","Middle East & Africa",""],["ELA-045","Latin America",""],["PMP-067","Middle East & Africa",""],["ELA-045","Asia Pacific",""],["PTC-007","Middle East & Africa",""],["HYD-084","Europe",""],["HYD-088","India",""],["ELA-001","North America",""],["ELA-033","Middle East & Africa",""],["THM-017","Middle East & Africa",""],["ELA-028","Middle East & Africa",""],["HYD-017","Middle East & Africa",""],["ELA-009","Asia Pacific",""],["ELA-022","Latin America",""],["HYD-014","North America","rule: customer_shutdown_EV062"],["ELA-074","Asia Pacific",""],["ELA-067","India",""],["HYD-046","Middle East & Africa",""],["THM-004","Middle East & Africa",""],["PTC-034","Middle East & Africa",""],["HYD-027","Asia Pacific",""],["HYD-071","Europe",""],["PMP-065","Middle East & Africa",""],["ELA-085","Middle East & Africa",""],["PMP-026","Middle East & Africa",""],["PMP-040","India",""],["PTC-007","Latin America",""],["PTC-009","Middle East & Africa",""],["PTC-057","Middle East & Africa",""],["PMP-013","Middle East & Africa",""],["PMP-057","Middle East & Africa",""],["HYD-009","India",""],["PTC-012","Middle East & Africa",""],["BSS-022","Middle East & Africa",""],["ELA-047","Middle East & Africa",""],["HYD-014","Asia Pacific",""],["CSS-048","North America",""],["CSS-071","Middle East & Africa",""],["HYD-024","Middle East & Africa",""],["HYD-003","Middle East & Africa",""],["PMP-064","India",""],["PMP-039","Middle East & Africa",""],["PMP-034","Middle East & Africa",""],["CSS-078","Middle East & Africa",""],["ELA-001","Europe",""],["HYD-043","Middle East & Africa",""],["PMP-011","Middle East & Africa",""],["ELA-025","North America",""],["HYD-025","Middle East & Africa",""],["ELA-072","Middle East & Africa",""],["ELA-002","Middle East & Africa",""],["ELA-051","Middle East & Africa",""],["ELA-024","Middle East & Africa",""],["PTC-001","Middle East & Africa",""],["ELA-048","Latin America",""],["ELA-081","Middle East & Africa",""],["PTC-051","Middle East & Africa",""],["PTC-060","Middle East & Africa",""],["ELA-045","Europe",""],["PTC-083","Middle East & Africa",""],["ELA-045","Middle East & Africa",""],["HYD-060","Middle East & Africa",""],["ELA-044","Latin America",""],["ELA-009","Middle East & Africa",""],["HYD-009","Middle East & Africa",""],["ELA-055","India",""],["PTC-001","North America",""],["PMP-001","India",""],["ELA-064","Middle East & Africa",""],["PMP-002","Middle East & Africa",""],["PTC-001","India",""],["ELA-012","India",""],["HYD-001","Latin America",""],["ELA-012","Middle East & Africa",""],["ELA-012","Latin America",""],["HYD-001","Middle East & Africa",""]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[1043.0,946.0,863.0,795.0,787.0,781.0,726.0,709.0,709.0,690.0,644.0,630.0,604.0,574.0,569.0,549.0,529.0,513.0,507.0,483.0,473.0,464.0,409.0,381.0,365.0,358.0,344.0,335.0,311.0,302.0,285.0,230.0,230.0,229.0,177.0,1.0],"y":[-26.845637583892618,-36.1522198731501,-12.16685979142526,-3.018867924528302,-35.45108005082592,-22.91933418693982,-25.206611570247933,-32.58110014104372,-20.87447108603667,-5.6521739130434785,-62.732919254658384,-29.365079365079367,null,-34.84320557491289,-23.72583479789104,-31.147540983606557,8.624229979466119,-19.883040935672515,-38.65877712031558,8.539325842696629,27.49326145552561,-31.46551724137931,-32.51833740831296,-39.63254593175853,-14.794520547945206,42.06349206349206,-33.43023255813954,7.717041800643088,64.55026455026454,-21.52317880794702,3.260869565217391,null,null,30.857142857142854,41.6,null],"name":"\u25cf Warning","marker":{"color":"#fbb315","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["CSS-026","Europe","wide P10-P90"],["PMP-003","Asia Pacific","wide P10-P90; rule: after_eol"],["THM-036","North America","wide P10-P90; rule: customer_shutdown_EV062"],["PTC-086","North America","model risk: inputs outside training range"],["PTC-032","India","wide P10-P90"],["PTC-007","North America","wide P10-P90; rule: customer_shutdown_EV062"],["HYD-048","Europe","wide P10-P90"],["CSS-023","North America","wide P10-P90"],["THM-001","India","wide P10-P90"],["PMP-002","North America","model risk: inputs outside training range"],["PTC-005","Asia Pacific","moves -63% vs last 12m; wide P10-P90; rule: after_eol"],["ELA-031","Europe","wide P10-P90"],["PTC-029","Middle East & Africa","wide P10-P90; rule: new_launch_ramp"],["THM-075","India","model risk: inputs outside training range; wide P10-P90"],["PTC-015","Asia Pacific","wide P10-P90"],["ELA-045","India","wide P10-P90"],["THM-067","Middle East & Africa","model risk: inputs outside training range"],["ELA-030","Asia Pacific","wide P10-P90"],["CSS-044","Asia Pacific","wide P10-P90"],["PTC-036","North America","model risk: inputs outside training range"],["PMP-055","Europe","model risk: inputs outside training range"],["CSS-081","Middle East & Africa","wide P10-P90"],["PTC-044","Europe","wide P10-P90"],["ELA-049","Europe","model risk: inputs outside training range; wide P10-P90"],["ELA-031","North America","wide P10-P90; rule: customer_shutdown_EV062"],["PMP-064","North America","moves +42% vs last 12m"],["PTC-067","Middle East & Africa","model risk: inputs outside training range; wide P10-P90"],["PTC-031","Latin America","model risk: inputs outside training range"],["HYD-081","Middle East & Africa","moves +65% vs last 12m"],["HYD-036","Europe","wide P10-P90"],["CSS-072","Middle East & Africa","model risk: inputs outside training range"],["PMP-020","India","wide P10-P90; rule: new_launch_ramp"],["PMP-020","Middle East & Africa","wide P10-P90; rule: new_launch_ramp"],["PMP-058","Middle East & Africa","model risk: inputs outside training range"],["HYD-050","India","moves +42% vs last 12m"],["ELA-084","India","model risk: dormant (last 6 months zero); rule: lost_account"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[786.0,784.0,781.0,732.0,715.0,710.0,708.0,681.0,678.0,675.0,672.0,671.0,661.0,654.0,636.0,634.0,632.0,630.0,582.0,552.0,548.0,503.0,503.0,500.0,493.0,458.0,449.0,442.0,435.0,435.0,432.0,432.0,428.0,414.0,370.0,364.0,361.0,356.0,351.0,342.0,325.0,323.0,308.0,277.0,265.0,225.0,187.0,160.0,149.0,60.0,1.0,1.0],"y":[-1.9083969465648856,-1.0204081632653061,-3.713188220230474,-11.33879781420765,28.82882882882883,150.0,2.608695652173913,3.4954407294832825,-5.604719764011799,-3.259259259259259,2.7522935779816518,-0.5961251862891207,-4.992435703479576,7.213114754098362,-9.276729559748427,15.272727272727273,-9.81012658227848,2.941176470588235,2.2847100175746924,-6.702898550724639,13.92931392931393,24.81389578163772,4.5738045738045745,-1.0,-3.0425963488843815,13.647642679900745,-8.463251670378618,-4.524886877828054,29.080118694362017,13.28125,19.00826446280992,150.0,17.90633608815427,-21.014492753623188,150.0,-17.032967032967033,15.335463258785943,19.865319865319865,150.0,7.210031347962382,-9.230769230769232,16.60649819494585,16.22641509433962,-11.913357400722022,6.0,28.57142857142857,16.875,11.888111888111888,4.929577464788732,-98.33333333333333,null,null],"name":"\u25b2 Serious","marker":{"color":"#f18a59","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["THM-053","Europe","bias alarm (TS -3.0, backtest under-forecast)"],["CSS-002","Asia Pacific","bias alarm (TS -3.1, backtest under-forecast)"],["THM-007","North America","bias alarm (TS -3.1, backtest under-forecast)"],["THM-073","Asia Pacific","bias alarm (TS -3.2, backtest under-forecast)"],["PTC-071","North America","bias alarm (TS +3.5, backtest over-forecast)"],["BSS-012","Latin America","model risk: short history (<12 months); moves +442% vs last 12m"],["CSS-063","North America","bias alarm (TS -3.1, backtest under-forecast)"],["PTC-067","North America","bias alarm (TS -3.2, backtest under-forecast)"],["ELA-019","Latin America","bias alarm (TS -3.5, backtest under-forecast)"],["BSS-063","Latin America","bias alarm (TS -3.2, backtest under-forecast)"],["PMP-062","Asia Pacific","bias alarm (TS -3.2, backtest under-forecast)"],["BSS-050","India","bias alarm (TS -3.2, backtest under-forecast)"],["CSS-032","North America","bias alarm (TS -3.0, backtest under-forecast)"],["CSS-034","Europe","bias alarm (TS +3.2, backtest over-forecast)"],["PMP-063","India","bias alarm (TS -3.4, backtest under-forecast)"],["PMP-013","Asia Pacific","bias alarm (TS +3.3, backtest over-forecast)"],["THM-054","North America","bias alarm (TS -3.1, backtest under-forecast)"],["THM-049","Europe","bias alarm (TS -3.1, backtest under-forecast)"],["CSS-029","India","bias alarm (TS -3.3, backtest under-forecast)"],["THM-007","Latin America","bias alarm (TS -3.1, backtest under-forecast)"],["PMP-077","North America","bias alarm (TS +3.1, backtest over-forecast)"],["ELA-026","Asia Pacific","bias alarm (TS +3.0, backtest over-forecast)"],["HYD-021","India","bias alarm (TS +3.1, backtest over-forecast)"],["PMP-051","India","bias alarm (TS +3.5, backtest over-forecast)"],["PTC-020","Europe","bias alarm (TS -3.3, backtest under-forecast)"],["CSS-073","Europe","bias alarm (TS +3.1, backtest over-forecast)"],["THM-019","Latin America","bias alarm (TS -3.3, backtest under-forecast)"],["CSS-081","Europe","bias alarm (TS -3.2, backtest under-forecast)"],["ELA-005","India","bias alarm (TS +3.2, backtest over-forecast)"],["ELA-030","Latin America","bias alarm (TS +3.5, backtest over-forecast)"],["BSS-057","Europe","bias alarm (TS +3.3, backtest over-forecast)"],["THM-011","North America","model risk: short history (<12 months); moves +211% vs last 12m; rule: customer_shutdown_EV062"],["BSS-056","Europe","bias alarm (TS +3.5, backtest over-forecast)"],["BSS-063","Middle East & Africa","bias alarm (TS -3.1, backtest under-forecast); wide P10-P90"],["ELA-017","Asia Pacific","model risk: short history (<12 months); moves +168% vs last 12m"],["ELA-050","India","bias alarm (TS -3.2, backtest under-forecast)"],["HYD-050","Asia Pacific","bias alarm (TS +3.5, backtest over-forecast)"],["HYD-089","Europe","bias alarm (TS +3.1, backtest over-forecast)"],["PMP-019","North America","model risk: short history (<12 months); moves +849% vs last 12m"],["PTC-086","Latin America","bias alarm (TS -3.2, backtest under-forecast)"],["ELA-004","India","bias alarm (TS -3.3, backtest under-forecast)"],["PMP-023","Middle East & Africa","bias alarm (TS +3.0, backtest over-forecast)"],["THM-013","Asia Pacific","bias alarm (TS +3.1, backtest over-forecast)"],["HYD-002","India","bias alarm (TS -3.4, backtest under-forecast)"],["ELA-048","North America","bias alarm (TS +3.5, backtest over-forecast)"],["BSS-060","Middle East & Africa","bias alarm (TS +3.5, backtest over-forecast)"],["PTC-069","Middle East & Africa","bias alarm (TS +3.1, backtest over-forecast)"],["PMP-075","Middle East & Africa","bias alarm (TS +3.5, backtest over-forecast); model risk: inputs outside training range"],["CSS-044","North America","bias alarm (TS +3.3, backtest over-forecast)"],["CSS-085","Europe","model risk: dormant (last 6 months zero); moves -98% vs last 12m; wide P10-P90"],["ELA-040","North America","bias alarm (TS +3.4, backtest over-forecast); model risk: dormant (last 6 months zero); rule: lost_account"],["PTC-002","North America","bias alarm (TS +3.5, backtest over-forecast); model risk: dormant (last 6 months zero); rule: lost_account"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"},{"type":"scattergl","mode":"markers","x":[3577.0,2078.0,1874.0,1632.0,1502.0,1482.0,1458.0,1327.0,1175.0,1104.0,1046.0,1036.0,919.0,904.0,828.0,826.0,808.0],"y":[-37.96477495107632,-8.46968238691049,1.4618299945858149,-9.068627450980392,-8.455392809587217,-3.1039136302294197,-7.133058984910837,-8.289374529012811,-43.06382978723404,-6.25,1.949317738791423,150.0,-42.54624591947769,-4.646017699115045,-1.8115942028985508,5.222929936305733,3.1928480204342273],"name":"\u26d4 Critical","marker":{"color":"#dc3c3d","size":9,"opacity":0.9,"line":{"color":"#fff","width":1}},"customdata":[["BSS-008","North America","bias alarm (TS -3.2, backtest under-forecast); model risk: inputs outside training range; wide P10-P90"],["BSS-017","India","bias alarm (TS -3.2, backtest under-forecast)"],["PMP-015","Asia Pacific","bias alarm (TS +3.1, backtest over-forecast)"],["BSS-029","North America","bias alarm (TS -3.2, backtest under-forecast)"],["CSS-007","North America","bias alarm (TS -3.1, backtest under-forecast)"],["THM-024","Europe","bias alarm (TS -3.3, backtest under-forecast)"],["THM-005","North America","bias alarm (TS -3.2, backtest under-forecast)"],["CSS-042","Asia Pacific","bias alarm (TS -3.5, backtest under-forecast)"],["CSS-084","Asia Pacific","moves -43% vs last 12m; wide P10-P90"],["CSS-074","Europe","bias alarm (TS -3.3, backtest under-forecast)"],["THM-001","Europe","bias alarm (TS -3.4, backtest under-forecast)"],["BSS-012","North America","model risk: short history (<12 months); moves +434% vs last 12m"],["PTC-005","India","bias alarm (TS -3.4, backtest under-forecast); moves -43% vs last 12m; rule: after_eol"],["THM-075","Europe","bias alarm (TS -3.2, backtest under-forecast)"],["THM-072","Asia Pacific","bias alarm (TS -3.5, backtest under-forecast)"],["PMP-063","Europe","bias alarm (TS -3.2, backtest under-forecast)"],["BSS-084","North America","bias alarm (TS -3.0, backtest under-forecast)"]],"hovertemplate":"<b>%{customdata[0]}</b> %{customdata[1]}<br>volume %{x:,.0f}, change %{y:+.0f}%<br>%{customdata[2]}<extra></extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"units, larger of last or next 12 months (log)"},"automargin":true,"showline":true,"showgrid":true,"type":"log"},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"next 12 vs last 12"},"automargin":true,"showline":true,"ticksuffix":"%","range":[-160,160]},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.28,"barcornerradius":3,"shapes":[{"type":"line","x0":0,"x1":1,"xref":"paper","y0":-40,"y1":-40,"line":{"color":"#4a4a4a","width":1,"dash":"dot"}},{"type":"line","x0":0,"x1":1,"xref":"paper","y0":40,"y1":40,"line":{"color":"#4a4a4a","width":1,"dash":"dot"}},{"type":"line","x0":0,"x1":1,"xref":"paper","y0":0,"y1":0,"line":{"color":"#c9c9c9","width":1}}]})</script></figure></div><div><figure class="ch"><div class="hd"><h3>Bias alarm: tracking signal per series</h3></div><p class="sub">Cumulative error ÷ (1.25 × MAE × √months) on the 19-month holdout</p><div id="c1127" class="plot" style="height:420px" role="img" aria-label="Bias alarm: tracking signal per series"></div><script>P("c1127",[{"type":"histogram","x":[-2.543925957283918,1.482958469335913,-2.569376798434195,-0.7009561607010559,-0.6999907396869993,-1.7872238697028653,-1.9674443407899256,-2.7791216566134715,-1.2467364215815109,-2.478854636540075,-2.1644170903778965,-0.4717764941592279,-0.9667180907339952,-2.678562990079924,-1.8695154371908227,-0.6503533084748665,-2.48402255632738,-1.2150778151928456,-1.9717559523644608,-1.813044093546977,-1.85669724559258,2.246093127270594,-2.671381300331295,-1.5026908242114578,-2.9190611643070854,-1.625789502778323,0.3067224497139347,-2.394545015369134,-0.6761074637048747,2.933164900912156,-0.8299896230127982,0.8531626837730752,1.4017696470593382,2.9666270785809186,2.3598857938120075,-2.647993568579507,-2.800573523644545,-2.5244566847040937,-2.5215501872221213,-2.896626580217065,-2.0872824891012085,-1.1877331140730076,-1.770694868550792,-1.6280569650901726,-1.737721845276848,-1.674251534282698,-0.8712274879335644,-0.2946422793341337,-2.2163069397878425,-0.5727770958700347,-2.697075024955878,-0.8613005581571525,1.166433192836991,-2.6040805650501926,-2.5125186525583034,1.3455144064826805,-2.797830206873348,-2.614804450381357,-2.306629199753253,1.9201422955698475,1.248744750473436,-2.605828891478098,0.3137488664567562,-2.0529699704252287,-2.158464481193312,-2.4360183616342383,-1.5642316858726768,-0.5995812472464792,0.6667740536254593,-2.049711847814211,1.6174535057607868,1.4972900304181276,-2.0372105031433096,-1.832309908720046,-0.6901860193531645,-1.3046443920579829,1.238605888796955,-1.2762455852285164,-2.757529376432742,-1.4391962564575291,-1.2273763439577936,-1.6339803807788782,-2.0579320807613013,-1.511771842508656,-1.9235554575818836,1.175502467720247,-2.893080598266325,0.4188300040993263,-1.2292875522281148,1.331353764980319,-1.5184078159514824,0.8391319065126039,-2.081108658859341,-0.3489885218433322,-2.382996970457944,2.408503543801823,-2.6128484210930125,-2.366033928692261,-2.4960258124052204,-2.2551065219107045,-0.7581489163792297,0.800949578796464,-1.9891351701226831,0.9976986625699104,-2.355006533218301,-2.3480935298004484,-2.5506987201636955,-1.3520828768072464,-2.6946181194252947,-1.8945219372395143,-0.7381027556342289,-0.7946058791398889,-2.557118928083929,-1.8100653147181016,0.3496460708193096,-1.3323292000346565,0.7867873267925051,-1.339487077557081,-0.74183323613609,-2.3621088129044496,-1.907772596950846,0.6705784363666172,-2.4749258470139783,-0.6544286906432,-0.1086133575801776,-1.3960477255870605,-2.7250261670179583,-0.5867019012645367,-2.4200638420930374,-2.1958903131058203,-1.7588627286190597,-0.8433150951198426,0.1754986397101204,-0.3547567780387655,-2.7326508722311176,-0.9617520629528414,-2.165220837008676,-1.4592467672064249,-2.017167193736541,0.580796888295458,-2.2320799366016573,-1.0027403044403502,-0.2871721679685024,-0.2636739741678819,-1.3726872513383404,-1.5770782654050537,-2.412027956825728,0.8754967382786019,-0.4260593614544637,-0.0723270321537399,0.2971510292192783,-0.8111075481298867,-2.0710769547373022,-2.730088926117248,-0.4876209056290803,-2.672433925120084,-2.8481876735535665,-2.299754284845618,-2.3429095311636554,0.3553466896700749,-0.7314886372906689,-0.132076823566408,-1.03924084486321,-0.9547607989870386,-1.8047054954541364,-2.3250902706875896,-1.9873864690550296,-1.189023276783185,-1.7366060086993675,-1.5020545127113945,-2.8059038835160632,0.4184387724865477,-1.5701397709492804,-0.68680094895239,-0.0532929864430263,-2.80270535626928,-1.2916464487794823,1.1139776994419692,-2.5079869244089803,-0.3315329109925046,-2.5114356540701936,-0.4413891384494374,-1.7371908918339294,-1.051750047664152,0.5767816009632294,-2.8251328926290094,0.3941669916204714,0.0579092395724965,0.639643868191948,-2.162724358979941,-2.052044475230943,2.362108237861901,-2.4316210592419307,-1.4940049179913926,-2.6569272386715266,0.5931521228707534,-2.9718907993445103,-0.0261580908622229,-0.9172392575050016,-2.3190739398805387,1.1116126012677066,-1.9984702673636563,-2.329376348335893,-2.700915533796367,-1.4994977359473376,-1.7585773578348585,-2.2571228851924072,-0.8738306576522332,-1.898415453188786,0.1649002249142818,-1.3675567613408963,0.480047941687911,0.2933431483872422,-0.0081358453891854,1.2140545981347846,-2.252433619869161,-1.5624888561685042,-2.97300150762604,-1.0662149900094535,1.6712703851102748,2.47825914922325,-1.6549021723260018,-0.1251289930005141,-0.1709376899733263,1.2374782138580738,-1.07010853348007,-0.2178735807260065,-2.711253397176145,-0.2623041736634571,-1.955907196054814,-1.7587762780204823,-0.9632300423739096,0.6219035598831643,-2.987587388539851,0.643230637721882,-2.3803636053269868,0.5674145203705933,-0.4863828760904157,-1.493915349733177,2.8957406290059216,-1.6674762926258673,-1.1203399083602958,-1.8193112412871848,-0.7871756285961969,2.1945247225014266,-0.0127765837897724,0.199539697513335,-0.1709033740315839,-1.9027985032982773,-1.1144166263025397,0.8295840589872288,-1.2301955387459012,-1.286450101186048,-2.764329363117588,-2.808552284593506,-1.3253821532609875,-0.0592014217950741,-1.310353613064228,-0.1590619391666304,0.2921341845137266,-0.6428212662002942,-1.7514791206960652,0.8356900859163926,0.6259604408465879,-1.726837577545839,0.802320278243755,-0.2826463539572092,-0.3176452960455028,-1.6519923461877148,-0.6657172526093328,0.7626167769859435,-0.648130921476084,0.4726603802204905,-2.8810501712985,-1.261395862046806,-1.1655063758971478,1.8273285861096813,0.3538436722619622,-1.7501511945440351,-2.507139291272469,2.6585633043060493,0.2455388731393305,0.96342520847744,-2.4881806590337145,-1.766918046732947,-0.999241852331997,2.0530350368649315,-2.532258476435882,-0.5209128404623098,-1.0419924880755451,-1.2135444957852992,0.2818394009827476,-1.6658681779291076,0.8179140931197293,-0.5595573906245085,-1.9373833089667143,-1.7652836275323405,-1.4620987689662417,-2.1990539034587617,-2.9855486094326453,-2.166890767602093,-2.795883575691934,-0.4087561311776708,0.2960777932477461,-0.1382002715610016,0.4844386461815169,-2.937958395872307,-2.1967992331749744,-0.500206345678209,0.6262273155803361,-2.0743301121074373,-1.2585536473017944,0.7179194598887698,-1.8075325234417008,-1.5751629479963147,2.016344003096921,1.243056717157678,-0.8215142729814456,-0.0034547024078635,-2.4060974054403497,-1.1299290124959611,-0.016860439673936,0.0385145228891474,0.9427164965452304,-0.2045070301703671,-2.572887694743187,-0.110125118819069,-2.7118128314950534,1.3557631713844838,1.884337946784168,2.9050637398379595,-2.129704656567153,-2.475600063413989,-1.0346122812690577,-1.0222278888008645,-0.2788895206948424,-1.7613075239764082,1.5040483855189006,-2.129116402199082,0.6301959573858412,1.405379627440736,-1.3500454979844332,-1.1009123476179457,-2.1880524601496654,-0.671178766540135,-1.2554791818746598,1.437268912155763,2.9220130628339427,0.1708901791536871,-2.611800865389772,0.6342909821871661,-1.0896766980837311,1.2911795481602522,-2.673570366184053,-2.061383899042108,1.2249597445461624,-1.1552453600187835,1.8721370043171357,-1.539578540183198,0.6103791470410922,1.6671947418575896,-2.178610115409892,1.0984351522766431,-1.6339176479090294,-0.7382754992282864,-2.251839389598931,1.7385355343062605,-0.1335233895708798,0.9172831939543398,2.2432591270439666,1.2211789908082555,-2.5535357113687747,-2.976080547652282,-0.4877901948500033,-1.5007348330407355,-2.4207636991584915,0.5229732635526242,-2.192314181030442,1.8948640273394133,-1.9056988060853572,-2.4756910405293926,1.787184442496807,-0.1931809512132085,-2.01038517112715,-1.4045368380615866,-0.4055127625843819,-1.0888252941240435,-2.22767136660627,-1.4767635773459655,0.4620924579224346,-1.3557387887682115,-2.3392178879986947,-0.1030878587819742,2.771250936258306,1.1453132878029308,-0.4442497256909994,-1.978697889956044,1.865383111037308,2.5193313621888045,-0.0529570459059418,-2.9509355229255325,-2.9336603962207493,-0.0975515660577113,1.913715665059732,0.3779284750793823,-1.3196029153158582,-0.64006307888618,-0.3347300857454381,-2.926715587175135,-0.4595095289695192,0.7592875964062946,-2.2182614656484723,0.1756144036631486,-1.9553103437478856,-0.6384069465183855,1.3561192021184472,-1.1228402259508228,0.4879893272299228,-2.0535368422759697,0.2396407915407285,1.5268134781750382,-0.3141739625860965,-1.7087598288006924,-1.7221655633578097,0.3940106313939382,-2.295032615839385,0.2062732155146744,-1.8851122758267893,1.603911534077784,-2.566045909627002,-1.7297055102127226,-0.1285402490645499,-0.512497033332108,-0.9222947992671164,-2.8688413967062325,0.0868663112266525,-0.5725559533740809,-1.671358658375801,-0.5738632467525013,2.1668813577311483,-1.5195500904754646,-2.7931533676406604,-2.098585538746232,-1.8821945859586209,-2.911232483177697,-0.4214500864720338,0.0537756246407016,-1.5435841762288198,-2.962721742337553,-2.137878930427068,-1.9920920931927004,-1.908829250648912,0.890834085169921,0.6123040687356528,-0.5800505442652533,-1.9703014921680924,-2.2114848634698285,-0.7428669649184461,1.038573280014439,-0.1486089982797621,-1.9665905751950927,-2.39685932887158,2.3354484714935224,-0.6628871404330348,-0.5556906408811064,-1.0557089737684464,0.3326290376027134,0.4360811612437416,-2.0583958342189392,-2.7049419545866167,-2.1505179784200874,0.4685081720490362,1.9078612008919384,-1.5278359717438077,1.4835380197813173,-0.276072484226422,-1.45621097088438,-2.8772502525283863,2.946156879020982,1.2508145029524194,-2.053950498552713,-1.899064442972728,0.2587386659438353,-2.4244648060217653,-0.0095712825179361,-0.1595155531210293,-1.0785004996089746,0.0745109105819797,2.0222376748684883,-1.406000030120094,-0.4604928333108418,-1.393776268759935,-0.8967454583997397,0.9764292067544514,0.9608862711603804,1.509155793228561,-1.1256067671509573,-0.3572598951771901,1.9058803836335625,0.2868190431096482,-1.79832555673046,-1.2598333159659878,-0.2414708987831307,-0.9781415115856572,-2.146753368752925,-2.4674217994325174,0.8260697845463724,1.705328849427398,0.9355896258704404,-1.093108255965903,-2.006249428601944,1.0588579360446344,0.8768259061036529,0.0587891065129985,-0.4839555021514565,-0.8938375296703003,-1.8464052146410337,-1.972080780352458,-2.8836961022101697,-2.0064033832972124,-2.6790649213766216,0.1316894312217144,0.5541471661370564,0.2239927423967833,-2.734156378605428,1.2476837428199872,-0.7650675307331766,0.7901626587647758,0.9479974459285246,1.0257143327384797,-0.2946939592644253,-1.4179562157028949,-1.4677386105652606,1.2088537173727747,-2.017939985593072,-1.1474512996971058,2.588656854355899,1.8350999199146167,-2.6844158799268234,-0.7503703325722821,2.3411779751244293,0.6225341027501916,-1.7646417651290398,-1.7448146949819854,-2.09757826576337,-1.8098811319845427,0.7952148843706837,-0.3382034683675061,1.7893683682398431,-1.7495699097820614,-1.2966635790185204,-0.1021749414373471,-2.034553630410816,2.8451451343233773,-2.5143696140383955,1.6350795721486524,-1.819472882864071,0.257678621021945,0.1229149572937712,1.1665231443277313,-0.4307000049027287,-1.2827662802886133,1.724619236951969,-0.7890528119279904,1.543531206939311,1.2023681861654174,-2.820402357092437,-1.2719527664204282,-0.3541630117320297,-0.7972456969739727,0.0150765922714596,-0.2898483381993053,-1.0237405394491723,0.7362674276108577,1.8581029048118007,-0.0573270278233172,-0.3566745369114295,-0.2790145467237725,0.1563390456723974,-1.4234708818964887,-1.5531509989222705,0.6091217716812747,0.1870415908988515,-1.6144235228825443,-2.819830270261213,-1.2068345025776948,1.1441276300519587,1.8986747582054588,-0.4045789566283469,1.1896070252956334,1.2581745995430602,-1.0901190375734835,0.1669399563702902,-0.4320342491994242,-0.3137795616324458,2.40423371112097,0.5558109675186816,1.854426499056904,1.293551851045081,2.1510453472998208,1.9728732597400849,-0.4156830182905258,1.207879399743616,-0.2124256915694827,-1.489106976233217,-1.3602274936454672,-1.6907307366147364,-1.158472758760163,2.7955276689966526,0.5274722251397567,1.1397758479921956,-2.088194548671582,0.8522897690393157,-0.4264968228881067,0.7713715640399791,0.7436781116587916,-0.707306146933399,-0.4270435939913041,-2.0072317885819144,-0.8493044931801174,-0.2535646184246025,-1.5447864648628378,-1.5785638739220376,0.3480957725575593,0.8872383222035555,-2.518326262023213,-0.5503185167531416,-2.3125056825701296,-0.980650408147,-0.3973347200650968,-1.4176208643863883,1.6509470581847816,0.0851322045167678,1.4192509406918528,0.4905954756440434,0.4551020469931844,-1.8199544426764256,-1.0691887178790278,1.8594645628124395,0.0826900465346537,0.6491502961178477,-0.1329238278524942,0.240461535983062,-0.5009801199249467,-1.7012543842264871,-0.3129060061743659,1.4334436588626818,-1.4858393405196275,0.8425251863120455,0.4534604247868609,1.2590521834686883,0.5644386514303883,-0.1818202455985479,-2.8325171747656626,-2.059565892277002,-0.8504666352341402,-2.9814804909489503,1.5286112996009318,0.659095568349412,0.9627327797662766,-0.2251615382803058,-0.0497773124355433,-1.712594447914492,2.072749907241115,-1.1824861742846855,-1.7158411994349123,2.793064285454358,-0.852878264667025,-1.6219904253318416,-1.8992543687223076,1.2133800677988669,2.64423500227458,0.0299186850165377,-1.4651565925714911,-1.6985346769248588,-2.302026813154234,-1.1762397461225351,-2.1331278667841733,-1.4835495692091758,-2.233769235486131,-0.1954488224857212,2.268623122720665,0.2557067105772537,1.3239099956103055,-1.8252011885421469,-1.1845246086631998,-2.950972749500288,-2.484609171271055,0.501683977608772,1.6731745515518617,1.5226775424386172,-1.4545738216917847,2.520637968346899,-0.8096072445428242,1.066279812836301,0.2634915575757715,1.057978961684337,1.1157158071267663,1.1931304091901578,-1.4997306256383678,-1.7170472401947237,1.3426803770803888,1.781349631168801,0.7868248164082823,-1.239982816675416,-0.5804668963747961,0.4180885989491227,-1.5597291857511013,-2.5571883558891693,-2.9116034501702743,2.292669270595067,-2.847204442071206,1.2699644177587892,0.187085022037244,-1.9922303196293945,-2.1848037047852404,-0.9487711548835652,1.6610582677595809,0.5765024163577486,0.3422975709663142,-1.886008342246944,1.4219359510959677,2.7057973854983266,-0.7600650353055497,-1.627922208294589,-2.238581704610568,-1.7573955837560056,-0.6816839454882844,-1.9162447221223189,1.0059317865778286,-0.8086222212161811,-0.2303095033607625,-0.910773335492409,0.0855212011868138,-2.1210153474685223,1.671363364772105,0.8433829487642059,-1.7885266759809986,1.243462429653306,0.9300865383179572,0.347856475912591,2.5285438727055443,-2.4740117683179075,1.5525199236127765,2.070827379338575,1.0347368000110253,1.137395446666857,-0.0691150040418891,0.6184410429440413,-0.4607235474343919,0.3015387709267893,-1.4498172002504577,-0.1864731680483339,2.6046168874737807,-0.6526566197845666,0.5344240023247083,-1.4709773383175466,-0.7785800867313607,0.5724891803525273,1.6149800081318586,-0.3193338825770532,1.8979729299506125,0.1925562613527936,0.7321534703438617,-2.96192003075709,-0.0274365291390956,1.928485561666031,1.488402154305229,2.3686077548519924,1.5213435648059372,-1.2936042818840698,-0.1371270351031546,-1.6466734748301928,2.253791961978649,0.042052546846771,0.2648947203722105,-0.004088287765343,2.549086080914052,-2.102471812940921,-0.9981707393115286,-0.3178851247659064,-0.7359398200367242,-2.2783201782419726,-0.7543080144892093,-0.5327113258092172,1.0278160923482138,-2.495145971738648,-1.3956351894891412,-1.5018857397442107,-1.6771019626713295,-0.5546764390838501,1.263761700189848,0.756159981577072,-0.7784343868528262,-0.5520444589956695,0.3567835002829189,0.1268478315559589,0.1786133889185836,0.2468638100667551,-2.009845995976433,1.3819073023150783,0.1331820178347204,1.5734995066891078,-2.562028840173505,0.0408805732647739,-1.4028496960013,0.6909154383995832,1.6303671803859283,0.0707766158381221,-0.8896941712692329,-0.7912027355278806,0.063951483148651,-1.625740405898508,1.2708814163015612,0.6701681095085616,1.7623269213423822,-1.127999257666513,1.5937134653534517,0.0662347647316278,-2.270772027371044,-0.2430055288788973,-1.643284976064616,1.1034606975612498,-0.7600674437133398,1.422121225938713,0.3091029283152023,-1.042016385983504,2.2002692686090675,-1.897817636235489,1.8699584146516768,-2.082325745385752,2.1743570481429675,1.4486753073944043,0.3277064012090445,-0.6185737592885151,0.1285455669188806,2.495099022851319,0.8400545161785926,-0.2699334480701787,1.040664194756368,0.8229812339826494,-0.9145107141913396,-1.0802437752910252,-0.0691364735125262,-0.2711315145042569,0.1200409402408435,-1.5111023855615535,-0.2388105788524475,0.7324314006705183,-1.801415600233038,-0.8652712560961819,-0.2014124593783216,0.1353776914345092,-0.2822906496124505,-0.9652300768270298,-0.281665032951536,1.847610597534017,1.251058576198872,0.5416632801500393,0.2538927484179131,0.0448164574273608,-2.1646481080113973,2.4183319975614577,0.3121835908073728,0.5916563749976057,-2.0075137829926457,0.1163784185868892,0.3236088409195111,2.285238163960868,-0.7474133540408113,-0.6553053759189721,1.0009133138285429,0.0070996002564744,1.7520719599659762,-0.3637761020691006,1.6351334602926038,-2.032918670498029,-1.76651085765898,-0.5426417492666704,2.9158367568829027,2.0569077310892427,2.1172743027137457,0.0326248133771459,1.0403843768108605,1.0045619301101714,0.2448745061756068,2.6909705352426925,-1.1300192098532014,-0.020116811776439,-1.1959131909321017,0.9120475700547026,0.9755517003212114,-1.4622077217022549,1.1816980622922468,-0.7604043040427034,-1.5709252815069812,2.394329134378355],"xbins":{"start":-8,"end":8,"size":0.25},"name":"within \u00b13","marker":{"color":"#c4c4c4"},"hovertemplate":"%{y} series<extra>within \u00b13</extra>"},{"type":"histogram","x":[-3.236416084924405,-3.194854567422135,3.078348167931208,-3.2224028389343826,-3.080180952807223,-3.259236795117264,-3.2055893309090755,-3.481044880164352,-3.306736667912992,-3.436434771004401,-3.4286552069244776,-3.2165540720196435,-3.4644659673642635,-3.163707072906546,-3.009849559501083,-3.0337919691346125,-3.085565519204082,-3.109328624735109,-3.169388500281542,3.4871191548325395,-3.114794103343152,-3.153602947381491,-3.482622214636881,-3.192643094827998,-3.245000379449143,-3.237429487984934,-3.0470004992634143,3.202191443291617,-3.381536408277918,3.2504306273057666,-3.0760170838222085,-3.0795911812287207,-3.3238045681448725,-3.0522606017152727,3.096601019275702,3.0101809242423934,3.081748380823168,3.487119154832538,-3.282352973154025,3.092897135900316,-3.280464976500357,-3.2058995525105614,3.188246510287059,3.487119154832538,3.3257912890724017,3.487119154832538,-3.0568420635362843,-3.1599778373786185,3.4732764059724426,3.1144357276490875,-3.2312526278278493,-3.3332043033019536,3.0009677097505345,3.133457499259501,-3.3658991905240123,3.4871191548325378,3.487119154832538,3.1152511768266864,3.487119154832539,3.28130601447425,3.3596034085236197,3.487119154832538],"xbins":{"start":-8,"end":8,"size":0.25},"name":"|TS| > 3, bias alarm","marker":{"color":"#dc3c3d"},"hovertemplate":"%{y} series<extra>bias alarm</extra>"}],{"paper_bgcolor":"#fff","plot_bgcolor":"#fff","font":{"family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","color":"#000000","size":12},"margin":{"l":6,"r":14,"t":34,"b":6},"xaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"tracking signal (\u2212 under, + over)"},"automargin":true,"showline":true,"showgrid":true},"yaxis":{"gridcolor":"#ededed","linecolor":"#c9c9c9","zeroline":false,"ticks":"outside","tickcolor":"#c9c9c9","ticklen":4,"tickfont":{"color":"#4a4a4a","size":11},"title":{"font":{"color":"#4a4a4a","size":11},"text":"series"},"automargin":true,"showline":true},"showlegend":true,"legend":{"orientation":"h","x":0,"xanchor":"left","y":1.02,"yanchor":"bottom","font":{"size":11.5,"color":"#4a4a4a"},"bgcolor":"rgba(0,0,0,0)","traceorder":"normal","itemclick":"toggle","itemdoubleclick":"toggleothers"},"hovermode":"closest","hoverlabel":{"bgcolor":"#fff","bordercolor":"#c9c9c9","font":{"color":"#000000","family":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif","size":12},"align":"left"},"bargap":0.05,"barcornerradius":3,"barmode":"overlay","shapes":[{"type":"line","x0":-3.0,"x1":-3.0,"y0":0,"y1":1,"yref":"paper","line":{"color":"#4a4a4a","width":1,"dash":"dash"}},{"type":"line","x0":3.0,"x1":3.0,"y0":0,"y1":1,"yref":"paper","line":{"color":"#4a4a4a","width":1,"dash":"dash"}}]})</script></figure></div></div><h2>Review list</h2><ul class='note'><li><b>Bias alarm.</b> |tracking signal| above 3: the model ran persistently high or low for that series (signal scaled for the 19 backtest months, so about 0.3% of series would cross it by chance).</li><li><b>Model risk.</b> Short history, dormant series, inputs outside the training range, or a raw model value above 2× the 24-month peak.</li><li><b>Big move.</b> The next 12 months differ from the last 12 by more than 40%.</li><li><b>Wide range.</b> P90 − P10 is more than 1.2× P50.</li></ul><p class="note"><b>Critical</b>: a top-20% volume series with a bias alarm, model risk or a big move. <b>Serious</b>: a bias alarm, or model risk together with a big move. <b>Warning</b>: any other sign.</p><form class="ctl" method="get"><input type="hidden" name="chn" value="Tier-1 Distributor"><input type="hidden" name="tab" value="warning"><input type="hidden" name="ewf" value="1"><label class="chk"><input type="checkbox" name="lv" value="Critical" checked>⛔ Critical</label><label class="chk"><input type="checkbox" name="lv" value="Serious" checked>▲ Serious</label><label class="chk"><input type="checkbox" name="lv" value="Warning" checked>● Warning</label><label class="chk"><input type="checkbox" name="lv" value="OK">✓ OK</label><button type="submit">Show</button> <a class="btn" href="#" data-local-only="1">Download alert list (CSV)</a></form><p><b>105 series to review</b>, most severe and largest first.</p><div class="tbl" style="max-height:480px"><style type="text/css">
+#T_26c7b td.col3 {
+  text-align: right;
+}
+#T_26c7b td.col4 {
+  text-align: right;
+}
+#T_26c7b td.col5 {
+  text-align: right;
+}
+#T_26c7b td.col6 {
+  text-align: right;
+}
+</style>
+<table id="T_26c7b">
+  <thead>
+    <tr>
+      <th id="T_26c7b_level0_col0" class="col_heading level0 col0" >level</th>
+      <th id="T_26c7b_level0_col1" class="col_heading level0 col1" >SKU_ID</th>
+      <th id="T_26c7b_level0_col2" class="col_heading level0 col2" >Region</th>
+      <th id="T_26c7b_level0_col3" class="col_heading level0 col3" >last_12m</th>
+      <th id="T_26c7b_level0_col4" class="col_heading level0 col4" >next_12m</th>
+      <th id="T_26c7b_level0_col5" class="col_heading level0 col5" >change</th>
+      <th id="T_26c7b_level0_col6" class="col_heading level0 col6" >tracking_signal</th>
+      <th id="T_26c7b_level0_col7" class="col_heading level0 col7" >why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_26c7b_row0_col0" class="data row0 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row0_col1" class="data row0 col1" >BSS-008</td>
+      <td id="T_26c7b_row0_col2" class="data row0 col2" >North America</td>
+      <td id="T_26c7b_row0_col3" class="data row0 col3" >3,577</td>
+      <td id="T_26c7b_row0_col4" class="data row0 col4" >2,219</td>
+      <td id="T_26c7b_row0_col5" class="data row0 col5" >-38%</td>
+      <td id="T_26c7b_row0_col6" class="data row0 col6" >-3.2</td>
+      <td id="T_26c7b_row0_col7" class="data row0 col7" >bias alarm (TS -3.2, backtest under-forecast); model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row1_col0" class="data row1 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row1_col1" class="data row1 col1" >BSS-017</td>
+      <td id="T_26c7b_row1_col2" class="data row1 col2" >India</td>
+      <td id="T_26c7b_row1_col3" class="data row1 col3" >2,078</td>
+      <td id="T_26c7b_row1_col4" class="data row1 col4" >1,902</td>
+      <td id="T_26c7b_row1_col5" class="data row1 col5" >-8%</td>
+      <td id="T_26c7b_row1_col6" class="data row1 col6" >-3.2</td>
+      <td id="T_26c7b_row1_col7" class="data row1 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row2_col0" class="data row2 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row2_col1" class="data row2 col1" >PMP-015</td>
+      <td id="T_26c7b_row2_col2" class="data row2 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row2_col3" class="data row2 col3" >1,847</td>
+      <td id="T_26c7b_row2_col4" class="data row2 col4" >1,874</td>
+      <td id="T_26c7b_row2_col5" class="data row2 col5" >+1%</td>
+      <td id="T_26c7b_row2_col6" class="data row2 col6" >+3.1</td>
+      <td id="T_26c7b_row2_col7" class="data row2 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row3_col0" class="data row3 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row3_col1" class="data row3 col1" >BSS-029</td>
+      <td id="T_26c7b_row3_col2" class="data row3 col2" >North America</td>
+      <td id="T_26c7b_row3_col3" class="data row3 col3" >1,632</td>
+      <td id="T_26c7b_row3_col4" class="data row3 col4" >1,484</td>
+      <td id="T_26c7b_row3_col5" class="data row3 col5" >-9%</td>
+      <td id="T_26c7b_row3_col6" class="data row3 col6" >-3.2</td>
+      <td id="T_26c7b_row3_col7" class="data row3 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row4_col0" class="data row4 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row4_col1" class="data row4 col1" >CSS-007</td>
+      <td id="T_26c7b_row4_col2" class="data row4 col2" >North America</td>
+      <td id="T_26c7b_row4_col3" class="data row4 col3" >1,502</td>
+      <td id="T_26c7b_row4_col4" class="data row4 col4" >1,375</td>
+      <td id="T_26c7b_row4_col5" class="data row4 col5" >-8%</td>
+      <td id="T_26c7b_row4_col6" class="data row4 col6" >-3.1</td>
+      <td id="T_26c7b_row4_col7" class="data row4 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row5_col0" class="data row5 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row5_col1" class="data row5 col1" >THM-024</td>
+      <td id="T_26c7b_row5_col2" class="data row5 col2" >Europe</td>
+      <td id="T_26c7b_row5_col3" class="data row5 col3" >1,482</td>
+      <td id="T_26c7b_row5_col4" class="data row5 col4" >1,436</td>
+      <td id="T_26c7b_row5_col5" class="data row5 col5" >-3%</td>
+      <td id="T_26c7b_row5_col6" class="data row5 col6" >-3.3</td>
+      <td id="T_26c7b_row5_col7" class="data row5 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row6_col0" class="data row6 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row6_col1" class="data row6 col1" >THM-005</td>
+      <td id="T_26c7b_row6_col2" class="data row6 col2" >North America</td>
+      <td id="T_26c7b_row6_col3" class="data row6 col3" >1,458</td>
+      <td id="T_26c7b_row6_col4" class="data row6 col4" >1,354</td>
+      <td id="T_26c7b_row6_col5" class="data row6 col5" >-7%</td>
+      <td id="T_26c7b_row6_col6" class="data row6 col6" >-3.2</td>
+      <td id="T_26c7b_row6_col7" class="data row6 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row7_col0" class="data row7 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row7_col1" class="data row7 col1" >CSS-042</td>
+      <td id="T_26c7b_row7_col2" class="data row7 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row7_col3" class="data row7 col3" >1,327</td>
+      <td id="T_26c7b_row7_col4" class="data row7 col4" >1,217</td>
+      <td id="T_26c7b_row7_col5" class="data row7 col5" >-8%</td>
+      <td id="T_26c7b_row7_col6" class="data row7 col6" >-3.5</td>
+      <td id="T_26c7b_row7_col7" class="data row7 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row8_col0" class="data row8 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row8_col1" class="data row8 col1" >CSS-084</td>
+      <td id="T_26c7b_row8_col2" class="data row8 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row8_col3" class="data row8 col3" >1,175</td>
+      <td id="T_26c7b_row8_col4" class="data row8 col4" >669</td>
+      <td id="T_26c7b_row8_col5" class="data row8 col5" >-43%</td>
+      <td id="T_26c7b_row8_col6" class="data row8 col6" >-2.5</td>
+      <td id="T_26c7b_row8_col7" class="data row8 col7" >moves -43% vs last 12m; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row9_col0" class="data row9 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row9_col1" class="data row9 col1" >CSS-074</td>
+      <td id="T_26c7b_row9_col2" class="data row9 col2" >Europe</td>
+      <td id="T_26c7b_row9_col3" class="data row9 col3" >1,104</td>
+      <td id="T_26c7b_row9_col4" class="data row9 col4" >1,035</td>
+      <td id="T_26c7b_row9_col5" class="data row9 col5" >-6%</td>
+      <td id="T_26c7b_row9_col6" class="data row9 col6" >-3.3</td>
+      <td id="T_26c7b_row9_col7" class="data row9 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row10_col0" class="data row10 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row10_col1" class="data row10 col1" >THM-001</td>
+      <td id="T_26c7b_row10_col2" class="data row10 col2" >Europe</td>
+      <td id="T_26c7b_row10_col3" class="data row10 col3" >1,026</td>
+      <td id="T_26c7b_row10_col4" class="data row10 col4" >1,046</td>
+      <td id="T_26c7b_row10_col5" class="data row10 col5" >+2%</td>
+      <td id="T_26c7b_row10_col6" class="data row10 col6" >-3.4</td>
+      <td id="T_26c7b_row10_col7" class="data row10 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row11_col0" class="data row11 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row11_col1" class="data row11 col1" >BSS-012</td>
+      <td id="T_26c7b_row11_col2" class="data row11 col2" >North America</td>
+      <td id="T_26c7b_row11_col3" class="data row11 col3" >194</td>
+      <td id="T_26c7b_row11_col4" class="data row11 col4" >1,036</td>
+      <td id="T_26c7b_row11_col5" class="data row11 col5" >+434%</td>
+      <td id="T_26c7b_row11_col6" class="data row11 col6" >–</td>
+      <td id="T_26c7b_row11_col7" class="data row11 col7" >model risk: short history (<12 months); moves +434% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row12_col0" class="data row12 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row12_col1" class="data row12 col1" >PTC-005</td>
+      <td id="T_26c7b_row12_col2" class="data row12 col2" >India</td>
+      <td id="T_26c7b_row12_col3" class="data row12 col3" >919</td>
+      <td id="T_26c7b_row12_col4" class="data row12 col4" >528</td>
+      <td id="T_26c7b_row12_col5" class="data row12 col5" >-43%</td>
+      <td id="T_26c7b_row12_col6" class="data row12 col6" >-3.4</td>
+      <td id="T_26c7b_row12_col7" class="data row12 col7" >bias alarm (TS -3.4, backtest under-forecast); moves -43% vs last 12m; rule: after_eol</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row13_col0" class="data row13 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row13_col1" class="data row13 col1" >THM-075</td>
+      <td id="T_26c7b_row13_col2" class="data row13 col2" >Europe</td>
+      <td id="T_26c7b_row13_col3" class="data row13 col3" >904</td>
+      <td id="T_26c7b_row13_col4" class="data row13 col4" >862</td>
+      <td id="T_26c7b_row13_col5" class="data row13 col5" >-5%</td>
+      <td id="T_26c7b_row13_col6" class="data row13 col6" >-3.2</td>
+      <td id="T_26c7b_row13_col7" class="data row13 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row14_col0" class="data row14 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row14_col1" class="data row14 col1" >THM-072</td>
+      <td id="T_26c7b_row14_col2" class="data row14 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row14_col3" class="data row14 col3" >828</td>
+      <td id="T_26c7b_row14_col4" class="data row14 col4" >813</td>
+      <td id="T_26c7b_row14_col5" class="data row14 col5" >-2%</td>
+      <td id="T_26c7b_row14_col6" class="data row14 col6" >-3.5</td>
+      <td id="T_26c7b_row14_col7" class="data row14 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row15_col0" class="data row15 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row15_col1" class="data row15 col1" >PMP-063</td>
+      <td id="T_26c7b_row15_col2" class="data row15 col2" >Europe</td>
+      <td id="T_26c7b_row15_col3" class="data row15 col3" >785</td>
+      <td id="T_26c7b_row15_col4" class="data row15 col4" >826</td>
+      <td id="T_26c7b_row15_col5" class="data row15 col5" >+5%</td>
+      <td id="T_26c7b_row15_col6" class="data row15 col6" >-3.2</td>
+      <td id="T_26c7b_row15_col7" class="data row15 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row16_col0" class="data row16 col0" >⛔ Critical</td>
+      <td id="T_26c7b_row16_col1" class="data row16 col1" >BSS-084</td>
+      <td id="T_26c7b_row16_col2" class="data row16 col2" >North America</td>
+      <td id="T_26c7b_row16_col3" class="data row16 col3" >783</td>
+      <td id="T_26c7b_row16_col4" class="data row16 col4" >808</td>
+      <td id="T_26c7b_row16_col5" class="data row16 col5" >+3%</td>
+      <td id="T_26c7b_row16_col6" class="data row16 col6" >-3.0</td>
+      <td id="T_26c7b_row16_col7" class="data row16 col7" >bias alarm (TS -3.0, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row17_col0" class="data row17 col0" >▲ Serious</td>
+      <td id="T_26c7b_row17_col1" class="data row17 col1" >THM-053</td>
+      <td id="T_26c7b_row17_col2" class="data row17 col2" >Europe</td>
+      <td id="T_26c7b_row17_col3" class="data row17 col3" >786</td>
+      <td id="T_26c7b_row17_col4" class="data row17 col4" >771</td>
+      <td id="T_26c7b_row17_col5" class="data row17 col5" >-2%</td>
+      <td id="T_26c7b_row17_col6" class="data row17 col6" >-3.0</td>
+      <td id="T_26c7b_row17_col7" class="data row17 col7" >bias alarm (TS -3.0, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row18_col0" class="data row18 col0" >▲ Serious</td>
+      <td id="T_26c7b_row18_col1" class="data row18 col1" >CSS-002</td>
+      <td id="T_26c7b_row18_col2" class="data row18 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row18_col3" class="data row18 col3" >784</td>
+      <td id="T_26c7b_row18_col4" class="data row18 col4" >776</td>
+      <td id="T_26c7b_row18_col5" class="data row18 col5" >-1%</td>
+      <td id="T_26c7b_row18_col6" class="data row18 col6" >-3.1</td>
+      <td id="T_26c7b_row18_col7" class="data row18 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row19_col0" class="data row19 col0" >▲ Serious</td>
+      <td id="T_26c7b_row19_col1" class="data row19 col1" >THM-007</td>
+      <td id="T_26c7b_row19_col2" class="data row19 col2" >North America</td>
+      <td id="T_26c7b_row19_col3" class="data row19 col3" >781</td>
+      <td id="T_26c7b_row19_col4" class="data row19 col4" >752</td>
+      <td id="T_26c7b_row19_col5" class="data row19 col5" >-4%</td>
+      <td id="T_26c7b_row19_col6" class="data row19 col6" >-3.1</td>
+      <td id="T_26c7b_row19_col7" class="data row19 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row20_col0" class="data row20 col0" >▲ Serious</td>
+      <td id="T_26c7b_row20_col1" class="data row20 col1" >THM-073</td>
+      <td id="T_26c7b_row20_col2" class="data row20 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row20_col3" class="data row20 col3" >732</td>
+      <td id="T_26c7b_row20_col4" class="data row20 col4" >649</td>
+      <td id="T_26c7b_row20_col5" class="data row20 col5" >-11%</td>
+      <td id="T_26c7b_row20_col6" class="data row20 col6" >-3.2</td>
+      <td id="T_26c7b_row20_col7" class="data row20 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row21_col0" class="data row21 col0" >▲ Serious</td>
+      <td id="T_26c7b_row21_col1" class="data row21 col1" >PTC-071</td>
+      <td id="T_26c7b_row21_col2" class="data row21 col2" >North America</td>
+      <td id="T_26c7b_row21_col3" class="data row21 col3" >555</td>
+      <td id="T_26c7b_row21_col4" class="data row21 col4" >715</td>
+      <td id="T_26c7b_row21_col5" class="data row21 col5" >+29%</td>
+      <td id="T_26c7b_row21_col6" class="data row21 col6" >+3.5</td>
+      <td id="T_26c7b_row21_col7" class="data row21 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row22_col0" class="data row22 col0" >▲ Serious</td>
+      <td id="T_26c7b_row22_col1" class="data row22 col1" >BSS-012</td>
+      <td id="T_26c7b_row22_col2" class="data row22 col2" >Latin America</td>
+      <td id="T_26c7b_row22_col3" class="data row22 col3" >131</td>
+      <td id="T_26c7b_row22_col4" class="data row22 col4" >710</td>
+      <td id="T_26c7b_row22_col5" class="data row22 col5" >+442%</td>
+      <td id="T_26c7b_row22_col6" class="data row22 col6" >–</td>
+      <td id="T_26c7b_row22_col7" class="data row22 col7" >model risk: short history (<12 months); moves +442% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row23_col0" class="data row23 col0" >▲ Serious</td>
+      <td id="T_26c7b_row23_col1" class="data row23 col1" >CSS-063</td>
+      <td id="T_26c7b_row23_col2" class="data row23 col2" >North America</td>
+      <td id="T_26c7b_row23_col3" class="data row23 col3" >690</td>
+      <td id="T_26c7b_row23_col4" class="data row23 col4" >708</td>
+      <td id="T_26c7b_row23_col5" class="data row23 col5" >+3%</td>
+      <td id="T_26c7b_row23_col6" class="data row23 col6" >-3.1</td>
+      <td id="T_26c7b_row23_col7" class="data row23 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row24_col0" class="data row24 col0" >▲ Serious</td>
+      <td id="T_26c7b_row24_col1" class="data row24 col1" >PTC-067</td>
+      <td id="T_26c7b_row24_col2" class="data row24 col2" >North America</td>
+      <td id="T_26c7b_row24_col3" class="data row24 col3" >658</td>
+      <td id="T_26c7b_row24_col4" class="data row24 col4" >681</td>
+      <td id="T_26c7b_row24_col5" class="data row24 col5" >+3%</td>
+      <td id="T_26c7b_row24_col6" class="data row24 col6" >-3.2</td>
+      <td id="T_26c7b_row24_col7" class="data row24 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row25_col0" class="data row25 col0" >▲ Serious</td>
+      <td id="T_26c7b_row25_col1" class="data row25 col1" >ELA-019</td>
+      <td id="T_26c7b_row25_col2" class="data row25 col2" >Latin America</td>
+      <td id="T_26c7b_row25_col3" class="data row25 col3" >678</td>
+      <td id="T_26c7b_row25_col4" class="data row25 col4" >640</td>
+      <td id="T_26c7b_row25_col5" class="data row25 col5" >-6%</td>
+      <td id="T_26c7b_row25_col6" class="data row25 col6" >-3.5</td>
+      <td id="T_26c7b_row25_col7" class="data row25 col7" >bias alarm (TS -3.5, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row26_col0" class="data row26 col0" >▲ Serious</td>
+      <td id="T_26c7b_row26_col1" class="data row26 col1" >BSS-063</td>
+      <td id="T_26c7b_row26_col2" class="data row26 col2" >Latin America</td>
+      <td id="T_26c7b_row26_col3" class="data row26 col3" >675</td>
+      <td id="T_26c7b_row26_col4" class="data row26 col4" >653</td>
+      <td id="T_26c7b_row26_col5" class="data row26 col5" >-3%</td>
+      <td id="T_26c7b_row26_col6" class="data row26 col6" >-3.2</td>
+      <td id="T_26c7b_row26_col7" class="data row26 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row27_col0" class="data row27 col0" >▲ Serious</td>
+      <td id="T_26c7b_row27_col1" class="data row27 col1" >PMP-062</td>
+      <td id="T_26c7b_row27_col2" class="data row27 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row27_col3" class="data row27 col3" >654</td>
+      <td id="T_26c7b_row27_col4" class="data row27 col4" >672</td>
+      <td id="T_26c7b_row27_col5" class="data row27 col5" >+3%</td>
+      <td id="T_26c7b_row27_col6" class="data row27 col6" >-3.2</td>
+      <td id="T_26c7b_row27_col7" class="data row27 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row28_col0" class="data row28 col0" >▲ Serious</td>
+      <td id="T_26c7b_row28_col1" class="data row28 col1" >BSS-050</td>
+      <td id="T_26c7b_row28_col2" class="data row28 col2" >India</td>
+      <td id="T_26c7b_row28_col3" class="data row28 col3" >671</td>
+      <td id="T_26c7b_row28_col4" class="data row28 col4" >667</td>
+      <td id="T_26c7b_row28_col5" class="data row28 col5" >-1%</td>
+      <td id="T_26c7b_row28_col6" class="data row28 col6" >-3.2</td>
+      <td id="T_26c7b_row28_col7" class="data row28 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row29_col0" class="data row29 col0" >▲ Serious</td>
+      <td id="T_26c7b_row29_col1" class="data row29 col1" >CSS-032</td>
+      <td id="T_26c7b_row29_col2" class="data row29 col2" >North America</td>
+      <td id="T_26c7b_row29_col3" class="data row29 col3" >661</td>
+      <td id="T_26c7b_row29_col4" class="data row29 col4" >628</td>
+      <td id="T_26c7b_row29_col5" class="data row29 col5" >-5%</td>
+      <td id="T_26c7b_row29_col6" class="data row29 col6" >-3.0</td>
+      <td id="T_26c7b_row29_col7" class="data row29 col7" >bias alarm (TS -3.0, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row30_col0" class="data row30 col0" >▲ Serious</td>
+      <td id="T_26c7b_row30_col1" class="data row30 col1" >CSS-034</td>
+      <td id="T_26c7b_row30_col2" class="data row30 col2" >Europe</td>
+      <td id="T_26c7b_row30_col3" class="data row30 col3" >610</td>
+      <td id="T_26c7b_row30_col4" class="data row30 col4" >654</td>
+      <td id="T_26c7b_row30_col5" class="data row30 col5" >+7%</td>
+      <td id="T_26c7b_row30_col6" class="data row30 col6" >+3.2</td>
+      <td id="T_26c7b_row30_col7" class="data row30 col7" >bias alarm (TS +3.2, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row31_col0" class="data row31 col0" >▲ Serious</td>
+      <td id="T_26c7b_row31_col1" class="data row31 col1" >PMP-063</td>
+      <td id="T_26c7b_row31_col2" class="data row31 col2" >India</td>
+      <td id="T_26c7b_row31_col3" class="data row31 col3" >636</td>
+      <td id="T_26c7b_row31_col4" class="data row31 col4" >577</td>
+      <td id="T_26c7b_row31_col5" class="data row31 col5" >-9%</td>
+      <td id="T_26c7b_row31_col6" class="data row31 col6" >-3.4</td>
+      <td id="T_26c7b_row31_col7" class="data row31 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row32_col0" class="data row32 col0" >▲ Serious</td>
+      <td id="T_26c7b_row32_col1" class="data row32 col1" >PMP-013</td>
+      <td id="T_26c7b_row32_col2" class="data row32 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row32_col3" class="data row32 col3" >550</td>
+      <td id="T_26c7b_row32_col4" class="data row32 col4" >634</td>
+      <td id="T_26c7b_row32_col5" class="data row32 col5" >+15%</td>
+      <td id="T_26c7b_row32_col6" class="data row32 col6" >+3.3</td>
+      <td id="T_26c7b_row32_col7" class="data row32 col7" >bias alarm (TS +3.3, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row33_col0" class="data row33 col0" >▲ Serious</td>
+      <td id="T_26c7b_row33_col1" class="data row33 col1" >THM-054</td>
+      <td id="T_26c7b_row33_col2" class="data row33 col2" >North America</td>
+      <td id="T_26c7b_row33_col3" class="data row33 col3" >632</td>
+      <td id="T_26c7b_row33_col4" class="data row33 col4" >570</td>
+      <td id="T_26c7b_row33_col5" class="data row33 col5" >-10%</td>
+      <td id="T_26c7b_row33_col6" class="data row33 col6" >-3.1</td>
+      <td id="T_26c7b_row33_col7" class="data row33 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row34_col0" class="data row34 col0" >▲ Serious</td>
+      <td id="T_26c7b_row34_col1" class="data row34 col1" >THM-049</td>
+      <td id="T_26c7b_row34_col2" class="data row34 col2" >Europe</td>
+      <td id="T_26c7b_row34_col3" class="data row34 col3" >612</td>
+      <td id="T_26c7b_row34_col4" class="data row34 col4" >630</td>
+      <td id="T_26c7b_row34_col5" class="data row34 col5" >+3%</td>
+      <td id="T_26c7b_row34_col6" class="data row34 col6" >-3.1</td>
+      <td id="T_26c7b_row34_col7" class="data row34 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row35_col0" class="data row35 col0" >▲ Serious</td>
+      <td id="T_26c7b_row35_col1" class="data row35 col1" >CSS-029</td>
+      <td id="T_26c7b_row35_col2" class="data row35 col2" >India</td>
+      <td id="T_26c7b_row35_col3" class="data row35 col3" >569</td>
+      <td id="T_26c7b_row35_col4" class="data row35 col4" >582</td>
+      <td id="T_26c7b_row35_col5" class="data row35 col5" >+2%</td>
+      <td id="T_26c7b_row35_col6" class="data row35 col6" >-3.3</td>
+      <td id="T_26c7b_row35_col7" class="data row35 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row36_col0" class="data row36 col0" >▲ Serious</td>
+      <td id="T_26c7b_row36_col1" class="data row36 col1" >THM-007</td>
+      <td id="T_26c7b_row36_col2" class="data row36 col2" >Latin America</td>
+      <td id="T_26c7b_row36_col3" class="data row36 col3" >552</td>
+      <td id="T_26c7b_row36_col4" class="data row36 col4" >515</td>
+      <td id="T_26c7b_row36_col5" class="data row36 col5" >-7%</td>
+      <td id="T_26c7b_row36_col6" class="data row36 col6" >-3.1</td>
+      <td id="T_26c7b_row36_col7" class="data row36 col7" >bias alarm (TS -3.1, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row37_col0" class="data row37 col0" >▲ Serious</td>
+      <td id="T_26c7b_row37_col1" class="data row37 col1" >PMP-077</td>
+      <td id="T_26c7b_row37_col2" class="data row37 col2" >North America</td>
+      <td id="T_26c7b_row37_col3" class="data row37 col3" >481</td>
+      <td id="T_26c7b_row37_col4" class="data row37 col4" >548</td>
+      <td id="T_26c7b_row37_col5" class="data row37 col5" >+14%</td>
+      <td id="T_26c7b_row37_col6" class="data row37 col6" >+3.1</td>
+      <td id="T_26c7b_row37_col7" class="data row37 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row38_col0" class="data row38 col0" >▲ Serious</td>
+      <td id="T_26c7b_row38_col1" class="data row38 col1" >ELA-026</td>
+      <td id="T_26c7b_row38_col2" class="data row38 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row38_col3" class="data row38 col3" >403</td>
+      <td id="T_26c7b_row38_col4" class="data row38 col4" >503</td>
+      <td id="T_26c7b_row38_col5" class="data row38 col5" >+25%</td>
+      <td id="T_26c7b_row38_col6" class="data row38 col6" >+3.0</td>
+      <td id="T_26c7b_row38_col7" class="data row38 col7" >bias alarm (TS +3.0, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row39_col0" class="data row39 col0" >▲ Serious</td>
+      <td id="T_26c7b_row39_col1" class="data row39 col1" >HYD-021</td>
+      <td id="T_26c7b_row39_col2" class="data row39 col2" >India</td>
+      <td id="T_26c7b_row39_col3" class="data row39 col3" >481</td>
+      <td id="T_26c7b_row39_col4" class="data row39 col4" >503</td>
+      <td id="T_26c7b_row39_col5" class="data row39 col5" >+5%</td>
+      <td id="T_26c7b_row39_col6" class="data row39 col6" >+3.1</td>
+      <td id="T_26c7b_row39_col7" class="data row39 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row40_col0" class="data row40 col0" >▲ Serious</td>
+      <td id="T_26c7b_row40_col1" class="data row40 col1" >PMP-051</td>
+      <td id="T_26c7b_row40_col2" class="data row40 col2" >India</td>
+      <td id="T_26c7b_row40_col3" class="data row40 col3" >500</td>
+      <td id="T_26c7b_row40_col4" class="data row40 col4" >495</td>
+      <td id="T_26c7b_row40_col5" class="data row40 col5" >-1%</td>
+      <td id="T_26c7b_row40_col6" class="data row40 col6" >+3.5</td>
+      <td id="T_26c7b_row40_col7" class="data row40 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row41_col0" class="data row41 col0" >▲ Serious</td>
+      <td id="T_26c7b_row41_col1" class="data row41 col1" >PTC-020</td>
+      <td id="T_26c7b_row41_col2" class="data row41 col2" >Europe</td>
+      <td id="T_26c7b_row41_col3" class="data row41 col3" >493</td>
+      <td id="T_26c7b_row41_col4" class="data row41 col4" >478</td>
+      <td id="T_26c7b_row41_col5" class="data row41 col5" >-3%</td>
+      <td id="T_26c7b_row41_col6" class="data row41 col6" >-3.3</td>
+      <td id="T_26c7b_row41_col7" class="data row41 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row42_col0" class="data row42 col0" >▲ Serious</td>
+      <td id="T_26c7b_row42_col1" class="data row42 col1" >CSS-073</td>
+      <td id="T_26c7b_row42_col2" class="data row42 col2" >Europe</td>
+      <td id="T_26c7b_row42_col3" class="data row42 col3" >403</td>
+      <td id="T_26c7b_row42_col4" class="data row42 col4" >458</td>
+      <td id="T_26c7b_row42_col5" class="data row42 col5" >+14%</td>
+      <td id="T_26c7b_row42_col6" class="data row42 col6" >+3.1</td>
+      <td id="T_26c7b_row42_col7" class="data row42 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row43_col0" class="data row43 col0" >▲ Serious</td>
+      <td id="T_26c7b_row43_col1" class="data row43 col1" >THM-019</td>
+      <td id="T_26c7b_row43_col2" class="data row43 col2" >Latin America</td>
+      <td id="T_26c7b_row43_col3" class="data row43 col3" >449</td>
+      <td id="T_26c7b_row43_col4" class="data row43 col4" >411</td>
+      <td id="T_26c7b_row43_col5" class="data row43 col5" >-8%</td>
+      <td id="T_26c7b_row43_col6" class="data row43 col6" >-3.3</td>
+      <td id="T_26c7b_row43_col7" class="data row43 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row44_col0" class="data row44 col0" >▲ Serious</td>
+      <td id="T_26c7b_row44_col1" class="data row44 col1" >CSS-081</td>
+      <td id="T_26c7b_row44_col2" class="data row44 col2" >Europe</td>
+      <td id="T_26c7b_row44_col3" class="data row44 col3" >442</td>
+      <td id="T_26c7b_row44_col4" class="data row44 col4" >422</td>
+      <td id="T_26c7b_row44_col5" class="data row44 col5" >-5%</td>
+      <td id="T_26c7b_row44_col6" class="data row44 col6" >-3.2</td>
+      <td id="T_26c7b_row44_col7" class="data row44 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row45_col0" class="data row45 col0" >▲ Serious</td>
+      <td id="T_26c7b_row45_col1" class="data row45 col1" >ELA-005</td>
+      <td id="T_26c7b_row45_col2" class="data row45 col2" >India</td>
+      <td id="T_26c7b_row45_col3" class="data row45 col3" >337</td>
+      <td id="T_26c7b_row45_col4" class="data row45 col4" >435</td>
+      <td id="T_26c7b_row45_col5" class="data row45 col5" >+29%</td>
+      <td id="T_26c7b_row45_col6" class="data row45 col6" >+3.2</td>
+      <td id="T_26c7b_row45_col7" class="data row45 col7" >bias alarm (TS +3.2, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row46_col0" class="data row46 col0" >▲ Serious</td>
+      <td id="T_26c7b_row46_col1" class="data row46 col1" >ELA-030</td>
+      <td id="T_26c7b_row46_col2" class="data row46 col2" >Latin America</td>
+      <td id="T_26c7b_row46_col3" class="data row46 col3" >384</td>
+      <td id="T_26c7b_row46_col4" class="data row46 col4" >435</td>
+      <td id="T_26c7b_row46_col5" class="data row46 col5" >+13%</td>
+      <td id="T_26c7b_row46_col6" class="data row46 col6" >+3.5</td>
+      <td id="T_26c7b_row46_col7" class="data row46 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row47_col0" class="data row47 col0" >▲ Serious</td>
+      <td id="T_26c7b_row47_col1" class="data row47 col1" >BSS-057</td>
+      <td id="T_26c7b_row47_col2" class="data row47 col2" >Europe</td>
+      <td id="T_26c7b_row47_col3" class="data row47 col3" >363</td>
+      <td id="T_26c7b_row47_col4" class="data row47 col4" >432</td>
+      <td id="T_26c7b_row47_col5" class="data row47 col5" >+19%</td>
+      <td id="T_26c7b_row47_col6" class="data row47 col6" >+3.3</td>
+      <td id="T_26c7b_row47_col7" class="data row47 col7" >bias alarm (TS +3.3, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row48_col0" class="data row48 col0" >▲ Serious</td>
+      <td id="T_26c7b_row48_col1" class="data row48 col1" >THM-011</td>
+      <td id="T_26c7b_row48_col2" class="data row48 col2" >North America</td>
+      <td id="T_26c7b_row48_col3" class="data row48 col3" >139</td>
+      <td id="T_26c7b_row48_col4" class="data row48 col4" >432</td>
+      <td id="T_26c7b_row48_col5" class="data row48 col5" >+211%</td>
+      <td id="T_26c7b_row48_col6" class="data row48 col6" >–</td>
+      <td id="T_26c7b_row48_col7" class="data row48 col7" >model risk: short history (<12 months); moves +211% vs last 12m; rule: customer_shutdown_EV062</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row49_col0" class="data row49 col0" >▲ Serious</td>
+      <td id="T_26c7b_row49_col1" class="data row49 col1" >BSS-056</td>
+      <td id="T_26c7b_row49_col2" class="data row49 col2" >Europe</td>
+      <td id="T_26c7b_row49_col3" class="data row49 col3" >363</td>
+      <td id="T_26c7b_row49_col4" class="data row49 col4" >428</td>
+      <td id="T_26c7b_row49_col5" class="data row49 col5" >+18%</td>
+      <td id="T_26c7b_row49_col6" class="data row49 col6" >+3.5</td>
+      <td id="T_26c7b_row49_col7" class="data row49 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row50_col0" class="data row50 col0" >▲ Serious</td>
+      <td id="T_26c7b_row50_col1" class="data row50 col1" >BSS-063</td>
+      <td id="T_26c7b_row50_col2" class="data row50 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row50_col3" class="data row50 col3" >414</td>
+      <td id="T_26c7b_row50_col4" class="data row50 col4" >327</td>
+      <td id="T_26c7b_row50_col5" class="data row50 col5" >-21%</td>
+      <td id="T_26c7b_row50_col6" class="data row50 col6" >-3.1</td>
+      <td id="T_26c7b_row50_col7" class="data row50 col7" >bias alarm (TS -3.1, backtest under-forecast); wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row51_col0" class="data row51 col0" >▲ Serious</td>
+      <td id="T_26c7b_row51_col1" class="data row51 col1" >ELA-017</td>
+      <td id="T_26c7b_row51_col2" class="data row51 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row51_col3" class="data row51 col3" >138</td>
+      <td id="T_26c7b_row51_col4" class="data row51 col4" >370</td>
+      <td id="T_26c7b_row51_col5" class="data row51 col5" >+168%</td>
+      <td id="T_26c7b_row51_col6" class="data row51 col6" >–</td>
+      <td id="T_26c7b_row51_col7" class="data row51 col7" >model risk: short history (<12 months); moves +168% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row52_col0" class="data row52 col0" >▲ Serious</td>
+      <td id="T_26c7b_row52_col1" class="data row52 col1" >ELA-050</td>
+      <td id="T_26c7b_row52_col2" class="data row52 col2" >India</td>
+      <td id="T_26c7b_row52_col3" class="data row52 col3" >364</td>
+      <td id="T_26c7b_row52_col4" class="data row52 col4" >302</td>
+      <td id="T_26c7b_row52_col5" class="data row52 col5" >-17%</td>
+      <td id="T_26c7b_row52_col6" class="data row52 col6" >-3.2</td>
+      <td id="T_26c7b_row52_col7" class="data row52 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row53_col0" class="data row53 col0" >▲ Serious</td>
+      <td id="T_26c7b_row53_col1" class="data row53 col1" >HYD-050</td>
+      <td id="T_26c7b_row53_col2" class="data row53 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row53_col3" class="data row53 col3" >313</td>
+      <td id="T_26c7b_row53_col4" class="data row53 col4" >361</td>
+      <td id="T_26c7b_row53_col5" class="data row53 col5" >+15%</td>
+      <td id="T_26c7b_row53_col6" class="data row53 col6" >+3.5</td>
+      <td id="T_26c7b_row53_col7" class="data row53 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row54_col0" class="data row54 col0" >▲ Serious</td>
+      <td id="T_26c7b_row54_col1" class="data row54 col1" >HYD-089</td>
+      <td id="T_26c7b_row54_col2" class="data row54 col2" >Europe</td>
+      <td id="T_26c7b_row54_col3" class="data row54 col3" >297</td>
+      <td id="T_26c7b_row54_col4" class="data row54 col4" >356</td>
+      <td id="T_26c7b_row54_col5" class="data row54 col5" >+20%</td>
+      <td id="T_26c7b_row54_col6" class="data row54 col6" >+3.1</td>
+      <td id="T_26c7b_row54_col7" class="data row54 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row55_col0" class="data row55 col0" >▲ Serious</td>
+      <td id="T_26c7b_row55_col1" class="data row55 col1" >PMP-019</td>
+      <td id="T_26c7b_row55_col2" class="data row55 col2" >North America</td>
+      <td id="T_26c7b_row55_col3" class="data row55 col3" >37</td>
+      <td id="T_26c7b_row55_col4" class="data row55 col4" >351</td>
+      <td id="T_26c7b_row55_col5" class="data row55 col5" >+849%</td>
+      <td id="T_26c7b_row55_col6" class="data row55 col6" >–</td>
+      <td id="T_26c7b_row55_col7" class="data row55 col7" >model risk: short history (<12 months); moves +849% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row56_col0" class="data row56 col0" >▲ Serious</td>
+      <td id="T_26c7b_row56_col1" class="data row56 col1" >PTC-086</td>
+      <td id="T_26c7b_row56_col2" class="data row56 col2" >Latin America</td>
+      <td id="T_26c7b_row56_col3" class="data row56 col3" >319</td>
+      <td id="T_26c7b_row56_col4" class="data row56 col4" >342</td>
+      <td id="T_26c7b_row56_col5" class="data row56 col5" >+7%</td>
+      <td id="T_26c7b_row56_col6" class="data row56 col6" >-3.2</td>
+      <td id="T_26c7b_row56_col7" class="data row56 col7" >bias alarm (TS -3.2, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row57_col0" class="data row57 col0" >▲ Serious</td>
+      <td id="T_26c7b_row57_col1" class="data row57 col1" >ELA-004</td>
+      <td id="T_26c7b_row57_col2" class="data row57 col2" >India</td>
+      <td id="T_26c7b_row57_col3" class="data row57 col3" >325</td>
+      <td id="T_26c7b_row57_col4" class="data row57 col4" >295</td>
+      <td id="T_26c7b_row57_col5" class="data row57 col5" >-9%</td>
+      <td id="T_26c7b_row57_col6" class="data row57 col6" >-3.3</td>
+      <td id="T_26c7b_row57_col7" class="data row57 col7" >bias alarm (TS -3.3, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row58_col0" class="data row58 col0" >▲ Serious</td>
+      <td id="T_26c7b_row58_col1" class="data row58 col1" >PMP-023</td>
+      <td id="T_26c7b_row58_col2" class="data row58 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row58_col3" class="data row58 col3" >277</td>
+      <td id="T_26c7b_row58_col4" class="data row58 col4" >323</td>
+      <td id="T_26c7b_row58_col5" class="data row58 col5" >+17%</td>
+      <td id="T_26c7b_row58_col6" class="data row58 col6" >+3.0</td>
+      <td id="T_26c7b_row58_col7" class="data row58 col7" >bias alarm (TS +3.0, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row59_col0" class="data row59 col0" >▲ Serious</td>
+      <td id="T_26c7b_row59_col1" class="data row59 col1" >THM-013</td>
+      <td id="T_26c7b_row59_col2" class="data row59 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row59_col3" class="data row59 col3" >265</td>
+      <td id="T_26c7b_row59_col4" class="data row59 col4" >308</td>
+      <td id="T_26c7b_row59_col5" class="data row59 col5" >+16%</td>
+      <td id="T_26c7b_row59_col6" class="data row59 col6" >+3.1</td>
+      <td id="T_26c7b_row59_col7" class="data row59 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row60_col0" class="data row60 col0" >▲ Serious</td>
+      <td id="T_26c7b_row60_col1" class="data row60 col1" >HYD-002</td>
+      <td id="T_26c7b_row60_col2" class="data row60 col2" >India</td>
+      <td id="T_26c7b_row60_col3" class="data row60 col3" >277</td>
+      <td id="T_26c7b_row60_col4" class="data row60 col4" >244</td>
+      <td id="T_26c7b_row60_col5" class="data row60 col5" >-12%</td>
+      <td id="T_26c7b_row60_col6" class="data row60 col6" >-3.4</td>
+      <td id="T_26c7b_row60_col7" class="data row60 col7" >bias alarm (TS -3.4, backtest under-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row61_col0" class="data row61 col0" >▲ Serious</td>
+      <td id="T_26c7b_row61_col1" class="data row61 col1" >ELA-048</td>
+      <td id="T_26c7b_row61_col2" class="data row61 col2" >North America</td>
+      <td id="T_26c7b_row61_col3" class="data row61 col3" >250</td>
+      <td id="T_26c7b_row61_col4" class="data row61 col4" >265</td>
+      <td id="T_26c7b_row61_col5" class="data row61 col5" >+6%</td>
+      <td id="T_26c7b_row61_col6" class="data row61 col6" >+3.5</td>
+      <td id="T_26c7b_row61_col7" class="data row61 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row62_col0" class="data row62 col0" >▲ Serious</td>
+      <td id="T_26c7b_row62_col1" class="data row62 col1" >BSS-060</td>
+      <td id="T_26c7b_row62_col2" class="data row62 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row62_col3" class="data row62 col3" >175</td>
+      <td id="T_26c7b_row62_col4" class="data row62 col4" >225</td>
+      <td id="T_26c7b_row62_col5" class="data row62 col5" >+29%</td>
+      <td id="T_26c7b_row62_col6" class="data row62 col6" >+3.5</td>
+      <td id="T_26c7b_row62_col7" class="data row62 col7" >bias alarm (TS +3.5, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row63_col0" class="data row63 col0" >▲ Serious</td>
+      <td id="T_26c7b_row63_col1" class="data row63 col1" >PTC-069</td>
+      <td id="T_26c7b_row63_col2" class="data row63 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row63_col3" class="data row63 col3" >160</td>
+      <td id="T_26c7b_row63_col4" class="data row63 col4" >187</td>
+      <td id="T_26c7b_row63_col5" class="data row63 col5" >+17%</td>
+      <td id="T_26c7b_row63_col6" class="data row63 col6" >+3.1</td>
+      <td id="T_26c7b_row63_col7" class="data row63 col7" >bias alarm (TS +3.1, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row64_col0" class="data row64 col0" >▲ Serious</td>
+      <td id="T_26c7b_row64_col1" class="data row64 col1" >PMP-075</td>
+      <td id="T_26c7b_row64_col2" class="data row64 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row64_col3" class="data row64 col3" >143</td>
+      <td id="T_26c7b_row64_col4" class="data row64 col4" >160</td>
+      <td id="T_26c7b_row64_col5" class="data row64 col5" >+12%</td>
+      <td id="T_26c7b_row64_col6" class="data row64 col6" >+3.5</td>
+      <td id="T_26c7b_row64_col7" class="data row64 col7" >bias alarm (TS +3.5, backtest over-forecast); model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row65_col0" class="data row65 col0" >▲ Serious</td>
+      <td id="T_26c7b_row65_col1" class="data row65 col1" >CSS-044</td>
+      <td id="T_26c7b_row65_col2" class="data row65 col2" >North America</td>
+      <td id="T_26c7b_row65_col3" class="data row65 col3" >142</td>
+      <td id="T_26c7b_row65_col4" class="data row65 col4" >149</td>
+      <td id="T_26c7b_row65_col5" class="data row65 col5" >+5%</td>
+      <td id="T_26c7b_row65_col6" class="data row65 col6" >+3.3</td>
+      <td id="T_26c7b_row65_col7" class="data row65 col7" >bias alarm (TS +3.3, backtest over-forecast)</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row66_col0" class="data row66 col0" >▲ Serious</td>
+      <td id="T_26c7b_row66_col1" class="data row66 col1" >CSS-085</td>
+      <td id="T_26c7b_row66_col2" class="data row66 col2" >Europe</td>
+      <td id="T_26c7b_row66_col3" class="data row66 col3" >60</td>
+      <td id="T_26c7b_row66_col4" class="data row66 col4" >1</td>
+      <td id="T_26c7b_row66_col5" class="data row66 col5" >-98%</td>
+      <td id="T_26c7b_row66_col6" class="data row66 col6" >+1.5</td>
+      <td id="T_26c7b_row66_col7" class="data row66 col7" >model risk: dormant (last 6 months zero); moves -98% vs last 12m; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row67_col0" class="data row67 col0" >▲ Serious</td>
+      <td id="T_26c7b_row67_col1" class="data row67 col1" >ELA-040</td>
+      <td id="T_26c7b_row67_col2" class="data row67 col2" >North America</td>
+      <td id="T_26c7b_row67_col3" class="data row67 col3" >0</td>
+      <td id="T_26c7b_row67_col4" class="data row67 col4" >0</td>
+      <td id="T_26c7b_row67_col5" class="data row67 col5" >–</td>
+      <td id="T_26c7b_row67_col6" class="data row67 col6" >+3.4</td>
+      <td id="T_26c7b_row67_col7" class="data row67 col7" >bias alarm (TS +3.4, backtest over-forecast); model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row68_col0" class="data row68 col0" >▲ Serious</td>
+      <td id="T_26c7b_row68_col1" class="data row68 col1" >PTC-002</td>
+      <td id="T_26c7b_row68_col2" class="data row68 col2" >North America</td>
+      <td id="T_26c7b_row68_col3" class="data row68 col3" >0</td>
+      <td id="T_26c7b_row68_col4" class="data row68 col4" >0</td>
+      <td id="T_26c7b_row68_col5" class="data row68 col5" >–</td>
+      <td id="T_26c7b_row68_col6" class="data row68 col6" >+3.5</td>
+      <td id="T_26c7b_row68_col7" class="data row68 col7" >bias alarm (TS +3.5, backtest over-forecast); model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row69_col0" class="data row69 col0" >● Warning</td>
+      <td id="T_26c7b_row69_col1" class="data row69 col1" >CSS-026</td>
+      <td id="T_26c7b_row69_col2" class="data row69 col2" >Europe</td>
+      <td id="T_26c7b_row69_col3" class="data row69 col3" >1,043</td>
+      <td id="T_26c7b_row69_col4" class="data row69 col4" >763</td>
+      <td id="T_26c7b_row69_col5" class="data row69 col5" >-27%</td>
+      <td id="T_26c7b_row69_col6" class="data row69 col6" >-2.6</td>
+      <td id="T_26c7b_row69_col7" class="data row69 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row70_col0" class="data row70 col0" >● Warning</td>
+      <td id="T_26c7b_row70_col1" class="data row70 col1" >PMP-003</td>
+      <td id="T_26c7b_row70_col2" class="data row70 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row70_col3" class="data row70 col3" >946</td>
+      <td id="T_26c7b_row70_col4" class="data row70 col4" >604</td>
+      <td id="T_26c7b_row70_col5" class="data row70 col5" >-36%</td>
+      <td id="T_26c7b_row70_col6" class="data row70 col6" >-0.7</td>
+      <td id="T_26c7b_row70_col7" class="data row70 col7" >wide P10-P90; rule: after_eol</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row71_col0" class="data row71 col0" >● Warning</td>
+      <td id="T_26c7b_row71_col1" class="data row71 col1" >THM-036</td>
+      <td id="T_26c7b_row71_col2" class="data row71 col2" >North America</td>
+      <td id="T_26c7b_row71_col3" class="data row71 col3" >863</td>
+      <td id="T_26c7b_row71_col4" class="data row71 col4" >758</td>
+      <td id="T_26c7b_row71_col5" class="data row71 col5" >-12%</td>
+      <td id="T_26c7b_row71_col6" class="data row71 col6" >-0.7</td>
+      <td id="T_26c7b_row71_col7" class="data row71 col7" >wide P10-P90; rule: customer_shutdown_EV062</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row72_col0" class="data row72 col0" >● Warning</td>
+      <td id="T_26c7b_row72_col1" class="data row72 col1" >PTC-086</td>
+      <td id="T_26c7b_row72_col2" class="data row72 col2" >North America</td>
+      <td id="T_26c7b_row72_col3" class="data row72 col3" >795</td>
+      <td id="T_26c7b_row72_col4" class="data row72 col4" >771</td>
+      <td id="T_26c7b_row72_col5" class="data row72 col5" >-3%</td>
+      <td id="T_26c7b_row72_col6" class="data row72 col6" >-1.8</td>
+      <td id="T_26c7b_row72_col7" class="data row72 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row73_col0" class="data row73 col0" >● Warning</td>
+      <td id="T_26c7b_row73_col1" class="data row73 col1" >PTC-032</td>
+      <td id="T_26c7b_row73_col2" class="data row73 col2" >India</td>
+      <td id="T_26c7b_row73_col3" class="data row73 col3" >787</td>
+      <td id="T_26c7b_row73_col4" class="data row73 col4" >508</td>
+      <td id="T_26c7b_row73_col5" class="data row73 col5" >-35%</td>
+      <td id="T_26c7b_row73_col6" class="data row73 col6" >-2.0</td>
+      <td id="T_26c7b_row73_col7" class="data row73 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row74_col0" class="data row74 col0" >● Warning</td>
+      <td id="T_26c7b_row74_col1" class="data row74 col1" >PTC-007</td>
+      <td id="T_26c7b_row74_col2" class="data row74 col2" >North America</td>
+      <td id="T_26c7b_row74_col3" class="data row74 col3" >781</td>
+      <td id="T_26c7b_row74_col4" class="data row74 col4" >602</td>
+      <td id="T_26c7b_row74_col5" class="data row74 col5" >-23%</td>
+      <td id="T_26c7b_row74_col6" class="data row74 col6" >-2.8</td>
+      <td id="T_26c7b_row74_col7" class="data row74 col7" >wide P10-P90; rule: customer_shutdown_EV062</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row75_col0" class="data row75 col0" >● Warning</td>
+      <td id="T_26c7b_row75_col1" class="data row75 col1" >HYD-048</td>
+      <td id="T_26c7b_row75_col2" class="data row75 col2" >Europe</td>
+      <td id="T_26c7b_row75_col3" class="data row75 col3" >726</td>
+      <td id="T_26c7b_row75_col4" class="data row75 col4" >543</td>
+      <td id="T_26c7b_row75_col5" class="data row75 col5" >-25%</td>
+      <td id="T_26c7b_row75_col6" class="data row75 col6" >-1.2</td>
+      <td id="T_26c7b_row75_col7" class="data row75 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row76_col0" class="data row76 col0" >● Warning</td>
+      <td id="T_26c7b_row76_col1" class="data row76 col1" >CSS-023</td>
+      <td id="T_26c7b_row76_col2" class="data row76 col2" >North America</td>
+      <td id="T_26c7b_row76_col3" class="data row76 col3" >709</td>
+      <td id="T_26c7b_row76_col4" class="data row76 col4" >478</td>
+      <td id="T_26c7b_row76_col5" class="data row76 col5" >-33%</td>
+      <td id="T_26c7b_row76_col6" class="data row76 col6" >-2.5</td>
+      <td id="T_26c7b_row76_col7" class="data row76 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row77_col0" class="data row77 col0" >● Warning</td>
+      <td id="T_26c7b_row77_col1" class="data row77 col1" >THM-001</td>
+      <td id="T_26c7b_row77_col2" class="data row77 col2" >India</td>
+      <td id="T_26c7b_row77_col3" class="data row77 col3" >709</td>
+      <td id="T_26c7b_row77_col4" class="data row77 col4" >561</td>
+      <td id="T_26c7b_row77_col5" class="data row77 col5" >-21%</td>
+      <td id="T_26c7b_row77_col6" class="data row77 col6" >-2.2</td>
+      <td id="T_26c7b_row77_col7" class="data row77 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row78_col0" class="data row78 col0" >● Warning</td>
+      <td id="T_26c7b_row78_col1" class="data row78 col1" >PMP-002</td>
+      <td id="T_26c7b_row78_col2" class="data row78 col2" >North America</td>
+      <td id="T_26c7b_row78_col3" class="data row78 col3" >690</td>
+      <td id="T_26c7b_row78_col4" class="data row78 col4" >651</td>
+      <td id="T_26c7b_row78_col5" class="data row78 col5" >-6%</td>
+      <td id="T_26c7b_row78_col6" class="data row78 col6" >-0.5</td>
+      <td id="T_26c7b_row78_col7" class="data row78 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row79_col0" class="data row79 col0" >● Warning</td>
+      <td id="T_26c7b_row79_col1" class="data row79 col1" >PTC-005</td>
+      <td id="T_26c7b_row79_col2" class="data row79 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row79_col3" class="data row79 col3" >644</td>
+      <td id="T_26c7b_row79_col4" class="data row79 col4" >240</td>
+      <td id="T_26c7b_row79_col5" class="data row79 col5" >-63%</td>
+      <td id="T_26c7b_row79_col6" class="data row79 col6" >-1.0</td>
+      <td id="T_26c7b_row79_col7" class="data row79 col7" >moves -63% vs last 12m; wide P10-P90; rule: after_eol</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row80_col0" class="data row80 col0" >● Warning</td>
+      <td id="T_26c7b_row80_col1" class="data row80 col1" >ELA-031</td>
+      <td id="T_26c7b_row80_col2" class="data row80 col2" >Europe</td>
+      <td id="T_26c7b_row80_col3" class="data row80 col3" >630</td>
+      <td id="T_26c7b_row80_col4" class="data row80 col4" >445</td>
+      <td id="T_26c7b_row80_col5" class="data row80 col5" >-29%</td>
+      <td id="T_26c7b_row80_col6" class="data row80 col6" >-2.7</td>
+      <td id="T_26c7b_row80_col7" class="data row80 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row81_col0" class="data row81 col0" >● Warning</td>
+      <td id="T_26c7b_row81_col1" class="data row81 col1" >PTC-029</td>
+      <td id="T_26c7b_row81_col2" class="data row81 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row81_col3" class="data row81 col3" >0</td>
+      <td id="T_26c7b_row81_col4" class="data row81 col4" >604</td>
+      <td id="T_26c7b_row81_col5" class="data row81 col5" >–</td>
+      <td id="T_26c7b_row81_col6" class="data row81 col6" >–</td>
+      <td id="T_26c7b_row81_col7" class="data row81 col7" >wide P10-P90; rule: new_launch_ramp</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row82_col0" class="data row82 col0" >● Warning</td>
+      <td id="T_26c7b_row82_col1" class="data row82 col1" >THM-075</td>
+      <td id="T_26c7b_row82_col2" class="data row82 col2" >India</td>
+      <td id="T_26c7b_row82_col3" class="data row82 col3" >574</td>
+      <td id="T_26c7b_row82_col4" class="data row82 col4" >374</td>
+      <td id="T_26c7b_row82_col5" class="data row82 col5" >-35%</td>
+      <td id="T_26c7b_row82_col6" class="data row82 col6" >-1.9</td>
+      <td id="T_26c7b_row82_col7" class="data row82 col7" >model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row83_col0" class="data row83 col0" >● Warning</td>
+      <td id="T_26c7b_row83_col1" class="data row83 col1" >PTC-015</td>
+      <td id="T_26c7b_row83_col2" class="data row83 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row83_col3" class="data row83 col3" >569</td>
+      <td id="T_26c7b_row83_col4" class="data row83 col4" >434</td>
+      <td id="T_26c7b_row83_col5" class="data row83 col5" >-24%</td>
+      <td id="T_26c7b_row83_col6" class="data row83 col6" >-0.7</td>
+      <td id="T_26c7b_row83_col7" class="data row83 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row84_col0" class="data row84 col0" >● Warning</td>
+      <td id="T_26c7b_row84_col1" class="data row84 col1" >ELA-045</td>
+      <td id="T_26c7b_row84_col2" class="data row84 col2" >India</td>
+      <td id="T_26c7b_row84_col3" class="data row84 col3" >549</td>
+      <td id="T_26c7b_row84_col4" class="data row84 col4" >378</td>
+      <td id="T_26c7b_row84_col5" class="data row84 col5" >-31%</td>
+      <td id="T_26c7b_row84_col6" class="data row84 col6" >-2.5</td>
+      <td id="T_26c7b_row84_col7" class="data row84 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row85_col0" class="data row85 col0" >● Warning</td>
+      <td id="T_26c7b_row85_col1" class="data row85 col1" >THM-067</td>
+      <td id="T_26c7b_row85_col2" class="data row85 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row85_col3" class="data row85 col3" >487</td>
+      <td id="T_26c7b_row85_col4" class="data row85 col4" >529</td>
+      <td id="T_26c7b_row85_col5" class="data row85 col5" >+9%</td>
+      <td id="T_26c7b_row85_col6" class="data row85 col6" >-1.2</td>
+      <td id="T_26c7b_row85_col7" class="data row85 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row86_col0" class="data row86 col0" >● Warning</td>
+      <td id="T_26c7b_row86_col1" class="data row86 col1" >ELA-030</td>
+      <td id="T_26c7b_row86_col2" class="data row86 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row86_col3" class="data row86 col3" >513</td>
+      <td id="T_26c7b_row86_col4" class="data row86 col4" >411</td>
+      <td id="T_26c7b_row86_col5" class="data row86 col5" >-20%</td>
+      <td id="T_26c7b_row86_col6" class="data row86 col6" >-2.0</td>
+      <td id="T_26c7b_row86_col7" class="data row86 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row87_col0" class="data row87 col0" >● Warning</td>
+      <td id="T_26c7b_row87_col1" class="data row87 col1" >CSS-044</td>
+      <td id="T_26c7b_row87_col2" class="data row87 col2" >Asia Pacific</td>
+      <td id="T_26c7b_row87_col3" class="data row87 col3" >507</td>
+      <td id="T_26c7b_row87_col4" class="data row87 col4" >311</td>
+      <td id="T_26c7b_row87_col5" class="data row87 col5" >-39%</td>
+      <td id="T_26c7b_row87_col6" class="data row87 col6" >-1.8</td>
+      <td id="T_26c7b_row87_col7" class="data row87 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row88_col0" class="data row88 col0" >● Warning</td>
+      <td id="T_26c7b_row88_col1" class="data row88 col1" >PTC-036</td>
+      <td id="T_26c7b_row88_col2" class="data row88 col2" >North America</td>
+      <td id="T_26c7b_row88_col3" class="data row88 col3" >445</td>
+      <td id="T_26c7b_row88_col4" class="data row88 col4" >483</td>
+      <td id="T_26c7b_row88_col5" class="data row88 col5" >+9%</td>
+      <td id="T_26c7b_row88_col6" class="data row88 col6" >-1.9</td>
+      <td id="T_26c7b_row88_col7" class="data row88 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row89_col0" class="data row89 col0" >● Warning</td>
+      <td id="T_26c7b_row89_col1" class="data row89 col1" >PMP-055</td>
+      <td id="T_26c7b_row89_col2" class="data row89 col2" >Europe</td>
+      <td id="T_26c7b_row89_col3" class="data row89 col3" >371</td>
+      <td id="T_26c7b_row89_col4" class="data row89 col4" >473</td>
+      <td id="T_26c7b_row89_col5" class="data row89 col5" >+27%</td>
+      <td id="T_26c7b_row89_col6" class="data row89 col6" >+2.2</td>
+      <td id="T_26c7b_row89_col7" class="data row89 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row90_col0" class="data row90 col0" >● Warning</td>
+      <td id="T_26c7b_row90_col1" class="data row90 col1" >CSS-081</td>
+      <td id="T_26c7b_row90_col2" class="data row90 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row90_col3" class="data row90 col3" >464</td>
+      <td id="T_26c7b_row90_col4" class="data row90 col4" >318</td>
+      <td id="T_26c7b_row90_col5" class="data row90 col5" >-31%</td>
+      <td id="T_26c7b_row90_col6" class="data row90 col6" >-2.7</td>
+      <td id="T_26c7b_row90_col7" class="data row90 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row91_col0" class="data row91 col0" >● Warning</td>
+      <td id="T_26c7b_row91_col1" class="data row91 col1" >PTC-044</td>
+      <td id="T_26c7b_row91_col2" class="data row91 col2" >Europe</td>
+      <td id="T_26c7b_row91_col3" class="data row91 col3" >409</td>
+      <td id="T_26c7b_row91_col4" class="data row91 col4" >276</td>
+      <td id="T_26c7b_row91_col5" class="data row91 col5" >-33%</td>
+      <td id="T_26c7b_row91_col6" class="data row91 col6" >-1.5</td>
+      <td id="T_26c7b_row91_col7" class="data row91 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row92_col0" class="data row92 col0" >● Warning</td>
+      <td id="T_26c7b_row92_col1" class="data row92 col1" >ELA-049</td>
+      <td id="T_26c7b_row92_col2" class="data row92 col2" >Europe</td>
+      <td id="T_26c7b_row92_col3" class="data row92 col3" >381</td>
+      <td id="T_26c7b_row92_col4" class="data row92 col4" >230</td>
+      <td id="T_26c7b_row92_col5" class="data row92 col5" >-40%</td>
+      <td id="T_26c7b_row92_col6" class="data row92 col6" >-2.9</td>
+      <td id="T_26c7b_row92_col7" class="data row92 col7" >model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row93_col0" class="data row93 col0" >● Warning</td>
+      <td id="T_26c7b_row93_col1" class="data row93 col1" >ELA-031</td>
+      <td id="T_26c7b_row93_col2" class="data row93 col2" >North America</td>
+      <td id="T_26c7b_row93_col3" class="data row93 col3" >365</td>
+      <td id="T_26c7b_row93_col4" class="data row93 col4" >311</td>
+      <td id="T_26c7b_row93_col5" class="data row93 col5" >-15%</td>
+      <td id="T_26c7b_row93_col6" class="data row93 col6" >-1.6</td>
+      <td id="T_26c7b_row93_col7" class="data row93 col7" >wide P10-P90; rule: customer_shutdown_EV062</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row94_col0" class="data row94 col0" >● Warning</td>
+      <td id="T_26c7b_row94_col1" class="data row94 col1" >PMP-064</td>
+      <td id="T_26c7b_row94_col2" class="data row94 col2" >North America</td>
+      <td id="T_26c7b_row94_col3" class="data row94 col3" >252</td>
+      <td id="T_26c7b_row94_col4" class="data row94 col4" >358</td>
+      <td id="T_26c7b_row94_col5" class="data row94 col5" >+42%</td>
+      <td id="T_26c7b_row94_col6" class="data row94 col6" >+0.3</td>
+      <td id="T_26c7b_row94_col7" class="data row94 col7" >moves +42% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row95_col0" class="data row95 col0" >● Warning</td>
+      <td id="T_26c7b_row95_col1" class="data row95 col1" >PTC-067</td>
+      <td id="T_26c7b_row95_col2" class="data row95 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row95_col3" class="data row95 col3" >344</td>
+      <td id="T_26c7b_row95_col4" class="data row95 col4" >229</td>
+      <td id="T_26c7b_row95_col5" class="data row95 col5" >-33%</td>
+      <td id="T_26c7b_row95_col6" class="data row95 col6" >-2.4</td>
+      <td id="T_26c7b_row95_col7" class="data row95 col7" >model risk: inputs outside training range; wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row96_col0" class="data row96 col0" >● Warning</td>
+      <td id="T_26c7b_row96_col1" class="data row96 col1" >PTC-031</td>
+      <td id="T_26c7b_row96_col2" class="data row96 col2" >Latin America</td>
+      <td id="T_26c7b_row96_col3" class="data row96 col3" >311</td>
+      <td id="T_26c7b_row96_col4" class="data row96 col4" >335</td>
+      <td id="T_26c7b_row96_col5" class="data row96 col5" >+8%</td>
+      <td id="T_26c7b_row96_col6" class="data row96 col6" >-0.7</td>
+      <td id="T_26c7b_row96_col7" class="data row96 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row97_col0" class="data row97 col0" >● Warning</td>
+      <td id="T_26c7b_row97_col1" class="data row97 col1" >HYD-081</td>
+      <td id="T_26c7b_row97_col2" class="data row97 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row97_col3" class="data row97 col3" >189</td>
+      <td id="T_26c7b_row97_col4" class="data row97 col4" >311</td>
+      <td id="T_26c7b_row97_col5" class="data row97 col5" >+65%</td>
+      <td id="T_26c7b_row97_col6" class="data row97 col6" >+2.9</td>
+      <td id="T_26c7b_row97_col7" class="data row97 col7" >moves +65% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row98_col0" class="data row98 col0" >● Warning</td>
+      <td id="T_26c7b_row98_col1" class="data row98 col1" >HYD-036</td>
+      <td id="T_26c7b_row98_col2" class="data row98 col2" >Europe</td>
+      <td id="T_26c7b_row98_col3" class="data row98 col3" >302</td>
+      <td id="T_26c7b_row98_col4" class="data row98 col4" >237</td>
+      <td id="T_26c7b_row98_col5" class="data row98 col5" >-22%</td>
+      <td id="T_26c7b_row98_col6" class="data row98 col6" >-0.8</td>
+      <td id="T_26c7b_row98_col7" class="data row98 col7" >wide P10-P90</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row99_col0" class="data row99 col0" >● Warning</td>
+      <td id="T_26c7b_row99_col1" class="data row99 col1" >CSS-072</td>
+      <td id="T_26c7b_row99_col2" class="data row99 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row99_col3" class="data row99 col3" >276</td>
+      <td id="T_26c7b_row99_col4" class="data row99 col4" >285</td>
+      <td id="T_26c7b_row99_col5" class="data row99 col5" >+3%</td>
+      <td id="T_26c7b_row99_col6" class="data row99 col6" >+0.9</td>
+      <td id="T_26c7b_row99_col7" class="data row99 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row100_col0" class="data row100 col0" >● Warning</td>
+      <td id="T_26c7b_row100_col1" class="data row100 col1" >PMP-020</td>
+      <td id="T_26c7b_row100_col2" class="data row100 col2" >India</td>
+      <td id="T_26c7b_row100_col3" class="data row100 col3" >0</td>
+      <td id="T_26c7b_row100_col4" class="data row100 col4" >230</td>
+      <td id="T_26c7b_row100_col5" class="data row100 col5" >–</td>
+      <td id="T_26c7b_row100_col6" class="data row100 col6" >–</td>
+      <td id="T_26c7b_row100_col7" class="data row100 col7" >wide P10-P90; rule: new_launch_ramp</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row101_col0" class="data row101 col0" >● Warning</td>
+      <td id="T_26c7b_row101_col1" class="data row101 col1" >PMP-020</td>
+      <td id="T_26c7b_row101_col2" class="data row101 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row101_col3" class="data row101 col3" >0</td>
+      <td id="T_26c7b_row101_col4" class="data row101 col4" >230</td>
+      <td id="T_26c7b_row101_col5" class="data row101 col5" >–</td>
+      <td id="T_26c7b_row101_col6" class="data row101 col6" >–</td>
+      <td id="T_26c7b_row101_col7" class="data row101 col7" >wide P10-P90; rule: new_launch_ramp</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row102_col0" class="data row102 col0" >● Warning</td>
+      <td id="T_26c7b_row102_col1" class="data row102 col1" >PMP-058</td>
+      <td id="T_26c7b_row102_col2" class="data row102 col2" >Middle East & Africa</td>
+      <td id="T_26c7b_row102_col3" class="data row102 col3" >175</td>
+      <td id="T_26c7b_row102_col4" class="data row102 col4" >229</td>
+      <td id="T_26c7b_row102_col5" class="data row102 col5" >+31%</td>
+      <td id="T_26c7b_row102_col6" class="data row102 col6" >+1.4</td>
+      <td id="T_26c7b_row102_col7" class="data row102 col7" >model risk: inputs outside training range</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row103_col0" class="data row103 col0" >● Warning</td>
+      <td id="T_26c7b_row103_col1" class="data row103 col1" >HYD-050</td>
+      <td id="T_26c7b_row103_col2" class="data row103 col2" >India</td>
+      <td id="T_26c7b_row103_col3" class="data row103 col3" >125</td>
+      <td id="T_26c7b_row103_col4" class="data row103 col4" >177</td>
+      <td id="T_26c7b_row103_col5" class="data row103 col5" >+42%</td>
+      <td id="T_26c7b_row103_col6" class="data row103 col6" >+3.0</td>
+      <td id="T_26c7b_row103_col7" class="data row103 col7" >moves +42% vs last 12m</td>
+    </tr>
+    <tr>
+      <td id="T_26c7b_row104_col0" class="data row104 col0" >● Warning</td>
+      <td id="T_26c7b_row104_col1" class="data row104 col1" >ELA-084</td>
+      <td id="T_26c7b_row104_col2" class="data row104 col2" >India</td>
+      <td id="T_26c7b_row104_col3" class="data row104 col3" >0</td>
+      <td id="T_26c7b_row104_col4" class="data row104 col4" >0</td>
+      <td id="T_26c7b_row104_col5" class="data row104 col5" >–</td>
+      <td id="T_26c7b_row104_col6" class="data row104 col6" >+2.4</td>
+      <td id="T_26c7b_row104_col7" class="data row104 col7" >model risk: dormant (last 6 months zero); rule: lost_account</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<footer>Unconstrained demand is shipments corrected for stockouts and back-orders. The forecast is the P50 of a six-model
+LightGBM blend with out-of-distribution guardrails; the shaded band is P10 to P90. Filters apply to every view.
+Green and red mark good and bad moves and always come with an arrow, a sign or a label.</footer>
+</div></body></html>
